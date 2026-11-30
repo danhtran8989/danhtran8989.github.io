@@ -1,20 +1,99 @@
 ---
-import { site } from '../data/site';
+interface Fact {
+	label: string;
+	value: string;
+}
 
 interface Props {
 	path: string;
 	title: string;
 	lede: string;
+	eyebrow?: string;
+	note?: string;
+	facts?: Fact[];
+	wide?: boolean;
 }
 
-const { path, title, lede } = Astro.props;
+const { path, title, lede, eyebrow, note, facts = [], wide = false } = Astro.props;
+
+const fallbackEyebrow = `DANH TRAN / ${path.replace(/^\//, '').replace(/\//g, ' / ').toUpperCase() || 'HOME'}`;
 ---
 
 <section class="page-hero">
 	<div class="container">
-		<p class="crumb">{site.domain}{path}</p>
-		<h1 class="page-title">{title}</h1>
+		<div class="page-hero__meta">
+			<p class="crumb">
+				<span class="crumb__dot" aria-hidden="true"></span>
+				{eyebrow ?? fallbackEyebrow}
+			</p>
+			{note && <p class="page-hero__note">{note}</p>}
+		</div>
+
+		<h1 class:list={['page-title', { 'page-title--wide': wide }]}>{title}</h1>
 		<p class="page-lede">{lede}</p>
-		<div class="page-hero__foot"></div>
+
+		<div class="page-hero__foot">
+			<div class="page-hero__actions"><slot /></div>
+			{
+				facts.length > 0 && (
+					<div class="page-hero__facts">
+						{facts.map((fact) => (
+							<span>
+								{fact.label} <strong>{fact.value}</strong>
+							</span>
+						))}
+					</div>
+				)
+			}
+		</div>
 	</div>
 </section>
+
+<style>
+	.page-hero__meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 18px;
+		flex-wrap: wrap;
+	}
+
+	.crumb__dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--accent);
+	}
+
+	.page-hero__note {
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 500;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.page-hero__facts span {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 7px;
+	}
+
+	.page-hero__facts strong {
+		font-weight: 600;
+		color: var(--ink);
+	}
+
+	.page-hero__actions:empty {
+		display: none;
+	}
+
+	.page-hero__foot:has(.page-hero__actions:empty):has(.page-hero__facts:empty) {
+		padding-top: 14px;
+	}
+
+	.page-hero__foot:has(.page-hero__actions:empty):not(:has(.page-hero__facts)) {
+		border-top: 0;
+	}
+</style>

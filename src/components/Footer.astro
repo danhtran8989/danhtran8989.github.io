@@ -1,54 +1,49 @@
 ---
 import { site } from '../data/site';
-import Icon from './Icon.astro';
 
-const { footer } = site;
+const contacts = [
+	{ label: 'Email', value: 'danhtran2mind@gmail.com', href: 'mailto:danhtran2mind@gmail.com' },
+	{ label: 'GitHub', value: 'github.com/danhtran2mind', href: 'https://github.com/danhtran2mind' },
+	{ label: 'Website', value: 'danhtran2mind.github.io', href: 'https://danhtran2mind.github.io' },
+	{ label: 'Hugging Face', value: 'huggingface.co/danhtran2mind', href: 'https://huggingface.co/danhtran2mind' },
+	{ label: 'X', value: 'x.com/danhtran2mind', href: 'https://x.com/danhtran2mind' },
+	{ label: 'Facebook', value: 'facebook.com/danhtran2mind', href: 'https://facebook.com/danhtran2mind' },
+	{ label: 'LinkedIn', value: 'linkedin.com/in/danhtran2mind', href: 'https://www.linkedin.com/in/danhtran2mind' },
+];
 ---
 
 <footer class="site-footer">
-	<div class="container">
-		<div class="footer-cta">
-			<p class="eyebrow eyebrow--accent">{footer.eyebrow}</p>
-			<a class="footer-email" href={`mailto:${site.email}`}>{site.email}</a>
-		</div>
-
+	<div class="container footer-shell">
 		<div class="footer-grid">
-			<div>
-				<a class="footer-brand" href="/">{site.name}<span>.</span></a>
-				<p class="footer-note">{footer.note}</p>
+			<div class="footer-intro">
+				<a class="footer-brand" href="/">{site.name}</a>
+				<p class="footer-note">AI engineer working where medicine, machine learning, and Vietnamese language meet.</p>
+				<p class="footer-status">
+					<span class="footer-status__dot" aria-hidden="true"></span>
+					Open to AI engineering roles · HCMC, Vietnam
+				</p>
 			</div>
 
 			<div class="footer-column">
-				<p class="footer-label">{footer.linksLabel}</p>
-				<div class="footer-socials">
+				<p class="footer-label">Contact</p>
+				<ul class="footer-contact">
 					{
-						site.socials.map((social) => (
-							<a
-								href={social.href}
-								rel="noopener noreferrer"
-								target={social.href.startsWith('mailto:') ? undefined : '_blank'}
-							>
-								{social.label}
-								<Icon name="up-right" />
-							</a>
+						contacts.map((item) => (
+							<li>
+								<a href={item.href} target={item.href.startsWith('mailto:') ? undefined : '_blank'} rel={item.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}>
+									<span class="footer-contact__label">{item.label}</span>
+									<span class="footer-contact__value">{item.value}</span>
+								</a>
+							</li>
 						))
 					}
-				</div>
-			</div>
-
-			<div class="footer-column">
-				<p class="footer-label">{footer.contactLabel}</p>
-				<div class="footer-contact">
-					<a href={`mailto:${site.email}`}>{site.email}</a>
-					<a href={`https://${site.domain}`} target="_blank" rel="noopener noreferrer">
-						{site.domain}
-					</a>
-				</div>
+				</ul>
 			</div>
 		</div>
 
 		<div class="footer-bottom">
 			<p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
+			<p>Precision engineering · Medical AI</p>
 		</div>
 	</div>
 </footer>

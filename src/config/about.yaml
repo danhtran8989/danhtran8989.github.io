@@ -1,23 +1,18 @@
-title: A doctor's training, an engineer's toolkit.
-lede: The person behind the models — medicine, machine learning, and a lot of Vietnamese data.
+title: About
+lede: Who's behind the work — medicine, machine learning, and Vietnamese AI.
 
 intro:
-  eyebrow: "Hello, I'm Tran Pham Cong Danh"
-  display: I turn messy domain data into AI people can use.
   body:
-    - "I started in medicine: an M.D. in general medicine from the University of Health Sciences, VNU-HCM. A master's in computer science at HCMUT came next, and the combination stuck — I like problems where a wrong answer has a real cost."
-    - "Today I work as an AI engineer on retrieval-augmented chatbots, speech recognition and synthesis, and vision models for Vietnamese documents and medical images. I care about citation accuracy, latency, and running models where the data already lives."
-    - "When I'm not training something, I'm usually reading about psychology, physics, or astronomy — or rewriting a README for the fourth time."
+    - "I'm Tran Pham Cong Danh — an M.D. turned AI engineer. I build retrieval, speech, and vision models for Vietnamese healthcare and document workflows, and I care about the part that's hard to fake: citations, latency, privacy, and whether a person can actually trust the answer."
 
 currently:
-  eyebrow: Currently
   title: Building Vietnamese-first AI, one pipeline at a time.
-  link: A little better, every day.
+  link: Read the principles
 
 principles:
   - index: "01"
     title: Ground the answer
-    description: Retrieval, citations, and honest uncertainty beat a confident guess.
+    description: Retrieval and citations beat a guess.
   - index: "02"
     title: Respect the data
     description: Domain detail matters more than a bigger model.

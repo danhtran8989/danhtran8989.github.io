@@ -20,10 +20,8 @@ interface Props {
 
 const { project, index, labels, showDescription = false } = Astro.props;
 
-const variant = (index % 3) + 1;
 const number = String(index + 1).padStart(2, '0');
 const external = project.href.startsWith('http');
-
 const linkProps = {
 	href: project.href,
 	target: external ? '_blank' : undefined,
@@ -31,225 +29,167 @@ const linkProps = {
 };
 ---
 
-<li class="project-card">
-	<a
-		class:list={['project-card__media', `project-card__media--${variant}`]}
-		{...linkProps}
-		aria-hidden="true"
-		tabindex="-1"
-	>
-		<span class="project-card__art"></span>
-		<span class="project-card__index">{number}</span>
-		<span class="project-card__status">{project.status}</span>
+<li class="project-card surface-card">
+	<a class="project-card__link" {...linkProps}>
+		<div class="project-card__cover" aria-hidden="true">
+			<span class="project-card__watermark">{number}</span>
+			<span class="project-card__mark">{project.mark}</span>
+			<span class="project-card__cover-tag">{project.eyebrow}</span>
+		</div>
+
+		<div class="project-card__overlay">
+			<div class="project-card__bar">
+				<span class="project-card__index">{number}</span>
+				<span class="project-card__bar-end">
+					<span class="project-card__status">{project.status}</span>
+					<Icon name="right" class="project-card__arrow" />
+				</span>
+			</div>
+
+			<div class="project-card__body">
+				<p class="eyebrow eyebrow--muted">{project.eyebrow}</p>
+				<h3 class="project-card__title">{project.title}</h3>
+				{showDescription && <p class="project-card__desc">{project.description}</p>}
+
+				<dl class="project-card__meta">
+					<div>
+						<dt>{labels.scope}</dt>
+						<dd>{project.mark}</dd>
+					</div>
+					<div>
+						<dt>{labels.stack}</dt>
+						<dd>{project.meta}</dd>
+					</div>
+				</dl>
+			</div>
+		</div>
 	</a>
-
-	<div class="project-card__head">
-		<h3 class="project-card__title">
-			<a {...linkProps}>{project.title}</a>
-		</h3>
-		<span class="project-card__dash" aria-hidden="true"></span>
-		<a class="project-card__open" {...linkProps} aria-label={`Open ${project.title}`}>
-			<Icon name="up-right" />
-		</a>
-	</div>
-
-	{showDescription && <p class="project-card__copy">{project.description}</p>}
-
-	<dl class="project-card__meta">
-		<div>
-			<dt>{labels.scope}</dt>
-			<dd>{project.eyebrow}</dd>
-		</div>
-		<div>
-			<dt>{labels.stack}</dt>
-			<dd>{project.meta}</dd>
-		</div>
-	</dl>
 </li>
 
 <style>
 	.project-card {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-	}
-
-	.project-card__media {
 		position: relative;
-		display: block;
-		aspect-ratio: 4 / 3;
+		aspect-ratio: 4 / 5;
+		padding: 0;
 		overflow: hidden;
+		border: 1px solid var(--glass-border);
 		border-radius: var(--radius-md);
-		background: #0b0712;
-		isolation: isolate;
+		background: var(--glass-strong);
+		transition: border-color 180ms ease, box-shadow 180ms ease;
 	}
-
-	.project-card__media--1 {
-		--art-a: rgba(167, 139, 250, 0.95);
-		--art-b: rgba(109, 40, 217, 0.58);
+	.project-card:hover {
+		border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
+		box-shadow: var(--glass-shadow);
 	}
-
-	.project-card__media--2 {
-		--art-a: rgba(217, 70, 239, 0.86);
-		--art-b: rgba(99, 102, 241, 0.52);
-	}
-
-	.project-card__media--3 {
-		--art-a: rgba(196, 181, 253, 0.9);
-		--art-b: rgba(76, 29, 149, 0.66);
-	}
-
-	.project-card__art {
+	.project-card__cover {
 		position: absolute;
 		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		padding: 18px 20px;
 		background:
-			radial-gradient(58% 54% at 70% 34%, var(--art-a), transparent 64%),
-			radial-gradient(52% 58% at 28% 78%, var(--art-b), transparent 62%),
-			linear-gradient(150deg, #181022 0%, #0a0611 72%);
-		transition: transform 520ms cubic-bezier(0.2, 0.7, 0.2, 1);
+			radial-gradient(260px 220px at 30% 25%, var(--aurora-1), transparent 70%),
+			radial-gradient(220px 180px at 75% 75%, var(--aurora-2), transparent 70%),
+			var(--glass-strong);
+		overflow: hidden;
+		transition: transform 280ms ease;
 	}
-
-	.project-card__art::before {
-		content: '';
-		position: absolute;
-		inset: 17% 23% 12% 25%;
-		border: 1px solid rgba(255, 255, 255, 0.26);
-		border-radius: 50%;
-		transform: rotate(-18deg) scaleY(0.92);
-		box-shadow: inset 0 0 60px rgba(255, 255, 255, 0.06);
-	}
-
-	.project-card__art::after {
-		content: '';
-		position: absolute;
-		top: 18%;
-		left: 20%;
-		width: 26%;
-		aspect-ratio: 1;
-		border-radius: 50%;
-		background: radial-gradient(circle, rgba(255, 255, 255, 0.75), transparent 68%);
-		filter: blur(8px);
-	}
-
-	.project-card:hover .project-card__art {
+	.project-card:hover .project-card__cover {
 		transform: scale(1.04);
 	}
-
-	.project-card__index,
-	.project-card__status {
+	.project-card__cover::after {
+		content: '';
 		position: absolute;
-		z-index: 1;
-		font-size: 10px;
-		font-weight: 600;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
-		color: rgba(255, 255, 255, 0.68);
-	}
-
-	.project-card__index {
-		top: 16px;
-		left: 18px;
-	}
-
-	.project-card__status {
-		bottom: 14px;
-		left: 16px;
-		padding: 5px 10px;
-		border: 1px solid rgba(255, 255, 255, 0.22);
-		border-radius: var(--radius-sm);
-		background: rgba(10, 6, 17, 0.45);
-		backdrop-filter: blur(6px);
-		-webkit-backdrop-filter: blur(6px);
-		color: rgba(255, 255, 255, 0.82);
-	}
-
-	.project-card__head {
-		display: flex;
-		align-items: center;
-		gap: 14px;
-		margin-top: 20px;
-	}
-
-	.project-card__title {
-		font-size: clamp(21px, 2.1vw, 27px);
-		font-weight: 600;
-		line-height: 1.15;
-		letter-spacing: -0.025em;
-	}
-
-	.project-card__title a {
-		transition: color 160ms ease;
-	}
-
-	.project-card__title a:hover {
-		color: var(--accent);
-	}
-
-	.project-card__dash {
-		width: clamp(28px, 4vw, 46px);
-		height: 1px;
-		flex: none;
-		background: var(--accent);
+		inset: 0;
+		background-image:
+			linear-gradient(var(--grid-line) 1px, transparent 1px),
+			linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+		background-size: 28px 28px;
 		opacity: 0.7;
+		pointer-events: none;
 	}
-
-	.project-card__open {
-		margin-left: auto;
-		color: var(--muted);
-		transition:
-			color 160ms ease,
-			transform 160ms ease;
+	.project-card__watermark {
+		position: absolute;
+		top: clamp(10px, 1.4vw, 18px);
+		right: clamp(12px, 1.6vw, 20px);
+		z-index: 1;
+		font-family: var(--font-display);
+		font-size: clamp(52px, 6vw, 84px);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.06em;
+		color: color-mix(in srgb, var(--accent) 8%, transparent);
+		-webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 24%, transparent);
+		transition: color 200ms ease;
 	}
-
-	.project-card__open .arrow {
-		width: 18px;
-		height: 18px;
+	.project-card:hover .project-card__watermark {
+		color: color-mix(in srgb, var(--accent) 14%, transparent);
 	}
-
-	.project-card__open:hover {
-		color: var(--accent);
-		transform: translate(2px, -2px);
-	}
-
-	.project-card__copy {
-		margin-top: 12px;
-		max-width: 46ch;
-		font-size: 15px;
-		line-height: 1.6;
-		color: var(--muted);
-	}
-
-	.project-card__meta {
-		display: grid;
-		gap: 6px;
-		margin-top: 18px;
-	}
-
-	.project-card__meta div {
-		display: grid;
-		grid-template-columns: 74px minmax(0, 1fr);
-		gap: 14px;
-		align-items: baseline;
-	}
-
-	.project-card__meta dt {
-		font-size: 10px;
-		font-weight: 600;
+	.project-card__mark {
+		position: relative;
+		z-index: 1;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		font-weight: 700;
 		letter-spacing: 0.16em;
 		text-transform: uppercase;
+		color: var(--accent-deep);
+		text-align: center;
+		max-width: 16ch;
+		line-height: 1.3;
+	}
+	.project-card__cover-tag {
+		position: relative;
+		z-index: 1;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--muted);
+		text-align: center;
+	}
+	.project-card__link {
+		display: block;
+		position: relative;
+		height: 100%;
+		color: inherit;
+	}
+	.project-card__overlay {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 10px;
+		padding: clamp(16px, 2.4vw, 22px);
+		background: linear-gradient(to top, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 45%, transparent 78%);
+	}
+	.project-card__bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 		color: var(--muted);
 	}
-
-	.project-card__meta dd {
-		font-size: 13px;
-		font-weight: 500;
-		letter-spacing: 0.02em;
-		color: var(--ink);
-	}
-
-	@media (max-width: 560px) {
-		.project-card__meta div {
-			grid-template-columns: 64px minmax(0, 1fr);
-		}
-	}
+	.project-card__bar-end { display: inline-flex; align-items: center; gap: 8px; }
+	.project-card__status { color: var(--accent-deep); }
+	.project-card__body { display: flex; flex-direction: column; gap: 8px; }
+	.project-card__title { font-size: clamp(17px, 1.8vw, 21px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); }
+	.project-card__desc { font-size: 13px; line-height: 1.5; color: var(--muted); }
+	.project-card__meta { display: grid; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+	.project-card__meta div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+	.project-card__meta dt { font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+	.project-card__meta dd { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); text-align: right; }
+	.project-card__arrow { width: 13px; height: 13px; flex: none; color: var(--muted); transition: transform 160ms ease, color 160ms ease; }
+	.project-card:hover .project-card__arrow { transform: translate(3px, -3px); color: var(--accent); }
 </style>

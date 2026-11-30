@@ -7,11 +7,13 @@ import '../styles/global.css';
 interface Props {
 	title?: string;
 	description?: string;
+	bodyClass?: string;
 }
 
 const {
 	title = `${site.name} — AI engineer`,
 	description = `The personal site of ${site.name}: AI projects, notes, CV, resume, certificates, and certifications.`,
+	bodyClass = '',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? `https://${site.domain}`);
@@ -22,10 +24,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? `https://${site.doma
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script is:inline>
+			(function () {
+				try {
+					var saved = localStorage.getItem('theme');
+					var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+					var theme = saved || (prefersDark ? 'dark' : 'light');
+					document.documentElement.dataset.theme = theme;
+				} catch (e) {}
+			})();
+		</script>
 		<meta name="description" content={description} />
 		<meta name="author" content={site.name} />
 		<meta name="generator" content={Astro.generator} />
-		<meta name="theme-color" content="#f7f3ff" />
+		<meta name="theme-color" content="#faf8ff" />
 		<link rel="canonical" href={canonical} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -34,44 +46,26 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? `https://${site.doma
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..700;1,400..500&family=Syne:wght@400..800&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
 			rel="stylesheet"
 		/>
 		<title>{title}</title>
 
 		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={site.name} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={new URL('/og.png', canonical).href} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={`${site.name} — AI engineer`} />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
-
-		<script is:inline>
-			(() => {
-				const key = 'theme';
-				const root = document.documentElement;
-				let theme;
-				try {
-					theme = localStorage.getItem(key);
-				} catch {
-					theme = null;
-				}
-				if (theme !== 'light' && theme !== 'dark') {
-					theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-				}
-				const requested = new URLSearchParams(window.location.search).get('theme');
-				if (requested === 'light' || requested === 'dark') theme = requested;
-				root.dataset.theme = theme;
-				root.style.colorScheme = theme;
-				document.querySelector('meta[name="theme-color"]')?.setAttribute(
-					'content',
-					theme === 'dark' ? '#0b0712' : '#f7f3ff',
-				);
-			})();
-		</script>
+		<meta name="twitter:image" content={new URL('/og.png', canonical).href} />
 	</head>
-	<body>
+	<body class={bodyClass || undefined}>
 		<a class="skip-link" href="#main">Skip to content</a>
 		<Header />
 		<main id="main">
@@ -80,47 +74,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? `https://${site.doma
 		<Footer />
 
 		<script>
-			const root = document.documentElement;
-			const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-			const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-
-			const applyTheme = (theme: 'light' | 'dark') => {
-				root.dataset.theme = theme;
-				root.style.colorScheme = theme;
-				if (toggle) {
-					toggle.setAttribute(
-						'aria-label',
-						theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
-					);
-					toggle.setAttribute('title', theme === 'dark' ? 'Light theme' : 'Dark theme');
-				}
-				if (themeMeta) themeMeta.content = theme === 'dark' ? '#0b0712' : '#f7f3ff';
-			};
-
-			applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
-
-			toggle?.addEventListener('click', () => {
-				const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-				applyTheme(next);
-				try {
-					localStorage.setItem('theme', next);
-				} catch {
-					/* Storage can be unavailable in private modes. */
-				}
-			});
-
-			window
-				.matchMedia('(prefers-color-scheme: dark)')
-				.addEventListener('change', (event) => {
-					let stored: string | null = null;
-					try {
-						stored = localStorage.getItem('theme');
-					} catch {
-						/* Ignore. */
-					}
-					if (!stored) applyTheme(event.matches ? 'dark' : 'light');
-				});
-
 			document.querySelectorAll<HTMLElement>('[data-print]').forEach((button) => {
 				button.addEventListener('click', () => window.print());
 			});
@@ -147,7 +100,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? `https://${site.doma
 		padding: 10px 16px;
 		border-radius: var(--radius-sm);
 		background: var(--accent);
-		color: var(--on-accent);
+		color: var(--accent-ink);
 		font-size: 14px;
 		font-weight: 600;
 		transform: translateY(-160%);

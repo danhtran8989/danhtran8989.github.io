@@ -1,0 +1,192 @@
+---
+interface Fact {
+	label: string;
+	value: string;
+}
+
+interface Props {
+	eyebrow: string;
+	title: string;
+	lede: string;
+	note?: string;
+	facts?: Fact[];
+}
+
+const { eyebrow, title, lede, note, facts = [] } = Astro.props;
+---
+
+<header class="journal-hero">
+	<div class="container">
+		<div class="journal-hero__meta">
+			<p class="journal-eyebrow">{eyebrow}</p>
+			{note && <p class="journal-hero__note">{note}</p>}
+		</div>
+		<h1 class="journal-title">{title}</h1>
+		<div class="journal-hero__base">
+			<p class="journal-lede">{lede}</p>
+			{
+				facts.length > 0 && (
+					<dl class="journal-facts">
+						{facts.map((fact) => (
+							<div class="journal-fact">
+								<dt>{fact.label}</dt>
+								<dd>{fact.value}</dd>
+							</div>
+						))}
+					</dl>
+				)
+			}
+		</div>
+		<div class="journal-rule" aria-hidden="true"></div>
+	</div>
+</header>
+
+<style>
+	.journal-hero {
+		padding-block: clamp(20px, 2.4vw, 32px) clamp(32px, 4vw, 48px);
+	}
+
+	.journal-hero > .container {
+		position: relative;
+		overflow: hidden;
+		padding: clamp(28px, 4vw, 56px);
+		border: 1px solid var(--glass-border);
+		border-radius: var(--radius-lg);
+		background: var(--glass);
+		backdrop-filter: var(--glass-blur);
+		-webkit-backdrop-filter: var(--glass-blur);
+		box-shadow:
+			var(--glass-shadow),
+			inset 0 1px 0 var(--glass-highlight);
+	}
+
+	.journal-hero > .container::before {
+		content: '';
+		position: absolute;
+		top: -180px;
+		right: -120px;
+		width: 520px;
+		height: 420px;
+		border-radius: 50%;
+		background: radial-gradient(circle, var(--aurora-1), transparent 66%);
+		pointer-events: none;
+	}
+
+	.journal-hero > .container > * {
+		position: relative;
+		z-index: 1;
+	}
+
+	.journal-hero__meta {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 18px;
+		flex-wrap: wrap;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 500;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.journal-eyebrow::before {
+		content: '';
+		display: inline-block;
+		width: 6px;
+		height: 6px;
+		margin-right: 9px;
+		background: var(--accent);
+		vertical-align: 1px;
+	}
+
+	.journal-title {
+		max-width: 22ch;
+		margin-top: clamp(20px, 2.8vw, 34px);
+		font-family: var(--font-display);
+		font-size: clamp(32px, 4.6vw, 52px);
+		font-weight: 400;
+		line-height: 1.04;
+		letter-spacing: -0.025em;
+		color: var(--ink);
+	}
+
+	.journal-hero__base {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: clamp(24px, 4vw, 64px);
+		align-items: end;
+		margin-top: clamp(18px, 2.4vw, 28px);
+	}
+
+	.journal-lede {
+		max-width: 58ch;
+		font-size: clamp(15px, 1.2vw, 17px);
+		line-height: 1.6;
+		color: var(--muted);
+	}
+
+	.journal-facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 18px 28px;
+		margin: 0;
+	}
+
+	.journal-fact {
+		display: grid;
+		gap: 3px;
+	}
+
+	.journal-fact dt {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 500;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.journal-fact dd {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink);
+	}
+
+	.journal-rule {
+		position: relative;
+		margin-top: clamp(26px, 3.4vw, 42px);
+		border-top: 1px solid var(--ink);
+	}
+
+	.journal-rule::before,
+	.journal-rule::after {
+		content: '+';
+		position: absolute;
+		top: -9px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		line-height: 1;
+		color: var(--muted);
+	}
+
+	.journal-rule::before {
+		left: 0;
+	}
+
+	.journal-rule::after {
+		right: 0;
+	}
+
+	@media (max-width: 760px) {
+		.journal-hero__base {
+			grid-template-columns: minmax(0, 1fr);
+			align-items: start;
+		}
+	}
+</style>

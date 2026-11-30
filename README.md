@@ -10,11 +10,13 @@ The style is near-black violet gradients, oversized centered display type, thin 
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| Background | `#F7F3FF` | `#0B0712` |
-| Ink / text | `#1A1029` | `#F4EFFF` |
-| Accent (amethyst / violet) | `#7C3AED` | `#A78BFA` |
-| Soft surface | `#F2EBFD` | `#1C1529` |
-| Deep panel | `#241040` | `#1A1128` |
+| Background | `#FAF9FC` | `#181024` |
+| Surface / Cards | `#FFFFFF` | `#241734` |
+| Primary Accent | `#6D28D9` | `#BB86FC` |
+| Secondary Accent | `#DDD6FE` | `#3B2A4F` |
+| Primary Text | `#2E1065` | `#F3F0F7` |
+| Secondary Text | `#6B5B85` | `#A396B6` |
+| Borders / Dividers | `#EDE9FE` | `#352647` |
 
 Typography is **Syne** for headings and **Rubik** for body copy, loaded from Google Fonts in `src/layouts/Layout.astro`.
 

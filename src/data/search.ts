@@ -99,10 +99,10 @@ const pages: SearchItem[] = [
 		href: '/resume',
 		group: 'Pages',
 		meta: 'Page',
-		description: 'The short version: current role, education, and core skills.',
+		description: 'One-page overview: work experience, education, and core skills.',
 		keywords: [
 			'resume',
-			'short version',
+			'one page',
 			'overview',
 			'experience',
 			'skills',

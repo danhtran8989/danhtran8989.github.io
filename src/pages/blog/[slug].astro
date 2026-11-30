@@ -16,17 +16,38 @@ export function getStaticPaths() {
 }
 
 const { post } = Astro.props;
+
+const headings = post.content.flatMap((block) => (block.type === 'h2' ? [block.text] : []));
+const headingId = (text: string) =>
+	text
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/(^-|-$)/g, '');
+
+const position = blogPosts.findIndex((entry) => entry.slug === post.slug);
+const next = blogPosts[(position + 1) % blogPosts.length];
+const pad = (value: number) => String(value).padStart(2, '0');
 ---
 
 <Layout title={`${post.title} — ${site.name}`} description={post.excerpt}>
-	<PageHero path={`/blog/${post.slug}`} title={post.title} lede={post.excerpt} />
+	<PageHero
+		path={`/blog/${post.slug}`}
+		title={post.title}
+		lede={post.excerpt}
+		eyebrow={`NOTE / ${post.category.toUpperCase()}`}
+		facts={[
+			{ label: 'Published', value: post.date },
+			{ label: 'Filed under', value: post.category },
+			{ label: 'Reading', value: post.read },
+		]}
+	/>
 
-	<section class="section">
+	<section class="article-section">
 		<div class="container article-grid">
-			<div class="prose">
+			<article class="prose prose--journal">
 				{
 					post.content.map((block) => {
-						if (block.type === 'h2') return <h2>{block.text}</h2>;
+						if (block.type === 'h2') return <h2 id={headingId(block.text)}>{block.text}</h2>;
 						if (block.type === 'ul') {
 							return (
 								<ul>
@@ -40,86 +61,97 @@ const { post } = Astro.props;
 						return <p>{block.text}</p>;
 					})
 				}
-			</div>
+			</article>
 
 			<aside class="article-rail" aria-label="Article details">
-				<div class="rail-item">
-					<span class="rail-label">Filed under</span>
-					<span class="rail-value">{post.category}</span>
-				</div>
-				<div class="rail-item">
-					<span class="rail-label">Published</span>
-					<span class="rail-value">{post.date}</span>
-				</div>
-				<div class="rail-item">
-					<span class="rail-label">Reading time</span>
-					<span class="rail-value">{post.read}</span>
-				</div>
-				<a class="link-arrow rail-back" href="/blog">
+				{
+					headings.length > 0 && (
+						<section class="rail-block surface-card">
+							<p class="rail-label">Contents</p>
+							<ol class="toc">
+								{headings.map((heading, index) => (
+									<li>
+										<a href={`#${headingId(heading)}`}>
+											<span>{pad(index + 1)}</span>
+											{heading}
+										</a>
+									</li>
+								))}
+							</ol>
+						</section>
+					)
+				}
+
+				<section class="rail-block surface-card">
+					<p class="rail-label">Filed</p>
+					<dl class="article-facts">
+						<div>
+							<dt>Category</dt>
+							<dd>{post.category}</dd>
+						</div>
+						<div>
+							<dt>Published</dt>
+							<dd>{post.date}</dd>
+						</div>
+						<div>
+							<dt>Reading</dt>
+							<dd>{post.read}</dd>
+						</div>
+					</dl>
+				</section>
+
+				<a class="rail-back link-arrow" href="/blog">
 					<Icon name="right" /> All notes
 				</a>
 			</aside>
 		</div>
 	</section>
+
+	<section class="next-section">
+		<div class="container">
+			<a class="next-note surface-card" href={`/blog/${next.slug}`}>
+				<span class="next-note__label">Next note</span>
+				<span class="next-note__body">
+					<span class="next-note__title">{next.title}</span>
+					<span class="next-note__meta">{next.category} / {next.read}</span>
+				</span>
+				<Icon name="right" class="next-note__arrow" />
+			</a>
+		</div>
+	</section>
 </Layout>
 
 <style>
-	.article-grid {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 270px;
-		gap: clamp(40px, 6vw, 80px);
-		align-items: start;
-	}
+	.article-section { padding-block: clamp(26px, 3.4vw, 44px) clamp(36px, 4.4vw, 60px); }
+	.article-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: clamp(32px, 5vw, 64px); align-items: start; }
+	.toc { display: grid; gap: 2px; margin: 10px 0 0; padding: 0; list-style: none; }
+	.toc a { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line-subtle); font-size: 13px; line-height: 1.4; color: var(--muted); transition: color 140ms ease; }
+	.toc li:last-child a { border-bottom: 0; }
+	.toc span { padding-top: 2px; font-family: var(--font-mono); font-size: 9px; font-weight: 600; color: var(--muted); transition: color 140ms ease; }
+	.toc a:hover, .toc a:hover span { color: var(--accent-deep); }
+	.article-facts { display: grid; gap: 8px; margin: 10px 0 0; }
+	.article-facts div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line-subtle); }
+	.article-facts div:last-child { padding-bottom: 0; border-bottom: 0; }
+	.article-facts dt { font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+	.article-facts dd { margin: 0; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; text-align: right; color: var(--ink); }
+	.rail-block { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+	.rail-label { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-deep); }
+	.rail-back { margin-top: 4px; }
 
-	.article-rail {
-		position: sticky;
-		top: calc(var(--header-height) + 28px);
-		display: grid;
-		gap: 22px;
-		padding-left: clamp(20px, 2.5vw, 32px);
-		border-left: 1px solid var(--line);
-	}
+	.next-section { padding-bottom: clamp(40px, 5vw, 70px); }
+	.next-note { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(18px, 3vw, 40px); padding: clamp(20px, 2.6vw, 30px); color: inherit; }
+	.next-note:hover { border-color: var(--accent); }
+	.next-note__label { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+	.next-note__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+	.next-note__title { font-size: clamp(18px, 2.2vw, 26px); font-weight: 800; line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); }
+	.next-note__meta { font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+	:global(.next-note__arrow) { width: 20px; height: 20px; color: var(--accent-deep); transition: transform 150ms ease; }
+	.next-note:hover :global(.next-note__arrow) { transform: translate(4px, -4px); }
 
-	.rail-item {
-		display: grid;
-		gap: 4px;
-	}
-
-	.rail-label {
-		font-size: 10.5px;
-		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--muted);
-	}
-
-	.rail-value {
-		font-family: var(--font-display);
-		font-size: 16px;
-		font-weight: 500;
-	}
-
-	.rail-back {
-		margin-top: 10px;
-		font-size: 15px;
-	}
-
-	@media (max-width: 860px) {
-		.article-grid {
-			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.article-rail {
-			position: static;
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			padding: 24px 0 0;
-			border-left: 0;
-			border-top: 1px solid var(--line);
-		}
-
-		.rail-back {
-			grid-column: 1 / -1;
-			margin-top: 4px;
-		}
+	@media (max-width: 1024px) { .article-grid { grid-template-columns: minmax(0, 1fr); } }
+	@media (max-width: 640px) {
+		.next-note { grid-template-columns: minmax(0, 1fr) auto; }
+		.next-note__label { grid-column: 1 / -1; }
+		.next-note__body { grid-column: 1; }
 	}
 </style>

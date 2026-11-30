@@ -7,213 +7,241 @@ import { blogConfig } from '../data/config';
 
 const [featured, ...latest] = blogPosts;
 const { title, lede, featuredLabel, latestLabel, latestNote } = blogConfig;
+
+const categoryCounts = new Map<string, number>();
+for (const post of blogPosts) {
+	categoryCounts.set(post.category, (categoryCounts.get(post.category) ?? 0) + 1);
+}
+const categories = [...categoryCounts.keys()].sort();
+
+const yearCounts = new Map<string, number>();
+for (const post of blogPosts) {
+	const year = post.date.trim().split(/\s+/).pop() ?? post.date;
+	yearCounts.set(year, (yearCounts.get(year) ?? 0) + 1);
+}
+const years = [...yearCounts.entries()].sort((a, b) => Number(b[0]) - Number(a[0]));
+
+const countFor = (category: string) => categoryCounts.get(category) ?? 0;
+const pad = (value: number) => String(value).padStart(2, '0');
+const firstYear = years.at(-1)?.[0] ?? '';
+const lastYear = years[0]?.[0] ?? '';
 ---
 
 <Layout title={`Blog — ${site.name}`} description={lede}>
-	<PageHero path="/blog" title={title} lede={lede} />
+	<PageHero
+		path="/blog"
+		title={title}
+		lede={lede}
+		eyebrow="WRITING / NOTES"
+		facts={[
+			{ label: 'Notes', value: `${blogPosts.length}` },
+			{ label: 'Span', value: `${firstYear} — ${lastYear}` },
+			{ label: 'Topics', value: `${categories.length}` },
+		]}
+	/>
 
-	<section class="section">
-		<div class="container">
-			<a class="featured" href={`/blog/${featured.slug}`}>
-				<div>
-					<p class="eyebrow eyebrow--panel">Featured <span aria-hidden="true">·</span> {featuredLabel}</p>
-					<h2 class="featured__title">{featured.title}</h2>
-					<p class="featured__meta">{featured.category} <span aria-hidden="true">/</span> {featured.read}</p>
+	<section class="section blog-section">
+		<div class="container blog-grid">
+			<div class="blog-main">
+				<div class="filter-row" role="group" aria-label="Filter notes by topic">
+					<button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">
+						All <span class="filter-pill__count">{pad(blogPosts.length)}</span>
+					</button>
+					{
+						categories.map((category) => (
+							<button type="button" class="filter-pill" data-filter={category} aria-pressed="false">
+								{category} <span class="filter-pill__count">{pad(countFor(category))}</span>
+							</button>
+						))
+					}
 				</div>
-				<Icon name="up-right" class="featured__arrow" />
-			</a>
 
-			<div class="section-head notes-head">
-				<p class="eyebrow">{latestLabel}</p>
-				<p class="section-note">{latestNote}</p>
+				<a class="featured-card surface-card" href={`/blog/${featured.slug}`} data-category={featured.category}>
+					<div class="featured-card__bar">
+						<span>Featured / {featuredLabel}</span>
+						<span class="featured-card__bar-end">
+							<span>{featured.date}</span>
+							<Icon name="right" class="featured-card__arrow" />
+						</span>
+					</div>
+					<div class="featured-card__body">
+						<span class="chip chip--mint">{featured.category}</span>
+						<h2 class="featured-card__title">{featured.title}</h2>
+						<p class="featured-card__excerpt">{featured.excerpt}</p>
+						<div class="featured-card__meta">
+							<span>{featured.read}</span>
+							<span aria-hidden="true">/</span>
+							<span>Featured note</span>
+						</div>
+					</div>
+				</a>
+
+				<div class="archive-head">
+					<p class="archive-label">Archive / {latestLabel}</p>
+					<p class="archive-note">{latestNote}</p>
+				</div>
+
+				<ol class="archive">
+					{
+						latest.map((post, index) => (
+							<li data-category={post.category}>
+								<a class="archive__row" href={`/blog/${post.slug}`}>
+									<span class="archive__num">{pad(index + 2)}</span>
+									<span class="archive__body">
+										<span class="archive__meta">
+											<span class="archive__cat">{post.category}</span>
+											<span>{post.date}</span>
+										</span>
+										<span class="archive__title">{post.title}</span>
+										<span class="archive__excerpt">{post.excerpt}</span>
+									</span>
+									<span class="archive__side">
+										<span class="archive__read">{post.read}</span>
+										<Icon name="right" class="archive__arrow" />
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ol>
+
+				<p class="archive__empty" hidden data-empty>No notes filed under this topic yet.</p>
 			</div>
 
-			<ul class="post-list">
-				{
-					latest.map((post) => (
-						<li>
-							<a class="post-row" href={`/blog/${post.slug}`}>
-								<span class="post-row__category">{post.category}</span>
-								<span class="post-row__main">
-									<span class="post-row__title">{post.title}</span>
-									<span class="post-row__read">{post.read}</span>
-								</span>
-								<Icon name="up-right" class="post-row__arrow" />
-							</a>
-						</li>
-					))
-				}
-			</ul>
+			<aside class="blog-rail" aria-label="Journal index">
+				<section class="rail-block surface-card">
+					<p class="rail-label">Index</p>
+					<dl class="rail-years">
+						{
+							years.map(([year, count]) => (
+								<div class="rail-year">
+									<span>{year}</span>
+									<span>{pad(count)}</span>
+								</div>
+							))
+						}
+					</dl>
+				</section>
+
+				<section class="rail-block surface-card">
+					<p class="rail-label">Topics</p>
+					<ul class="rail-topics">
+						{
+							categories.map((category) => (
+								<li>
+									<button type="button" class="rail-topic" data-filter={category} aria-pressed="false">
+										<span>{category}</span>
+										<span>{pad(countFor(category))}</span>
+									</button>
+								</li>
+							))
+						}
+					</ul>
+				</section>
+
+				<section class="rail-block surface-card">
+					<p class="rail-label">Colophon</p>
+					<p class="rail-text">
+						Notes kept in the open: short write-ups on Python, tooling, and machine learning. Built with Astro.
+					</p>
+				</section>
+
+				<a class="rail-back link-arrow" href="#archive">
+					<Icon name="down" /> Jump to archive
+				</a>
+			</aside>
 		</div>
 	</section>
 </Layout>
 
+<script>
+	const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+	const filterItems = document.querySelectorAll<HTMLElement>('[data-category]');
+	const emptyState = document.querySelector<HTMLElement>('[data-empty]');
+
+	const applyFilter = (value: string) => {
+		filterButtons.forEach((button) => {
+			const active = button.dataset.filter === value;
+			button.classList.toggle('is-active', active);
+			button.setAttribute('aria-pressed', String(active));
+		});
+
+		let visible = 0;
+		filterItems.forEach((item) => {
+			const show = value === 'all' || item.dataset.category === value;
+			item.hidden = !show;
+			if (show) visible += 1;
+		});
+
+		if (emptyState) emptyState.hidden = visible > 0;
+	};
+
+	filterButtons.forEach((button) => {
+		button.addEventListener('click', () => applyFilter(button.dataset.filter ?? 'all'));
+	});
+</script>
+
 <style>
-	.featured {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 32px;
-		min-height: 240px;
-		padding: clamp(28px, 3.4vw, 44px);
-		overflow: hidden;
-		border-radius: var(--radius-md);
-		background:
-			radial-gradient(70% 70% at 86% 4%, rgba(167, 139, 250, 0.34), transparent 64%),
-			linear-gradient(160deg, var(--panel-2), var(--panel));
-		color: var(--on-panel);
-		box-shadow: var(--shadow-md);
-		transition: transform 200ms ease;
-	}
+	.blog-section { padding-block: clamp(24px, 3vw, 40px) clamp(48px, 6vw, 84px); }
+	.blog-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: clamp(32px, 5vw, 64px); align-items: start; }
+	.blog-main { min-width: 0; }
 
-	.featured::before {
-		content: '';
-		position: absolute;
-		right: -14%;
-		bottom: -58%;
-		width: 48%;
-		aspect-ratio: 1;
-		border: 1px solid var(--panel-line);
-		border-radius: 50%;
-		pointer-events: none;
-	}
+	.filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
-	.featured:hover {
-		transform: translateY(-2px);
-	}
+	.featured-card { display: block; margin-top: clamp(24px, 3vw, 36px); overflow: hidden; color: inherit; }
+	.featured-card__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+	.featured-card__bar > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.featured-card__bar-end { display: inline-flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; }
+	.featured-card__body { padding: clamp(22px, 3vw, 36px); display: flex; flex-direction: column; gap: 12px; }
+	.featured-card__title { font-size: clamp(24px, 3vw, 36px); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; max-width: 24ch; }
+	.featured-card__excerpt { font-size: 15px; line-height: 1.6; color: var(--muted); max-width: 56ch; }
+	.featured-card__meta { display: flex; gap: 8px 16px; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+	.featured-card__arrow { width: 13px; height: 13px; flex: none; color: var(--accent-deep); transition: transform 160ms ease; }
+	.featured-card:hover { border-color: var(--accent); }
+	.featured-card:hover .featured-card__arrow { transform: translate(3px, -3px); }
 
-	.featured > * {
-		position: relative;
-		z-index: 1;
-	}
+	.archive-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-top: clamp(40px, 4.6vw, 64px); padding-bottom: 12px; border-bottom: 1px solid var(--ink); }
+	.archive-label { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
+	.archive-note { max-width: 44ch; font-family: var(--font-mono); font-size: 10px; line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; text-align: right; color: var(--muted); }
 
-	.featured__title {
-		margin-top: 22px;
-		max-width: 22ch;
-		font-size: clamp(29px, 3.4vw, 46px);
-		font-weight: 600;
-		line-height: 1.05;
-		letter-spacing: -0.04em;
-	}
+	.archive { margin: 0; padding: 0; list-style: none; }
+	.archive li { border-bottom: 1px solid var(--line); }
+	.archive__row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: clamp(16px, 2.4vw, 32px); align-items: start; padding: 20px 10px; border-radius: var(--radius-sm); transition: background-color 140ms ease; color: inherit; }
+	.archive__row:hover { background: var(--surface-2); }
+	.archive__num { padding-top: 4px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); transition: color 140ms ease; }
+	.archive__row:hover .archive__num { color: var(--accent); }
+	.archive__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+	.archive__meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+	.archive__cat { color: var(--ink); }
+	.archive__title { font-size: clamp(18px, 2vw, 24px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); }
+	.archive__excerpt { font-size: 14px; line-height: 1.55; color: var(--muted); max-width: 62ch; }
+	.archive__side { display: flex; align-items: center; gap: 14px; padding-top: 4px; }
+	.archive__read { font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--muted); }
+	:global(.archive__arrow) { width: 16px; height: 16px; color: var(--muted); transition: transform 140ms ease, color 140ms ease; }
+	.archive__row:hover :global(.archive__arrow) { transform: translate(3px, -3px); color: var(--accent); }
+	.archive__empty { padding: 28px 10px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 
-	.featured__meta {
-		margin-top: clamp(28px, 4vw, 46px);
-		font-size: 10.5px;
-		font-weight: 500;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--panel-muted);
-	}
+	.blog-rail { display: flex; flex-direction: column; gap: 14px; }
+	.rail-block { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+	.rail-label { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-deep); }
+	.rail-years { display: flex; flex-direction: column; gap: 6px; }
+	.rail-year { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+	.rail-year span:last-child { color: var(--muted); }
+	.rail-topics { display: flex; flex-direction: column; gap: 2px; }
+	.rail-topic { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 0; border: 0; background: transparent; font-family: var(--font-sans); font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer; transition: color 140ms ease; }
+	.rail-topic:hover { color: var(--ink); }
+	.rail-topic.is-active { color: var(--ink); font-weight: 700; }
+	.rail-topic span:last-child { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+	.rail-text { font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+	.rail-back { margin-top: 4px; }
 
-	.featured__meta span {
-		margin-inline: 8px;
-		opacity: 0.6;
+	@media (max-width: 1024px) {
+		.blog-grid { grid-template-columns: minmax(0, 1fr); }
 	}
-
-	:global(.featured__arrow) {
-		width: clamp(26px, 2.4vw, 32px);
-		height: clamp(26px, 2.4vw, 32px);
-		color: var(--panel-accent);
-		transition: transform 180ms ease;
-	}
-
-	.featured:hover :global(.featured__arrow) {
-		transform: translate(4px, -4px);
-	}
-
-	.notes-head {
-		margin-top: clamp(44px, 5vw, 64px);
-		margin-bottom: 8px;
-	}
-
-	.post-list {
-		border-bottom: 1px solid var(--line);
-	}
-
-	.post-row {
-		display: grid;
-		grid-template-columns: 168px minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 24px;
-		padding: 25px 2px;
-		border-top: 1px solid var(--line);
-		transition: color 160ms ease;
-	}
-
-	.post-row:hover {
-		color: var(--accent);
-	}
-
-	.post-row__category {
-		font-size: 10.5px;
-		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--muted);
-	}
-
-	.post-row__main {
-		display: flex;
-		flex-direction: column;
-		gap: 5px;
-	}
-
-	.post-row__title {
-		font-family: var(--font-display);
-		font-size: clamp(18px, 1.7vw, 22px);
-		font-weight: 500;
-		line-height: 1.25;
-		letter-spacing: -0.02em;
-	}
-
-	.post-row__read {
-		font-size: 14px;
-		color: var(--muted);
-	}
-
-	:global(.post-row__arrow) {
-		width: 21px;
-		height: 21px;
-		color: var(--ink);
-		transition:
-			transform 160ms ease,
-			color 160ms ease;
-	}
-
-	.post-row:hover :global(.post-row__arrow) {
-		transform: translate(3px, -3px);
-		color: var(--accent);
-	}
-
 	@media (max-width: 760px) {
-		.featured {
-			align-items: flex-end;
-			min-height: 0;
-		}
-
-		:global(.featured__arrow) {
-			display: none;
-		}
-
-		.post-row {
-			grid-template-columns: minmax(0, 1fr) auto;
-			gap: 8px 18px;
-			padding: 22px 2px;
-		}
-
-		.post-row__category {
-			grid-column: 1;
-		}
-
-		.post-row__main {
-			grid-column: 1;
-			grid-row: 2;
-		}
-
-		:global(.post-row__arrow) {
-			grid-column: 2;
-			grid-row: 1 / span 2;
-		}
+		.archive__row { grid-template-columns: 32px minmax(0, 1fr); gap: 4px 16px; padding: 18px 6px; }
+		.archive__side { grid-column: 2; justify-content: flex-start; padding-top: 10px; }
+		.archive-head { flex-direction: column; gap: 6px; }
+		.archive-note { text-align: left; }
 	}
 </style>
