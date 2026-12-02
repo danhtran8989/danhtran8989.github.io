@@ -1,14 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ProjectRow from '../components/ProjectRow.astro';
 import { blogPosts, projectLabels, projects, site } from '../data/site';
 import { aboutConfig, homeConfig } from '../data/config';
 
 const { hero, about, stats, work, notes, principles: principlesHead } = homeConfig;
 const { principles } = aboutConfig;
 
-const featured = projects.slice(0, 2);
+const featuredCount = Number(work.limit) > 0 ? Number(work.limit) : 4;
+const featured = projects.slice(0, featuredCount);
 const recentPosts = blogPosts.slice(0, 3);
 
 const quoteSplit = about.title.split('AI taught me scale.');
@@ -152,7 +153,7 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 			<ul class="home-work__grid">
 				{
 					featured.map((project, index) => (
-						<ProjectCard project={project} index={index} labels={projectLabels} showDescription />
+						<ProjectRow project={project} index={index} labels={projectLabels} />
 					))
 				}
 			</ul>
@@ -279,14 +280,7 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 	.home-about__copy .btn { margin-top: 24px; }
 
 	/* Work */
-	.home-work__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 300px)); justify-content: center; gap: clamp(10px, 1.2vw, 14px); }
-	.home-work__grid :global(.project-card) { aspect-ratio: 4 / 3; }
-	.home-work__grid :global(.project-card__mark),
-	.home-work__grid :global(.project-card__cover-tag) { display: none; }
-	.home-work__grid :global(.project-card__overlay) { padding: clamp(12px, 1.6vw, 16px); }
-	.home-work__grid :global(.project-card__title) { font-size: clamp(15px, 1.6vw, 18px); }
-	.home-work__grid :global(.project-card__desc) { font-size: 12px; }
-	.home-work__grid :global(.project-card__watermark) { font-size: clamp(44px, 5vw, 64px); }
+	.home-work__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); margin: 0; padding: 0; list-style: none; }
 	.home-heading { margin-top: 14px; max-width: 20ch; font-size: clamp(28px, 3.6vw, 48px); font-weight: 800; line-height: 1.02; letter-spacing: -0.04em; }
 
 	/* Notes */
@@ -310,6 +304,9 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 		.home-hero__grid { grid-template-columns: minmax(0, 1fr); }
 		.profile-card { max-width: 520px; }
 		.home-about__grid { grid-template-columns: minmax(0, 1fr); }
+	}
+	@media (max-width: 820px) {
+		.home-work__grid { grid-template-columns: minmax(0, 1fr); }
 	}
 	@media (max-width: 640px) {
 		.home-work__grid { grid-template-columns: minmax(0, 1fr); }

@@ -28,12 +28,16 @@ nav:
         href: /writing
       - label: Community
         href: /community
+      - label: Documentations
+        href: /documentations
   - label: Media
     children:
       - label: Talks
         href: /talks
       - label: Podcasts
         href: /podcasts
+      - label: Videos
+        href: /videos
   - label: My Chat Bot
     href: /mychatbot
   - label: Contact

@@ -1,0 +1,14 @@
+---
+interface Props {
+	label: string;
+	text: string;
+	tone?: 'blue' | 'orange' | 'green';
+}
+
+const { label, text, tone = 'blue' } = Astro.props;
+---
+
+<aside class:list={['cl-note', `is-${tone}`]}>
+	<p class="cl-note__label">{label}</p>
+	<p class="cl-note__text">{text}</p>
+</aside>

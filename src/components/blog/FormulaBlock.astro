@@ -1,0 +1,92 @@
+---
+interface FormulaLine {
+	expr: string;
+	latex?: string;
+	note?: string;
+	tone?: 'blue' | 'orange' | 'green' | 'paper';
+}
+
+interface FormulaTerm {
+	/** Plain-text symbol used as a fallback and accessible label. */
+	label: string;
+	/** LaTeX source for the symbol. Defaults to `label`. */
+	latex?: string;
+	/** Short name for the argument. */
+	name: string;
+	/** Plain-language explanation. */
+	description: string;
+}
+
+interface Props {
+	title?: string;
+	kicker?: string;
+	lines: FormulaLine[];
+	terms?: FormulaTerm[];
+	caption?: string;
+}
+
+const { title = 'FORMULA', lines, terms = [], caption } = Astro.props;
+---
+
+<figure class="cl-formula" aria-label={title}>
+	<ol class="cl-formula__list">
+		{lines.map((line) => (
+			<li class:list={['cl-formula__row', `is-${line.tone ?? 'paper'}`]}>
+				<span
+					class="cl-formula__expr"
+					data-latex={line.latex ?? line.expr}
+					data-fallback={line.expr}
+				></span>
+				{line.note && <span class="cl-formula__note">{line.note}</span>}
+			</li>
+		))}
+	</ol>
+
+	{terms.length > 0 && (
+		<div class="cl-formula__terms">
+			<p class="cl-formula__terms-label">Arguments</p>
+			<dl class="cl-formula__terms-list">
+				{terms.map((term) => (
+					<div class="cl-formula__term">
+						<dt>
+							<span
+								class="cl-formula__symbol"
+								data-latex={term.latex ?? term.label}
+								data-fallback={term.label}
+								data-display="inline"
+								aria-label={term.label}
+							></span>
+						</dt>
+						<dd>
+							<span class="cl-formula__term-name">{term.name}</span>
+							<span class="cl-formula__term-desc">{term.description}</span>
+						</dd>
+					</div>
+				))}
+			</dl>
+		</div>
+	)}
+
+	{caption && <figcaption class="cl-formula__caption">{caption}</figcaption>}
+</figure>
+
+<script>
+	const render = () => {
+		const katex = (window as any).katex;
+		if (!katex) {
+			window.setTimeout(render, 50);
+			return;
+		}
+		document.querySelectorAll<HTMLElement>('[data-latex]').forEach((el) => {
+			const latex = el.dataset.latex;
+			if (!latex) return;
+			try {
+				const displayMode = el.dataset.display !== 'inline';
+				katex.render(latex, el, { throwOnError: false, displayMode });
+			} catch {
+				el.textContent = el.dataset.fallback || latex;
+			}
+		});
+	};
+	render();
+</script>

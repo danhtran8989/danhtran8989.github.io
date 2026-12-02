@@ -12,14 +12,15 @@ interface Props {
 	note?: string;
 	facts?: Fact[];
 	wide?: boolean;
+	variant?: 'default' | 'article';
 }
 
-const { path, title, lede, eyebrow, note, facts = [], wide = false } = Astro.props;
+const { path, title, lede, eyebrow, note, facts = [], wide = false, variant = 'default' } = Astro.props;
 
 const fallbackEyebrow = `DANH TRAN / ${path.replace(/^\//, '').replace(/\//g, ' / ').toUpperCase() || 'HOME'}`;
 ---
 
-<section class="page-hero">
+<section class:list={['page-hero', { 'page-hero--article': variant === 'article' }]}>
 	<div class="container">
 		<div class="page-hero__meta">
 			<p class="crumb">
@@ -56,6 +57,62 @@ const fallbackEyebrow = `DANH TRAN / ${path.replace(/^\//, '').replace(/\//g, ' 
 		justify-content: space-between;
 		gap: 18px;
 		flex-wrap: wrap;
+	}
+
+	.page-hero--article {
+		padding-block: clamp(30px, 4vw, 52px) clamp(30px, 4vw, 48px);
+	}
+
+	.page-hero--article > .container {
+		text-align: left;
+	}
+
+	.page-hero--article > .container::before {
+		display: none;
+	}
+
+	.page-hero--article .page-hero__meta {
+		justify-content: flex-start;
+		padding-bottom: 18px;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.page-hero--article :global(.page-title) {
+		margin-inline: 0;
+		margin-top: 26px;
+		max-width: 24ch;
+		font-size: clamp(30px, 4vw, 42px);
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: -0.024em;
+	}
+
+	.page-hero--article :global(.page-lede) {
+		margin-inline: 0;
+		margin-top: 14px;
+		max-width: 650px;
+		font-family: var(--font-mono);
+		font-size: 14px;
+		line-height: 1.6;
+		letter-spacing: 0;
+		color: var(--muted);
+	}
+
+	.page-hero--article .page-hero__foot {
+		justify-content: flex-start;
+		margin-top: 22px;
+	}
+
+	.page-hero--article :global(.page-hero__facts) {
+		gap: 8px 22px;
+	}
+
+	.page-hero--article :global(.page-hero__facts span) {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 500;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
 	}
 
 	.crumb__dot {

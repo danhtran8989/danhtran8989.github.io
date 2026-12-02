@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Plyr - violet glass theme
+   Loaded after plyr/dist/plyr.css so these overrides win the cascade.
+   ========================================================================== */
+
+.plyr {
+	--plyr-color-main: var(--accent);
+	--plyr-video-background: radial-gradient(ellipse at 50% 38%, #150a2e 0%, #07030f 72%);
+	--plyr-video-controls-background: linear-gradient(rgba(5, 1, 15, 0), rgba(5, 1, 15, 0.86));
+	--plyr-video-control-color: #ffffff;
+	--plyr-video-control-color-hover: #ffffff;
+	--plyr-video-control-background-hover: var(--accent);
+	--plyr-audio-controls-background: transparent;
+	--plyr-audio-control-color: var(--muted);
+	--plyr-audio-control-color-hover: var(--accent-ink);
+	--plyr-audio-control-background-hover: var(--accent);
+	--plyr-menu-background: color-mix(in srgb, var(--surface) 96%, transparent);
+	--plyr-menu-color: var(--ink);
+	--plyr-menu-border-color: var(--line-subtle);
+	--plyr-menu-border-shadow-color: var(--line);
+	--plyr-menu-shadow: var(--shadow-md);
+	--plyr-tooltip-background: var(--panel);
+	--plyr-tooltip-color: var(--on-panel);
+	--plyr-tooltip-radius: var(--radius-xs);
+	--plyr-tooltip-shadow: var(--shadow-md);
+	--plyr-badge-background: var(--accent);
+	--plyr-badge-text-color: var(--accent-ink);
+	--plyr-range-track-height: 4px;
+	--plyr-range-thumb-height: 11px;
+	--plyr-range-thumb-background: var(--accent);
+	--plyr-range-fill-background: var(--accent);
+	--plyr-video-progress-buffered-background: rgba(255, 255, 255, 0.24);
+	--plyr-audio-progress-buffered-background: color-mix(in srgb, var(--accent) 18%, transparent);
+	--plyr-control-icon-size: 16px;
+	--plyr-control-spacing: 10px;
+	--plyr-control-radius: var(--radius-xs);
+	--plyr-font-family: var(--font-mono);
+	--plyr-font-size-small: 11px;
+	--plyr-font-size-base: 12px;
+	--plyr-font-size-time: 11px;
+	--plyr-font-size-menu: 12px;
+	--plyr-font-size-badge: 9px;
+	--plyr-font-weight-regular: 600;
+	--plyr-font-weight-bold: 700;
+	--plyr-captions-background: rgba(5, 1, 15, 0.82);
+	--plyr-captions-text-color: #ffffff;
+	--plyr-progress-loading-size: 18px;
+	--plyr-progress-loading-background: rgba(255, 255, 255, 0.18);
+}
+
+/* Video --------------------------------------------------------------- */
+
+.plyr--video .plyr__controls {
+	padding: 10px 12px;
+	background: var(--plyr-video-controls-background);
+}
+
+.plyr--video .plyr__control:not(.plyr__control--overlaid) {
+	border-radius: var(--radius-xs);
+}
+
+.plyr--video .plyr__time {
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.02em;
+}
+
+/* Overlaid play button: glass chip that fills with accent on hover. */
+.plyr .plyr__control--overlaid {
+	width: 60px;
+	height: 60px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.4);
+	background: color-mix(in srgb, var(--panel) 55%, transparent);
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	color: #ffffff;
+	box-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.7);
+	transition:
+		background-color 160ms ease,
+		border-color 160ms ease;
+}
+
+.plyr .plyr__control--overlaid:hover,
+.plyr .plyr__control--overlaid:focus-visible {
+	border-color: transparent;
+	background: var(--accent);
+}
+
+.plyr .plyr__control--overlaid svg {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 22px;
+	height: 22px;
+	transform: translate(-50%, -50%) translateX(2px);
+}
+
+/* Audio --------------------------------------------------------------- */
+
+.plyr--audio .plyr__controls {
+	padding: 6px 10px;
+	border: 1px solid var(--line-subtle);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	color: var(--ink);
+}
+
+.plyr--audio .plyr__control {
+	color: var(--ink);
+}
+
+.plyr--audio .plyr__control:hover,
+.plyr--audio .plyr__control:focus-visible {
+	background: var(--accent);
+	color: var(--accent-ink);
+}
+
+.plyr--audio .plyr__time {
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.02em;
+	color: var(--ink);
+}
+
+/* Keep the episode duration next to the current time, controls on the right. */
+.plyr--audio .plyr__controls .plyr__controls__item:first-child {
+	margin-right: 0;
+}
+
+.plyr--audio .plyr__volume {
+	margin-left: auto;
+}
+
+/* Keep the episode duration visible on narrow screens. */
+.plyr--audio .plyr__time + .plyr__time {
+	display: block;
+}
+
+.plyr--audio .plyr__time + .plyr__time:before {
+	color: var(--muted-2);
+}
+
+.plyr--audio input[type='range'] {
+	--value: 0;
+}
+
+/* Menus and ranges ---------------------------------------------------- */
+
+.plyr__menu__container .plyr__control {
+	border-radius: var(--radius-xs);
+}
+
+.plyr__menu__container .plyr__control--forward,
+.plyr__menu__container .plyr__control--back {
+	padding-block: 10px;
+}
+
+.plyr__progress input[type='range'],
+.plyr__volume input[type='range'] {
+	color: var(--accent);
+}
+
+.plyr__progress input[type='range']::-webkit-slider-runnable-track {
+	border-radius: 9999px;
+}
+
+.plyr__progress input[type='range']::-webkit-slider-thumb {
+	border: 0;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}

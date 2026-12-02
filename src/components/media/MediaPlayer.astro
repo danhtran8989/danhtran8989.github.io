@@ -1,0 +1,679 @@
+---
+import 'plyr/dist/plyr.css';
+import '../../styles/plyr-theme.css';
+
+interface MediaItem {
+	src: string;
+	title: string;
+	file: string;
+	format: string;
+	kind: 'video' | 'audio';
+}
+
+interface Props {
+	item: MediaItem;
+	n?: string;
+	feature?: boolean;
+	variant?: 'card' | 'embed';
+	caption?: string;
+}
+
+const { item, n = '', feature = false, variant = 'card', caption } = Astro.props;
+const { src, title, file, format, kind } = item;
+const isEmbed = variant === 'embed';
+
+const bars = Array.from({ length: 56 }, (_, i) => {
+	const wobble = Math.abs(Math.sin(i * 0.62 + title.length * 0.3) * 58);
+	const detail = Math.abs(Math.sin(i * 1.9) * 22);
+	return Math.round(Math.min(96, 16 + wobble + detail));
+});
+---
+
+<article
+	class:list={[
+		'media-card',
+		{
+			'media-card--feature': feature,
+			'media-card--audio': kind === 'audio',
+			'media-card--embed': isEmbed,
+		},
+	]}
+	data-player
+	data-kind={kind}
+>
+	{
+		!isEmbed && (
+			<header class="media-card__head">
+				<span class="media-card__n">{n}</span>
+				<div class="media-card__title">
+					<h2>{title}</h2>
+					<p>{file}</p>
+				</div>
+				<div class="media-card__chips">
+					<span class="media-card__live" aria-hidden="true">
+						<i />
+						<i />
+						<i />
+					</span>
+					{kind === 'video' && (
+						<span class="media-card__meta" data-meta>
+							—
+						</span>
+					)}
+					<span class="media-card__format">{format}</span>
+				</div>
+			</header>
+		)
+	}
+
+	{
+		kind === 'video' ? (
+			<div class="media-stage">
+				<video src={src} playsinline preload="metadata" aria-label={title} />
+			</div>
+		) : (
+			<>
+				<div class="media-wave-wrap">
+					<button class="media-wave__play" type="button" data-wave-play aria-label={`Play ${title}`}>
+						<svg class="media-wave__icon media-wave__icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							<path d="M8 5.2v13.6L19 12z" fill="currentColor" />
+						</svg>
+						<svg class="media-wave__icon media-wave__icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							<rect x="7" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" />
+							<rect x="13.4" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" />
+						</svg>
+					</button>
+					<div
+						class="media-wave"
+						data-wave
+						role="slider"
+						tabindex="0"
+						aria-label={`Seek ${title}`}
+						aria-valuemin="0"
+						aria-valuemax="100"
+						aria-valuenow="0"
+					>
+						<div class="media-wave__bars" aria-hidden="true">
+							{bars.map((height, index) => <span style={`--h:${height}%;--i:${index}`} />)}
+						</div>
+						<div class="media-wave__bars media-wave__bars--played" aria-hidden="true">
+							{bars.map((height, index) => <span style={`--h:${height}%;--i:${index}`} />)}
+						</div>
+						<span class="media-wave__cursor" aria-hidden="true" />
+					</div>
+				</div>
+				<div class="media-audio">
+					<audio src={src} preload="metadata" aria-label={title} />
+				</div>
+			</>
+		)
+	}
+
+	{
+		isEmbed ? (
+			<footer class="media-embed">
+				{caption && <p class="media-embed__caption">{caption}</p>}
+				<div class="media-embed__meta">
+					<span class="media-embed__format">{format}</span>
+					<span class="media-embed__file">{file}</span>
+					<a class="media-embed__open" href={src} target="_blank" rel="noopener">
+						Open ↗
+					</a>
+				</div>
+			</footer>
+		) : (
+			<a class="media-card__open" href={src} target="_blank" rel="noopener">
+				Open file ↗
+			</a>
+		)
+	}
+</article>
+
+<style>
+	.media-card {
+		--progress: 0%;
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		min-width: 0;
+		padding: clamp(14px, 1.6vw, 20px);
+		border: 1px solid var(--glass-border);
+		border-radius: var(--radius-md);
+		background: var(--glass-strong);
+		backdrop-filter: var(--glass-blur);
+		-webkit-backdrop-filter: var(--glass-blur);
+		box-shadow: var(--glass-shadow);
+		transition:
+			border-color 180ms ease,
+			box-shadow 180ms ease,
+			transform 180ms ease;
+	}
+
+	.media-card:hover {
+		border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+		box-shadow:
+			var(--glass-shadow),
+			0 24px 60px -42px var(--accent-glow);
+		transform: translateY(-2px);
+	}
+
+	.media-card[hidden] {
+		display: none;
+	}
+
+	.media-card.is-playing {
+		border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+	}
+
+	.media-card--feature {
+		grid-column: 1 / -1;
+	}
+
+	.media-card__head {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: start;
+		gap: 12px;
+	}
+
+	.media-card__n {
+		padding-top: 3px;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--accent-deep);
+	}
+
+	.media-card__title {
+		min-width: 0;
+	}
+
+	.media-card h2 {
+		margin: 0;
+		font-size: clamp(16px, 1.6vw, 19px);
+		font-weight: 650;
+		line-height: 1.25;
+		letter-spacing: -0.02em;
+		color: var(--ink);
+	}
+
+	.media-card__title p {
+		margin: 4px 0 0;
+		overflow: hidden;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		line-height: 1.5;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--muted);
+	}
+
+	.media-card__chips {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.media-card__meta {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.06em;
+		white-space: nowrap;
+		color: var(--muted);
+	}
+
+	.media-card__format {
+		padding: 3px 9px;
+		border: 1px solid var(--line-subtle);
+		border-radius: 9999px;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		color: var(--muted);
+	}
+
+	.media-card__live {
+		display: none;
+		align-items: flex-end;
+		gap: 2px;
+		height: 10px;
+	}
+
+	.media-card.is-playing .media-card__live {
+		display: inline-flex;
+	}
+
+	.media-card__live i {
+		width: 2px;
+		height: 100%;
+		border-radius: 1px;
+		background: var(--accent);
+		transform-origin: bottom;
+		animation: media-live 720ms ease-in-out infinite alternate;
+	}
+
+	.media-card__live i:nth-child(2) {
+		animation-delay: -240ms;
+	}
+
+	.media-card__live i:nth-child(3) {
+		animation-delay: -480ms;
+	}
+
+	@keyframes media-live {
+		from {
+			transform: scaleY(0.35);
+		}
+		to {
+			transform: scaleY(1);
+		}
+	}
+
+	/* Video stage: a dark glass well that hosts Plyr. */
+	.media-stage {
+		position: relative;
+		overflow: hidden;
+		border: 1px solid var(--panel-line);
+		border-radius: var(--radius-sm);
+		background: var(--panel);
+		isolation: isolate;
+	}
+
+	.media-stage :global(.plyr) {
+		border-radius: var(--radius-sm);
+	}
+
+	/* Audio: waveform doubles as the seek bar, with a centered transport. */
+	.media-wave-wrap {
+		position: relative;
+	}
+
+	.media-wave__play {
+		position: absolute;
+		z-index: 2;
+		top: 50%;
+		left: 50%;
+		display: grid;
+		place-items: center;
+		width: 56px;
+		height: 56px;
+		padding: 0;
+		border: 1px solid rgba(255, 255, 255, 0.34);
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--panel) 62%, transparent);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		color: #ffffff;
+		cursor: pointer;
+		transform: translate(-50%, -50%);
+		box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.85);
+		transition:
+			background-color 160ms ease,
+			border-color 160ms ease;
+	}
+
+	.media-wave__play:hover,
+	.media-wave__play:focus-visible {
+		border-color: transparent;
+		background: var(--accent);
+	}
+
+	.media-wave__play:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+
+	.media-wave__icon {
+		grid-area: 1 / 1;
+		width: 20px;
+		height: 20px;
+	}
+
+	.media-wave__icon--pause {
+		display: none;
+	}
+
+	.media-card.is-playing .media-wave__icon--play {
+		display: none;
+	}
+
+	.media-card.is-playing .media-wave__icon--pause {
+		display: block;
+	}
+
+	.media-wave {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 3px;
+		height: 84px;
+		padding: 12px 14px;
+		border: 1px solid var(--line-subtle);
+		border-radius: var(--radius-sm);
+		background:
+			linear-gradient(180deg, color-mix(in srgb, var(--surface) 72%, transparent), transparent),
+			var(--surface-2);
+		cursor: pointer;
+		touch-action: none;
+		user-select: none;
+		transition: border-color 160ms ease;
+	}
+
+	.media-wave:hover,
+	.media-wave:focus-visible {
+		border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+	}
+
+	.media-wave:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	.media-wave__bars {
+		position: absolute;
+		inset: 12px 14px;
+		display: flex;
+		align-items: center;
+		gap: 3px;
+		pointer-events: none;
+	}
+
+	.media-wave__bars span {
+		flex: 1;
+		height: var(--h);
+		border-radius: 2px;
+		background: color-mix(in srgb, var(--muted-2) 34%, transparent);
+		transform: scaleY(0.55);
+		transform-origin: center;
+		transition:
+			transform 300ms ease,
+			background-color 300ms ease;
+	}
+
+	.media-wave__bars--played {
+		clip-path: inset(0 calc(100% - var(--progress)) 0 0);
+	}
+
+	.media-wave__bars--played span {
+		background: var(--accent);
+	}
+
+	.media-wave__cursor {
+		position: absolute;
+		top: 8px;
+		bottom: 8px;
+		left: var(--progress);
+		width: 2px;
+		border-radius: 2px;
+		background: var(--accent);
+		box-shadow: 0 0 10px var(--accent-glow);
+		transform: translateX(-1px);
+		pointer-events: none;
+	}
+
+	.media-card.is-playing .media-wave__bars--played span {
+		animation: media-wave 900ms ease-in-out infinite alternate;
+		animation-delay: calc(var(--i) * -40ms);
+	}
+
+	@keyframes media-wave {
+		from {
+			transform: scaleY(0.38);
+		}
+		to {
+			transform: scaleY(1);
+		}
+	}
+
+	.media-audio :global(.plyr--audio) {
+		margin-top: -2px;
+	}
+
+	.media-card__open {
+		width: fit-content;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		text-decoration: none;
+		color: var(--accent-deep);
+		transition: opacity 140ms ease;
+	}
+
+	.media-card__open:hover {
+		opacity: 0.65;
+	}
+
+	/* Embed variant: article-friendly, no card chrome. */
+	.media-card--embed {
+		gap: 10px;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+		box-shadow: none;
+	}
+
+	.media-card--embed:hover {
+		border-color: transparent;
+		box-shadow: none;
+		transform: none;
+	}
+
+	.media-card--embed.is-playing .media-stage {
+		border-color: color-mix(in srgb, var(--accent) 38%, var(--panel-line));
+	}
+
+	.media-embed {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin-top: 2px;
+	}
+
+	.media-embed__caption {
+		margin: 0;
+		max-width: 64ch;
+		font-size: 13.5px;
+		line-height: 1.6;
+		color: var(--muted);
+	}
+
+	.media-embed__meta {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		letter-spacing: 0.05em;
+		color: var(--muted);
+	}
+
+	.media-embed__format {
+		flex: none;
+		padding: 2px 8px;
+		border: 1px solid var(--line-subtle);
+		border-radius: 9999px;
+		font-size: 9px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+	}
+
+	.media-embed__file {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.media-embed__open {
+		flex: none;
+		margin-left: auto;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		text-decoration: none;
+		color: var(--accent-deep);
+	}
+
+	.media-embed__open:hover {
+		opacity: 0.65;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.media-card,
+		.media-wave__bars span {
+			transition: none;
+		}
+
+		.media-card.is-playing .media-card__live i,
+		.media-card.is-playing .media-wave__bars--played span {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	import Plyr from 'plyr';
+
+	const formatTime = (seconds: number) => {
+		if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+		const minutes = Math.floor(seconds / 60);
+		const rest = Math.floor(seconds % 60);
+		return `${minutes}:${String(rest).padStart(2, '0')}`;
+	};
+
+	for (const card of document.querySelectorAll<HTMLElement>('[data-player]')) {
+		const media = card.querySelector<HTMLMediaElement>('video, audio');
+		if (!media) continue;
+
+		const isVideo = media.tagName === 'VIDEO';
+
+		const player = new Plyr(media, {
+			controls: isVideo
+				? [
+						'play-large',
+						'play',
+						'progress',
+						'current-time',
+						'duration',
+						'mute',
+						'volume',
+						'settings',
+						'pip',
+						'airplay',
+						'fullscreen',
+					]
+				: ['current-time', 'duration', 'mute', 'volume', 'settings'],
+			settings: ['speed'],
+			speed: { selected: 1, options: [0.75, 1, 1.25, 1.5, 2] },
+			seekTime: 10,
+			invertTime: false,
+			keyboard: { focused: true, global: false },
+			tooltips: { controls: isVideo, seek: isVideo },
+			ratio: isVideo ? '16:9' : undefined,
+		});
+
+		player.on('play', () => card.classList.add('is-playing'));
+		player.on('pause', () => card.classList.remove('is-playing'));
+		player.on('ended', () => card.classList.remove('is-playing'));
+
+		const metaLabel = card.querySelector<HTMLElement>('[data-meta]');
+
+		const writeMeta = () => {
+			if (!metaLabel || !isVideo) return;
+			const video = media as HTMLVideoElement;
+			if (!video.videoWidth) return;
+			metaLabel.textContent = `${formatTime(video.duration)} · ${video.videoWidth}×${video.videoHeight}`;
+		};
+
+		if (isVideo) {
+			media.addEventListener('loadedmetadata', writeMeta);
+			if (media.readyState >= HTMLMediaElement.HAVE_METADATA) writeMeta();
+		}
+
+		if (isVideo) continue;
+
+		const wave = card.querySelector<HTMLElement>('[data-wave]');
+		const wavePlay = card.querySelector<HTMLButtonElement>('[data-wave-play]');
+		const mediaTitle = media.getAttribute('aria-label') ?? 'audio';
+		let dragging = false;
+
+		const setPlayLabel = (playing: boolean) => {
+			wavePlay?.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${mediaTitle}`);
+		};
+
+		wavePlay?.addEventListener('click', () => {
+			if (media.paused) player.play();
+			else player.pause();
+		});
+
+		player.on('play', () => setPlayLabel(true));
+		player.on('pause', () => setPlayLabel(false));
+
+		const paint = (ratio: number) => {
+			const percent = Math.max(0, Math.min(100, ratio * 100));
+			card.style.setProperty('--progress', `${percent}%`);
+			wave?.setAttribute('aria-valuenow', String(Math.round(percent)));
+		};
+
+		const sync = () => {
+			if (!media.duration) return;
+			paint(media.currentTime / media.duration);
+		};
+
+		media.addEventListener('loadedmetadata', sync);
+		media.addEventListener('durationchange', sync);
+		player.on('timeupdate', sync);
+
+		if (media.readyState >= HTMLMediaElement.HAVE_METADATA) sync();
+
+		const seekToClientX = (clientX: number) => {
+			if (!wave || !media.duration) return;
+			const rect = wave.getBoundingClientRect();
+			const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+			media.currentTime = ratio * media.duration;
+			paint(ratio);
+		};
+
+		wave?.addEventListener('pointerdown', (event) => {
+			dragging = true;
+			wave.setPointerCapture(event.pointerId);
+			seekToClientX(event.clientX);
+		});
+
+		wave?.addEventListener('pointermove', (event) => {
+			if (dragging) seekToClientX(event.clientX);
+		});
+
+		const stopDragging = () => {
+			dragging = false;
+		};
+
+		wave?.addEventListener('pointerup', stopDragging);
+		wave?.addEventListener('pointercancel', stopDragging);
+
+		wave?.addEventListener('keydown', (event) => {
+			const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+			if (!keys.includes(event.key)) return;
+
+			event.preventDefault();
+			const duration = media.duration || 0;
+			const step = event.key === 'ArrowRight' ? 5 : event.key === 'ArrowLeft' ? -5 : 0;
+
+			if (event.key === 'Home') media.currentTime = 0;
+			else if (event.key === 'End') media.currentTime = duration;
+			else media.currentTime = Math.max(0, Math.min(duration, media.currentTime + step));
+
+			sync();
+		});
+	}
+</script>

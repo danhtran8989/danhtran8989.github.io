@@ -20,8 +20,17 @@ document:
       type: entries
       entries:
         - title: AI Engineer
+          meta: Confidential Company
+          dates: Nov 2026 — Present
+          bullets:
+              - In challenging production environments.
+          #   - Primary AI engineer for an intelligent chatbot covering RAG, ASR, TTS, and local LLM optimisation.
+          #   - Built a hospital assistant with multi-document retrieval and exact page-level citations, so every answer can be checked against its source.
+          #   - Added multi-level financial report chat with automated dashboard generation for non-specialist readers.
+          #   - Ran R&D on multimodal triage for skin-condition images, routing uncertain cases toward human review.
+        - title: AI Engineer
           meta: OSAS Joint Stock Company · via AI MED Technology Co., Ltd.
-          dates: Dec 2025 — Present
+          dates: Dec 2025 — Nov 2026
           bullets:
             - Primary AI engineer for an intelligent chatbot covering RAG, ASR, TTS, and local LLM optimisation.
             - Built a hospital assistant with multi-document retrieval and exact page-level citations, so every answer can be checked against its source.

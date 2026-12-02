@@ -196,7 +196,7 @@ const providers = certificateGroups.map((g) => g.provider);
 	.provider-group__chev { width: 14px; height: 14px; color: var(--muted); transition: transform 160ms ease; }
 	.provider-group[open] .provider-group__chev { transform: rotate(180deg); }
 	.provider-group__body { padding: 0 20px 20px; border-top: 1px solid var(--line); }
-	.cert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; padding-top: 16px; }
+	.cert-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; padding-top: 16px; }
 	.cert-card { padding: 0; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); background: var(--glass-strong); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: inset 0 1px 0 var(--glass-highlight); display: flex; flex-direction: column; gap: 0; overflow: hidden; }
 	.cert-card__cover {
 		position: relative;

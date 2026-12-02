@@ -1,0 +1,328 @@
+---
+import Icon from '../Icon.astro';
+
+interface TocItem {
+	id: string;
+	text: string;
+	n: string;
+	level: 2 | 3;
+	children: TocItem[];
+}
+
+interface Props {
+	toc: TocItem[];
+	category: string;
+	date: string;
+	read: string;
+}
+
+const { toc, category, date, read } = Astro.props;
+---
+
+<aside class="article-rail" aria-label="Article details">
+	{
+		toc.length > 0 && (
+			<nav class="rail-block rail-block--toc" aria-label="On this page">
+				<p class="rail-label">On this page</p>
+				<ol class="toc">
+					{toc.map((item) => (
+						<li class="toc__item">
+							<a class="toc__link" href={`#${item.id}`}>
+								<span class="toc__rail" aria-hidden="true" />
+								<span class="toc__n">{item.n}</span>
+								<span class="toc__text">{item.text}</span>
+							</a>
+							{item.children.length > 0 && (
+								<ol class="toc__sublist">
+									{item.children.map((child) => (
+										<li class="toc__item">
+											<a class="toc__link toc__link--sub" href={`#${child.id}`}>
+												<span class="toc__rail" aria-hidden="true" />
+												<span class="toc__n">{child.n}</span>
+												<span class="toc__text">{child.text}</span>
+											</a>
+										</li>
+									))}
+								</ol>
+							)}
+						</li>
+					))}
+				</ol>
+			</nav>
+		)
+	}
+
+	<section class="rail-block rail-block--facts">
+		<p class="rail-label">Filed</p>
+		<dl class="article-facts">
+			<div>
+				<dt>Category</dt>
+				<dd>{category}</dd>
+			</div>
+			<div>
+				<dt>Published</dt>
+				<dd>{date}</dd>
+			</div>
+			<div>
+				<dt>Reading</dt>
+				<dd>{read}</dd>
+			</div>
+		</dl>
+	</section>
+
+	<a class="rail-back" href="/blog">
+		<Icon name="right" />
+		<span>All notes</span>
+	</a>
+</aside>
+
+<style>
+	.article-rail {
+		display: flex;
+		flex-direction: column;
+		gap: 26px;
+	}
+
+	.rail-block {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.rail-label {
+		margin-bottom: 10px;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent-deep);
+	}
+
+	/* Medium-style index: compact rows whose heading detail expands on hover/focus. */
+	.toc {
+		display: grid;
+		gap: 1px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.toc__item {
+		min-width: 0;
+	}
+
+	.toc__sublist {
+		display: grid;
+		gap: 1px;
+		margin: 0 0 4px;
+		padding: 0;
+		list-style: none;
+	}
+
+	.toc__link {
+		display: grid;
+		grid-template-columns: 14px 20px minmax(0, 1fr);
+		align-items: baseline;
+		gap: 8px;
+		padding: 6px 0;
+		color: var(--muted);
+		text-decoration: none;
+		transition: color 140ms ease;
+	}
+
+	.toc__link--sub {
+		padding-left: 16px;
+	}
+
+	.toc__rail {
+		align-self: center;
+		width: 10px;
+		height: 1px;
+		background: var(--line-subtle);
+		transition:
+			width 180ms ease,
+			background-color 180ms ease;
+	}
+
+	.toc__n {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		color: var(--muted-2);
+		transition: color 140ms ease;
+	}
+
+	.toc__text {
+		display: block;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		font-size: 13px;
+		line-height: 1.45;
+		opacity: 0.82;
+		transition:
+			opacity 160ms ease,
+			color 160ms ease;
+	}
+
+	.toc__link--sub .toc__rail {
+		width: 6px;
+	}
+
+	.toc__link--sub .toc__text {
+		font-size: 12px;
+	}
+
+	.toc__link:hover .toc__rail,
+	.toc__link:focus-visible .toc__rail,
+	.toc__link[aria-current='true'] .toc__rail {
+		width: 20px;
+		background: var(--accent);
+	}
+
+	.toc__link:hover .toc__n,
+	.toc__link:focus-visible .toc__n,
+	.toc__link[aria-current='true'] .toc__n {
+		color: var(--accent-deep);
+	}
+
+	.toc__link:hover .toc__text,
+	.toc__link:focus-visible .toc__text,
+	.toc__link[aria-current='true'] .toc__text {
+		white-space: normal;
+		opacity: 1;
+		color: var(--ink);
+	}
+
+	.toc__link:focus-visible {
+		border-radius: 2px;
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	.rail-block--facts {
+		padding-top: 22px;
+		border-top: 1px solid var(--line-subtle);
+	}
+
+	.article-facts {
+		display: grid;
+		gap: 7px;
+		margin: 0;
+	}
+
+	.article-facts div {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.article-facts dt {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.article-facts dd {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		text-align: right;
+		color: var(--ink);
+	}
+
+	.rail-back {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		width: fit-content;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted);
+		transition: color 140ms ease;
+	}
+
+	.rail-back :global(svg) {
+		width: 13px;
+		height: 13px;
+		color: var(--accent-deep);
+	}
+
+	.rail-back:hover {
+		color: var(--accent-deep);
+	}
+
+	/* Below the article there is no hover, so show the full overview up front. */
+	@media (max-width: 1024px) {
+		.toc__rail {
+			width: 12px;
+		}
+
+		.toc__text {
+			white-space: normal;
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.toc__rail,
+		.toc__n,
+		.toc__text,
+		.toc__link {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.article-rail .toc a'));
+	const targets = links
+		.map((link) => document.getElementById(link.hash.slice(1)))
+		.filter((target): target is HTMLElement => target !== null);
+
+	if (targets.length > 0) {
+		let ticking = false;
+
+		const setActive = (id: string) => {
+			for (const link of links) {
+				if (link.hash === `#${id}`) link.setAttribute('aria-current', 'true');
+				else link.removeAttribute('aria-current');
+			}
+		};
+
+		const update = () => {
+			ticking = false;
+			const headerHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 72;
+			const offset = headerHeight + 48;
+			let current = targets[0].id;
+
+			for (const target of targets) {
+				if (target.getBoundingClientRect().top <= offset) current = target.id;
+			}
+
+			setActive(current);
+		};
+
+		const onScroll = () => {
+			if (ticking) return;
+			ticking = true;
+			requestAnimationFrame(update);
+		};
+
+		addEventListener('scroll', onScroll, { passive: true });
+		addEventListener('resize', onScroll, { passive: true });
+		update();
+	}
+</script>

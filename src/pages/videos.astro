@@ -1,0 +1,248 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import MediaPlayer from '../components/media/MediaPlayer.astro';
+import { site } from '../data/site';
+
+interface MediaItem {
+	src: string;
+	title: string;
+	file: string;
+	format: string;
+	kind: 'video' | 'audio';
+}
+
+const extensions = new Map<string, MediaItem['kind']>(
+	Object.entries({
+		mp4: 'video',
+		webm: 'video',
+		ogv: 'video',
+		mov: 'video',
+		m4v: 'video',
+		mp3: 'audio',
+		wav: 'audio',
+		m4a: 'audio',
+		aac: 'audio',
+		ogg: 'audio',
+		flac: 'audio',
+		opus: 'audio',
+	}) as [string, MediaItem['kind']][],
+);
+
+const publicDir = path.resolve(process.cwd(), 'public');
+const folders = ['assets/videos', 'assets/audio'];
+const seen = new Set<string>();
+const media: MediaItem[] = [];
+
+for (const folder of folders) {
+	const dir = path.join(publicDir, folder);
+	if (!fs.existsSync(dir)) continue;
+
+	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+		if (!entry.isFile()) continue;
+
+		const extension = path.extname(entry.name).slice(1).toLowerCase();
+		const kind = extensions.get(extension);
+		const relative = `${folder}/${entry.name}`;
+
+		if (!kind || seen.has(relative)) continue;
+		seen.add(relative);
+
+		media.push({
+			src: `/${relative.split('/').map(encodeURIComponent).join('/')}`,
+			title: path.basename(entry.name, path.extname(entry.name)).replace(/[_-]+/g, ' ').trim(),
+			file: entry.name,
+			format: extension.toUpperCase(),
+			kind,
+		});
+	}
+}
+
+media.sort((a, b) =>
+	a.kind === b.kind ? a.title.localeCompare(b.title) : a.kind === 'video' ? -1 : 1,
+);
+
+const videoCount = media.filter((item) => item.kind === 'video').length;
+const audioCount = media.length - videoCount;
+const pad = (value: number) => String(value).padStart(2, '0');
+---
+
+<Layout title={`Videos — ${site.name}`} description="Short videos and audio clips from the media archive.">
+	<PageHero
+		path="/videos"
+		title="Videos"
+		lede="A small glass shelf of clips and tracks, served straight from the media archive. Players are built on Plyr and skinned to match this site, so you can scrub, mute, change speed, and go fullscreen without leaving the page."
+		eyebrow="MEDIA / VIDEOS"
+		facts={[
+			{ label: 'Video', value: String(videoCount) },
+			{ label: 'Audio', value: String(audioCount) },
+			{ label: 'Source', value: '/assets/videos' },
+		]}
+	/>
+
+	<section class="shelf-section">
+		<div class="container">
+			<div class="shelf-bar">
+				<p class="shelf-bar__label"><span class="shelf-bar__dot" aria-hidden="true"></span>Archive</p>
+				<div class="shelf-filter" role="group" aria-label="Filter media">
+					<button class="shelf-filter__btn is-active" type="button" data-filter="all" aria-pressed="true">
+						All <span>{media.length}</span>
+					</button>
+					<button class="shelf-filter__btn" type="button" data-filter="video" aria-pressed="false">
+						Video <span>{videoCount}</span>
+					</button>
+					{
+						audioCount > 0 && (
+							<button class="shelf-filter__btn" type="button" data-filter="audio" aria-pressed="false">
+								Audio <span>{audioCount}</span>
+							</button>
+						)
+					}
+				</div>
+			</div>
+
+			{
+				media.length > 0 ? (
+					<div class="media-grid">
+						{media.map((item, index) => (
+							<MediaPlayer item={item} n={pad(index + 1)} feature={index === 0 && item.kind === 'video'} />
+						))}
+					</div>
+				) : (
+					<p class="shelf-empty">No media in the archive yet. Drop files into <code>public/assets/videos</code>.</p>
+				)
+			}
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.shelf-section {
+		padding-block: clamp(26px, 3.4vw, 44px) clamp(40px, 5vw, 70px);
+	}
+
+	.shelf-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 18px;
+		flex-wrap: wrap;
+		margin-bottom: 20px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid var(--line-subtle);
+	}
+
+	.shelf-bar__label {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent-deep);
+	}
+
+	.shelf-bar__dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--accent);
+		box-shadow: 0 0 0 4px var(--accent-soft);
+	}
+
+	.shelf-filter {
+		display: inline-flex;
+		gap: 4px;
+		padding: 3px;
+		border: 1px solid var(--glass-border);
+		border-radius: var(--radius-sm);
+		background: var(--glass);
+		backdrop-filter: var(--glass-blur);
+		-webkit-backdrop-filter: var(--glass-blur);
+	}
+
+	.shelf-filter__btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		padding: 6px 11px;
+		border: 0;
+		border-radius: var(--radius-xs);
+		background: transparent;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+		cursor: pointer;
+		transition: background-color 140ms ease, color 140ms ease;
+	}
+
+	.shelf-filter__btn span {
+		font-size: 9px;
+		opacity: 0.7;
+	}
+
+	.shelf-filter__btn:hover {
+		background: var(--accent-soft);
+		color: var(--accent-deep);
+	}
+
+	.shelf-filter__btn.is-active {
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+
+	.shelf-filter__btn:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	.media-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+		gap: clamp(16px, 2vw, 24px);
+		align-items: start;
+	}
+
+	.shelf-empty {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		line-height: 1.7;
+		color: var(--muted);
+	}
+
+	.shelf-empty code {
+		padding: 2px 6px;
+		border-radius: var(--radius-xs);
+		background: var(--accent-soft);
+		color: var(--accent-deep);
+	}
+</style>
+
+<script>
+	const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+
+	for (const button of filterButtons) {
+		button.addEventListener('click', () => {
+			const filter = button.dataset.filter;
+
+			for (const candidate of filterButtons) {
+				const active = candidate === button;
+				candidate.classList.toggle('is-active', active);
+				candidate.setAttribute('aria-pressed', String(active));
+			}
+
+			for (const card of document.querySelectorAll<HTMLElement>('[data-player]')) {
+				card.hidden = filter !== 'all' && card.dataset.kind !== filter;
+			}
+		});
+	}
+</script>

@@ -1,0 +1,175 @@
+---
+const points = [
+	{ x: 12, y: 34, v: 0.4 }, { x: 28, y: 56, v: 0.7 }, { x: 45, y: 22, v: 0.3 }, { x: 60, y: 78, v: 0.9 },
+	{ x: 75, y: 40, v: 0.5 }, { x: 33, y: 67, v: 0.6 }, { x: 88, y: 15, v: 0.2 }, { x: 52, y: 90, v: 0.85 },
+	{ x: 18, y: 12, v: 0.15 }, { x: 95, y: 55, v: 0.75 }, { x: 40, y: 48, v: 0.55 }, { x: 70, y: 25, v: 0.35 },
+];
+
+const W = 360;
+const H = 240;
+const pad = { top: 16, right: 16, bottom: 32, left: 36 };
+const plotW = W - pad.left - pad.right;
+const plotH = H - pad.top - pad.bottom;
+
+// Heatmap grid 8x6
+const heatCols = 8;
+const heatRows = 6;
+const heat = Array.from({ length: heatRows }, (_, r) =>
+	Array.from({ length: heatCols }, (_, c) => Math.round((Math.sin(r * 0.9 + c * 0.7) * 0.5 + 0.5) * 100) / 100)
+);
+---
+
+<figure class="cl-chart cl-chart--scatter">
+	<figcaption class="cl-chart__head">
+		<div>
+			<p class="cl-chart__kicker">FIGURE 07 / SCATTER &amp; HEATMAP</p>
+			<h3 class="cl-chart__title">Two views of the same distribution</h3>
+		</div>
+		<div class="cl-chart__readout">
+			<span class="cl-chart__readout-label">POINTS</span>
+			<span class="cl-chart__readout-value">{points.length}</span>
+		</div>
+	</figcaption>
+
+	<div class="cl-chart__canvas">
+		<div class="cl-chart__scatter-grid">
+			<div class="cl-chart__scatter-cell">
+				<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Scatter plot">
+					{[0, 0.25, 0.5, 0.75, 1].map((v) => (
+						<line x1={pad.left} x2={W - pad.right} y1={pad.top + (1 - v) * plotH} y2={pad.top + (1 - v) * plotH} class="cl-chart__grid" />
+					))}
+					{points.map((p, i) => (
+						<circle
+							cx={pad.left + (p.x / 100) * plotW}
+							cy={pad.top + (1 - p.y / 100) * plotH}
+							r={3 + p.v * 4}
+							fill="var(--cl-blue)"
+							opacity={0.5 + p.v * 0.4}
+							class="cl-chart__scatter-point"
+							data-point
+							data-x={p.x}
+							data-y={p.y}
+							data-v={p.v.toFixed(2)}
+						/>
+					))}
+					<text x={pad.left} y={H - 8} class="cl-chart__axis">0</text>
+					<text x={W - pad.right} y={H - 8} text-anchor="end" class="cl-chart__axis">100</text>
+				</svg>
+				<p class="cl-chart__pie-caption">Scatter</p>
+			</div>
+			<div class="cl-chart__scatter-cell">
+				<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Heatmap">
+					{heat.map((row, r) =>
+						row.map((v, c) => (
+							<rect
+								x={pad.left + (c / heatCols) * plotW}
+								y={pad.top + (r / heatRows) * plotH}
+								width={plotW / heatCols}
+								height={plotH / heatRows}
+								fill={`color-mix(in srgb, var(--cl-blue) ${Math.round(v * 70)}%, var(--cl-paper))`}
+								stroke="var(--cl-paper)"
+								stroke-width="1"
+								class="cl-chart__heat-cell"
+								data-heat
+								data-v={v.toFixed(2)}
+							/>
+						))
+					)}
+				</svg>
+				<p class="cl-chart__pie-caption">Heatmap</p>
+			</div>
+		</div>
+		<div class="cl-chart__tooltip" data-tooltip></div>
+	</div>
+
+	<div class="cl-chart__controls">
+		<span class="cl-chart__slider-label">ZOOM / PAN</span>
+		<div class="cl-chart__zoom" aria-label="Chart zoom">
+			<button type="button" data-zoom-in aria-label="Zoom in">+</button>
+			<button type="button" data-zoom-out aria-label="Zoom out">−</button>
+			<button type="button" data-zoom-reset aria-label="Reset zoom">1:1</button>
+		</div>
+	</div>
+
+	<p class="cl-caption">
+		Scatter plots reveal correlation and outliers; heatmaps reveal density and structure. Hover a point or cell for
+		its value.
+	</p>
+</figure>
+
+<style>
+	.cl-chart--scatter .cl-chart__scatter-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+		padding: 8px 0;
+	}
+	.cl-chart--scatter .cl-chart__scatter-cell { display: flex; flex-direction: column; gap: 6px; align-items: center; position: relative; overflow: hidden; }
+	.cl-chart--scatter .cl-chart__scatter-cell svg { width: 100%; height: auto; display: block; }
+	.cl-chart--scatter .cl-chart__scatter-point { cursor: pointer; }
+	.cl-chart--scatter .cl-chart__heat-cell { cursor: pointer; }
+	.cl-chart--scatter .cl-chart__pie-caption {
+		font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cl-muted);
+	}
+</style>
+
+<script>
+	const root = document.querySelector<HTMLElement>('.cl-chart--scatter');
+	if (root) {
+		const canvas = root.querySelector<HTMLElement>('.cl-chart__canvas');
+		const tooltip = root.querySelector<HTMLElement>('[data-tooltip]');
+		const hide = () => tooltip?.classList.remove('is-visible');
+		const show = (html: string, e: MouseEvent) => {
+			if (!tooltip || !canvas) return;
+			tooltip.innerHTML = html;
+			const rect = canvas.getBoundingClientRect();
+			tooltip.style.left = `${e.clientX - rect.left}px`;
+			tooltip.style.top = `${e.clientY - rect.top}px`;
+			tooltip.classList.add('is-visible');
+		};
+		root.querySelectorAll<SVGElement>('[data-point]').forEach((p) => {
+			p.addEventListener('mouseenter', (e) => show(`<strong>x ${p.dataset.x}, y ${p.dataset.y}</strong><br />value ${p.dataset.v}`, e as MouseEvent));
+			p.addEventListener('mousemove', (e) => show(`<strong>x ${p.dataset.x}, y ${p.dataset.y}</strong><br />value ${p.dataset.v}`, e as MouseEvent));
+			p.addEventListener('mouseleave', hide);
+		});
+		root.querySelectorAll<SVGElement>('[data-heat]').forEach((c) => {
+			c.addEventListener('mouseenter', (e) => show(`<strong>cell</strong><br />intensity ${c.dataset.v}`, e as MouseEvent));
+			c.addEventListener('mousemove', (e) => show(`<strong>cell</strong><br />intensity ${c.dataset.v}`, e as MouseEvent));
+			c.addEventListener('mouseleave', hide);
+		});
+
+		const svgs = Array.from(root.querySelectorAll<SVGElement>('svg'));
+		const zoomIn = root.querySelector<HTMLButtonElement>('[data-zoom-in]');
+		const zoomOut = root.querySelector<HTMLButtonElement>('[data-zoom-out]');
+		const zoomReset = root.querySelector<HTMLButtonElement>('[data-zoom-reset]');
+		const ZOOM_LEVELS = [1, 1.5, 2, 3, 4.5];
+		let levelIndex = 0, scale = 1, tx = 0, ty = 0, dragging = false;
+		let dragStart = { x: 0, y: 0, tx: 0, ty: 0 };
+		const applyTransform = () => { svgs.forEach((s) => { s.style.transformOrigin = '0 0'; s.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; }); };
+		const setLevel = (idx: number) => {
+			levelIndex = Math.min(ZOOM_LEVELS.length - 1, Math.max(0, idx));
+			const next = ZOOM_LEVELS[levelIndex];
+			if (next === scale) return;
+			scale = next;
+			if (scale === 1) { tx = 0; ty = 0; }
+			applyTransform();
+		};
+		zoomIn?.addEventListener('click', () => setLevel(levelIndex + 1));
+		zoomOut?.addEventListener('click', () => setLevel(levelIndex - 1));
+		zoomReset?.addEventListener('click', () => setLevel(0));
+		canvas?.addEventListener('wheel', (e) => { e.preventDefault(); if (e.deltaY < 0) setLevel(levelIndex + 1); else setLevel(levelIndex - 1); }, { passive: false });
+		canvas?.addEventListener('mousedown', (e) => {
+			if (e.button !== 0 || scale <= 1) return;
+			dragging = true;
+			dragStart = { x: e.clientX, y: e.clientY, tx, ty };
+			if (canvas) canvas.style.cursor = 'grabbing';
+		});
+		window.addEventListener('mousemove', (e) => {
+			if (!dragging) return;
+			tx = dragStart.tx + (e.clientX - dragStart.x);
+			ty = dragStart.ty + (e.clientY - dragStart.y);
+			applyTransform();
+		});
+		window.addEventListener('mouseup', () => { if (dragging) { dragging = false; if (canvas) canvas.style.cursor = ''; } });
+	}
+</script>

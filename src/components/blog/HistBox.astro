@@ -1,0 +1,209 @@
+---
+const hist = [3, 7, 12, 18, 24, 30, 26, 20, 14, 9, 5, 2];
+const labels = ['0-10', '10-20', '20-30', '30-40', '40-50', '50-60', '60-70', '70-80', '80-90', '90-100', '100-110', '110-120'];
+
+// box plot stats
+const data = [12, 15, 18, 22, 24, 26, 28, 30, 32, 35, 38, 40, 42, 45, 48, 52, 55, 60, 65, 70];
+const sorted = [...data].sort((a, b) => a - b);
+const min = sorted[0];
+const q1 = sorted[Math.floor(sorted.length * 0.25)];
+const med = sorted[Math.floor(sorted.length * 0.5)];
+const q3 = sorted[Math.floor(sorted.length * 0.75)];
+const max = sorted[sorted.length - 1];
+
+const W = 360;
+const H = 220;
+const pad = { top: 16, right: 16, bottom: 32, left: 36 };
+const plotW = W - pad.left - pad.right;
+const plotH = H - pad.top - pad.bottom;
+const maxHist = Math.max(...hist);
+---
+
+<figure class="cl-chart cl-chart--hist">
+	<figcaption class="cl-chart__head">
+		<div>
+			<p class="cl-chart__kicker">FIGURE 08 / HISTOGRAM &amp; BOX PLOT</p>
+			<h3 class="cl-chart__title">Distribution and its five-number summary</h3>
+		</div>
+		<div class="cl-chart__readout">
+			<span class="cl-chart__readout-label">N</span>
+			<span class="cl-chart__readout-value">{data.length}</span>
+		</div>
+	</figcaption>
+
+	<div class="cl-chart__canvas">
+		<div class="cl-chart__hist-grid">
+			<div class="cl-chart__hist-cell">
+				<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Histogram">
+					{hist.map((v, i) => {
+						const bw = plotW / hist.length;
+						const h = (v / maxHist) * plotH;
+						return (
+							<rect
+								x={pad.left + i * bw + 1}
+								y={pad.top + plotH - h}
+								width={bw - 2}
+								height={h}
+								fill="var(--cl-blue)"
+								opacity="0.75"
+								class="cl-chart__hist-bar"
+								data-hist
+								data-label={labels[i]}
+								data-value={v}
+							/>
+						);
+					})}
+					<line x1={pad.left} x2={W - pad.right} y1={pad.top + plotH} y2={pad.top + plotH} class="cl-chart__grid is-base" />
+				</svg>
+				<p class="cl-chart__pie-caption">Histogram</p>
+			</div>
+			<div class="cl-chart__hist-cell">
+				<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Box plot">
+					{/* whisker */}
+					<line x1={pad.left + ((min - 0) / 80) * plotW} x2={pad.left + ((max - 0) / 80) * plotW} y1={pad.top + plotH / 2} y2={pad.top + plotH / 2} stroke="var(--cl-ink)" stroke-width="1" />
+					{/* box */}
+					<rect
+						x={pad.left + ((q1 - 0) / 80) * plotW}
+						y={pad.top + plotH / 2 - 20}
+						width={((q3 - q1) / 80) * plotW}
+						height={40}
+						fill="var(--cl-orange)"
+						opacity="0.6"
+						stroke="var(--cl-ink)"
+						stroke-width="1"
+						class="cl-chart__box"
+						data-box
+						data-label="box (Q1–Q3)"
+						data-value={`${q1} – ${q3}`}
+					/>
+					{/* median */}
+					<line x1={pad.left + ((med - 0) / 80) * plotW} x2={pad.left + ((med - 0) / 80) * plotW} y1={pad.top + plotH / 2 - 20} y2={pad.top + plotH / 2 + 20} stroke="var(--cl-ink)" stroke-width="2" />
+					{/* caps */}
+					<line x1={pad.left + ((min - 0) / 80) * plotW} x2={pad.left + ((min - 0) / 80) * plotW} y1={pad.top + plotH / 2 - 10} y2={pad.top + plotH / 2 + 10} stroke="var(--cl-ink)" stroke-width="1" />
+					<line x1={pad.left + ((max - 0) / 80) * plotW} x2={pad.left + ((max - 0) / 80) * plotW} y1={pad.top + plotH / 2 - 10} y2={pad.top + plotH / 2 + 10} stroke="var(--cl-ink)" stroke-width="1" />
+					{/* hover handles */}
+					<circle cx={pad.left + ((min - 0) / 80) * plotW} cy={pad.top + plotH / 2} r={7} fill="transparent" class="cl-chart__box-handle" data-box data-label="min" data-value={min} />
+					<circle cx={pad.left + ((q1 - 0) / 80) * plotW} cy={pad.top + plotH / 2 - 24} r={7} fill="transparent" class="cl-chart__box-handle" data-box data-label="Q1" data-value={q1} />
+					<circle cx={pad.left + ((med - 0) / 80) * plotW} cy={pad.top + plotH / 2 - 24} r={7} fill="transparent" class="cl-chart__box-handle" data-box data-label="median" data-value={med} />
+					<circle cx={pad.left + ((q3 - 0) / 80) * plotW} cy={pad.top + plotH / 2 - 24} r={7} fill="transparent" class="cl-chart__box-handle" data-box data-label="Q3" data-value={q3} />
+					<circle cx={pad.left + ((max - 0) / 80) * plotW} cy={pad.top + plotH / 2} r={7} fill="transparent" class="cl-chart__box-handle" data-box data-label="max" data-value={max} />
+					{/* labels */}
+					<text x={pad.left + ((min - 0) / 80) * plotW} y={pad.top + plotH / 2 + 36} text-anchor="middle" class="cl-chart__axis">min {min}</text>
+					<text x={pad.left + ((q1 - 0) / 80) * plotW} y={pad.top + plotH / 2 - 28} text-anchor="middle" class="cl-chart__axis">Q1 {q1}</text>
+					<text x={pad.left + ((med - 0) / 80) * plotW} y={pad.top + plotH / 2 - 28} text-anchor="middle" class="cl-chart__axis">med {med}</text>
+					<text x={pad.left + ((q3 - 0) / 80) * plotW} y={pad.top + plotH / 2 - 28} text-anchor="middle" class="cl-chart__axis">Q3 {q3}</text>
+					<text x={pad.left + ((max - 0) / 80) * plotW} y={pad.top + plotH / 2 + 36} text-anchor="middle" class="cl-chart__axis">max {max}</text>
+				</svg>
+				<p class="cl-chart__pie-caption">Box plot</p>
+			</div>
+		</div>
+		<div class="cl-chart__tooltip" data-tooltip></div>
+	</div>
+
+	<div class="cl-chart__controls">
+		<span class="cl-chart__slider-label">ZOOM / PAN</span>
+		<div class="cl-chart__zoom" aria-label="Chart zoom">
+			<button type="button" data-zoom-in aria-label="Zoom in">+</button>
+			<button type="button" data-zoom-out aria-label="Zoom out">−</button>
+			<button type="button" data-zoom-reset aria-label="Reset zoom">1:1</button>
+		</div>
+	</div>
+
+	<p class="cl-caption">
+		The histogram shows the shape of the distribution; the box plot compresses it into five numbers. Together they
+		answer "where is the mass and how spread out is it".
+	</p>
+</figure>
+
+<style>
+	.cl-chart--hist .cl-chart__hist-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+		padding: 8px 0;
+	}
+	.cl-chart--hist .cl-chart__hist-cell { display: flex; flex-direction: column; gap: 6px; align-items: center; position: relative; overflow: hidden; }
+	.cl-chart--hist .cl-chart__hist-cell svg { width: 100%; height: auto; display: block; }
+	.cl-chart--hist .cl-chart__hist-bar { cursor: pointer; }
+	.cl-chart--hist .cl-chart__pie-caption {
+		font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cl-muted);
+	}
+</style>
+
+<script>
+	const root = document.querySelector<HTMLElement>('.cl-chart--hist');
+	if (root) {
+		const canvas = root.querySelector<HTMLElement>('.cl-chart__canvas');
+		const tooltip = root.querySelector<HTMLElement>('[data-tooltip]');
+		const hide = () => tooltip?.classList.remove('is-visible');
+		root.querySelectorAll<SVGElement>('[data-hist]').forEach((b) => {
+			b.addEventListener('mouseenter', (e) => {
+				if (!tooltip || !canvas) return;
+				tooltip.innerHTML = `<strong>${b.dataset.label}</strong><br />count ${b.dataset.value}`;
+				const rect = canvas.getBoundingClientRect();
+				tooltip.style.left = `${(e as MouseEvent).clientX - rect.left}px`;
+				tooltip.style.top = `${(e as MouseEvent).clientY - rect.top}px`;
+				tooltip.classList.add('is-visible');
+			});
+			b.addEventListener('mousemove', (e) => {
+				if (!tooltip || !canvas) return;
+				const rect = canvas.getBoundingClientRect();
+				tooltip.style.left = `${(e as MouseEvent).clientX - rect.left}px`;
+				tooltip.style.top = `${(e as MouseEvent).clientY - rect.top}px`;
+			});
+			b.addEventListener('mouseleave', hide);
+		});
+
+		root.querySelectorAll<SVGElement>('[data-box]').forEach((b) => {
+			b.addEventListener('mouseenter', (e) => {
+				if (!tooltip || !canvas) return;
+				tooltip.innerHTML = `<strong>${b.dataset.label}</strong><br />value ${b.dataset.value}`;
+				const rect = canvas.getBoundingClientRect();
+				tooltip.style.left = `${(e as MouseEvent).clientX - rect.left}px`;
+				tooltip.style.top = `${(e as MouseEvent).clientY - rect.top}px`;
+				tooltip.classList.add('is-visible');
+			});
+			b.addEventListener('mousemove', (e) => {
+				if (!tooltip || !canvas) return;
+				const rect = canvas.getBoundingClientRect();
+				tooltip.style.left = `${(e as MouseEvent).clientX - rect.left}px`;
+				tooltip.style.top = `${(e as MouseEvent).clientY - rect.top}px`;
+			});
+			b.addEventListener('mouseleave', hide);
+		});
+
+		const svgs = Array.from(root.querySelectorAll<SVGElement>('svg'));
+		const zoomIn = root.querySelector<HTMLButtonElement>('[data-zoom-in]');
+		const zoomOut = root.querySelector<HTMLButtonElement>('[data-zoom-out]');
+		const zoomReset = root.querySelector<HTMLButtonElement>('[data-zoom-reset]');
+		const ZOOM_LEVELS = [1, 1.5, 2, 3, 4.5];
+		let levelIndex = 0, scale = 1, tx = 0, ty = 0, dragging = false;
+		let dragStart = { x: 0, y: 0, tx: 0, ty: 0 };
+		const applyTransform = () => { svgs.forEach((s) => { s.style.transformOrigin = '0 0'; s.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; }); };
+		const setLevel = (idx: number) => {
+			levelIndex = Math.min(ZOOM_LEVELS.length - 1, Math.max(0, idx));
+			const next = ZOOM_LEVELS[levelIndex];
+			if (next === scale) return;
+			scale = next;
+			if (scale === 1) { tx = 0; ty = 0; }
+			applyTransform();
+		};
+		zoomIn?.addEventListener('click', () => setLevel(levelIndex + 1));
+		zoomOut?.addEventListener('click', () => setLevel(levelIndex - 1));
+		zoomReset?.addEventListener('click', () => setLevel(0));
+		canvas?.addEventListener('wheel', (e) => { e.preventDefault(); if (e.deltaY < 0) setLevel(levelIndex + 1); else setLevel(levelIndex - 1); }, { passive: false });
+		canvas?.addEventListener('mousedown', (e) => {
+			if (e.button !== 0 || scale <= 1) return;
+			dragging = true;
+			dragStart = { x: e.clientX, y: e.clientY, tx, ty };
+			if (canvas) canvas.style.cursor = 'grabbing';
+		});
+		window.addEventListener('mousemove', (e) => {
+			if (!dragging) return;
+			tx = dragStart.tx + (e.clientX - dragStart.x);
+			ty = dragStart.ty + (e.clientY - dragStart.y);
+			applyTransform();
+		});
+		window.addEventListener('mouseup', () => { if (dragging) { dragging = false; if (canvas) canvas.style.cursor = ''; } });
+	}
+</script>

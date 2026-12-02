@@ -1,0 +1,274 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import MediaPlayer from '../components/media/MediaPlayer.astro';
+import { site } from '../data/site';
+
+interface Episode {
+	src: string;
+	title: string;
+	file: string;
+	format: string;
+	kind: 'audio';
+	modified: number;
+}
+
+const audioExtensions = new Set(['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac', 'opus']);
+
+const publicDir = path.resolve(process.cwd(), 'public');
+const folder = 'assets/podcasts';
+const dir = path.join(publicDir, folder);
+const episodes: Episode[] = [];
+
+if (fs.existsSync(dir)) {
+	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+		if (!entry.isFile()) continue;
+
+		const extension = path.extname(entry.name).slice(1).toLowerCase();
+		if (!audioExtensions.has(extension)) continue;
+
+		const stat = fs.statSync(path.join(dir, entry.name));
+		const base = path.basename(entry.name, path.extname(entry.name));
+
+		episodes.push({
+			src: `/${folder}/${encodeURIComponent(entry.name)}`,
+			title: base.replace(/^\d+[\s._-]+/, '').replace(/[_-]+/g, ' ').trim() || base,
+			file: entry.name,
+			format: extension.toUpperCase(),
+			kind: 'audio',
+			modified: stat.mtimeMs,
+		});
+	}
+}
+
+episodes.sort((a, b) => b.modified - a.modified);
+
+const pad = (value: number) => String(value).padStart(2, '0');
+const newest = episodes[0]
+	? new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' }).format(episodes[0].modified)
+	: '—';
+
+const steps = [
+	{ n: '01', title: 'Drop a file', copy: 'Add an .mp3, .wav, .m4a or .ogg to the podcast folder.' },
+	{ n: '02', title: 'Rebuild', copy: 'The page reads the folder at build time — no CMS, no upload step.' },
+	{ n: '03', title: 'Hit play', copy: 'Each episode gets a glass player with waveform seek and speed control.' },
+];
+---
+
+<Layout
+	title={`Podcasts — ${site.name}`}
+	description="Long-form audio episodes from the media archive, played in a glass Plyr transport."
+>
+	<PageHero
+		path="/podcasts"
+		title="Podcasts"
+		lede="Long-form conversations and solo notes, collected in one quiet feed. Every episode streams in place with a waveform you can scrub, a centered play control, and speed settings that remember the tempo you like."
+		eyebrow="MEDIA / PODCASTS"
+		facts={[
+			{ label: 'Episodes', value: String(episodes.length) },
+			{ label: 'Newest', value: newest },
+			{ label: 'Source', value: '/assets/podcasts' },
+		]}
+	/>
+
+	<section class="podcast-section">
+		<div class="container">
+			<div class="podcast-bar">
+				<p class="podcast-bar__label"><span class="podcast-bar__dot" aria-hidden="true"></span>Episodes</p>
+				<p class="podcast-bar__note">Newest first · Audio only</p>
+			</div>
+
+			{
+				episodes.length > 0 ? (
+					<div class="podcast-list">
+						{episodes.map((episode, index) => (
+							<MediaPlayer item={episode} n={pad(index + 1)} />
+						))}
+					</div>
+				) : (
+					<div class="podcast-empty">
+						<p class="podcast-empty__eyebrow">Feed empty</p>
+						<h2>The first episode is still on the cutting-room floor.</h2>
+						<p class="podcast-empty__copy">
+							This page reads <code>public/assets/podcasts</code> at build time. Drop an audio file in, rebuild,
+							and it shows up here with the full player — waveform seek, centered transport, speed control, and
+							a direct link to the source file.
+						</p>
+						<div class="podcast-empty__steps">
+							{steps.map((step) => (
+								<div class="podcast-step">
+									<span class="podcast-step__n">{step.n}</span>
+									<h3>{step.title}</h3>
+									<p>{step.copy}</p>
+								</div>
+							))}
+						</div>
+						<a class="podcast-empty__link" href="/videos">Browse the video archive ↗</a>
+					</div>
+				)
+			}
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.podcast-section {
+		padding-block: clamp(26px, 3.4vw, 44px) clamp(40px, 5vw, 70px);
+	}
+
+	.podcast-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 18px;
+		flex-wrap: wrap;
+		margin-bottom: 20px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid var(--line-subtle);
+	}
+
+	.podcast-bar__label {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent-deep);
+	}
+
+	.podcast-bar__dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--accent);
+		box-shadow: 0 0 0 4px var(--accent-soft);
+	}
+
+	.podcast-bar__note {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.podcast-list {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(16px, 2vw, 22px);
+	}
+
+	.podcast-empty {
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+		padding: clamp(22px, 3vw, 36px);
+		border: 1px dashed color-mix(in srgb, var(--accent) 34%, var(--line));
+		border-radius: var(--radius-md);
+		background:
+			radial-gradient(ellipse at 12% 0%, var(--aurora-1), transparent 52%),
+			radial-gradient(ellipse at 90% 100%, var(--aurora-2), transparent 55%),
+			var(--glass-strong);
+		backdrop-filter: var(--glass-blur);
+		-webkit-backdrop-filter: var(--glass-blur);
+		box-shadow: var(--glass-shadow);
+	}
+
+	.podcast-empty__eyebrow {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent-deep);
+	}
+
+	.podcast-empty h2 {
+		margin: 0;
+		max-width: 26ch;
+		font-size: clamp(22px, 2.6vw, 30px);
+		font-weight: 650;
+		line-height: 1.2;
+		letter-spacing: -0.024em;
+		color: var(--ink);
+	}
+
+	.podcast-empty__copy {
+		margin: 0;
+		max-width: 62ch;
+		font-size: 15px;
+		line-height: 1.65;
+		color: var(--muted);
+	}
+
+	.podcast-empty__copy code {
+		padding: 2px 6px;
+		border-radius: var(--radius-xs);
+		background: var(--accent-soft);
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--accent-deep);
+	}
+
+	.podcast-empty__steps {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+		gap: 14px;
+		margin-top: 4px;
+	}
+
+	.podcast-step {
+		padding: 14px 16px;
+		border: 1px solid var(--line-subtle);
+		border-radius: var(--radius-sm);
+		background: color-mix(in srgb, var(--surface) 70%, transparent);
+	}
+
+	.podcast-step__n {
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		color: var(--accent-deep);
+	}
+
+	.podcast-step h3 {
+		margin: 6px 0 4px;
+		font-size: 13px;
+		font-weight: 650;
+		letter-spacing: -0.01em;
+		color: var(--ink);
+	}
+
+	.podcast-step p {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		line-height: 1.55;
+		color: var(--muted);
+	}
+
+	.podcast-empty__link {
+		width: fit-content;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--accent-deep);
+		transition: opacity 140ms ease;
+	}
+
+	.podcast-empty__link:hover {
+		opacity: 0.65;
+	}
+</style>

@@ -1,0 +1,489 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+
+const sections = [
+	{ id: 'overview', label: 'Overview' },
+	{ id: 'documents', label: 'Documents' },
+	{ id: 'quick-specs', label: 'Quick specs' },
+	{ id: 'resources', label: 'Resources' },
+	{ id: 'variants', label: 'User guide variants' },
+	{ id: 'disclaimer', label: 'Disclaimer' },
+];
+
+const resources = [
+	{ agent: 'OpenClaw', resource: 'Community solutions', href: '/blog' },
+	{ agent: 'Hermes', resource: 'Community solutions', href: '/blog' },
+	{ agent: 'LangChain Deep Agents', resource: 'Community solutions', href: '/blog' },
+];
+
+const documents = [
+	{ title: 'Getting started', slug: 'getting-started', date: 'Dec 2026', tag: 'Guide', body: 'Install, configure, and run your first project in under ten minutes.' },
+	{ title: 'Configuration reference', slug: 'configuration', date: 'Dec 2026', tag: 'Reference', body: 'Every option, default value, and validation rule for the config files.' },
+	{ title: 'Deployment checklist', slug: 'deployment', date: 'Nov 2026', tag: 'Ops', body: 'Step-by-step checks before shipping to production.' },
+	{ title: 'Authentication & secrets', slug: 'auth-secrets', date: 'Nov 2026', tag: 'Security', body: 'Managing keys, tokens, and credential rotation safely.' },
+	{ title: 'Observability', slug: 'observability', date: 'Nov 2026', tag: 'Ops', body: 'Logs, metrics, and traces for the running system.' },
+	{ title: 'Troubleshooting', slug: 'troubleshooting', date: 'Oct 2026', tag: 'Guide', body: 'Common failures and how to recover from them.' },
+	{ title: 'API overview', slug: 'api-overview', date: 'Oct 2026', tag: 'Reference', body: 'Endpoints, request shapes, and response formats.' },
+	{ title: 'Changelog', slug: 'changelog', date: 'Dec 2026', tag: 'Meta', body: 'What changed in each release.' },
+];
+
+const variants = [
+	{ title: 'OpenClaw', body: 'Default agent. Guided onboarding, managed inference, and sandboxed execution.' },
+	{ title: 'Hermes', body: 'Hermes-focused sandbox. Alternate runtime and provider selection.' },
+	{ title: 'Deep Agents', body: 'Terminal agent (dcode) with Deep Agents workflows.' },
+];
+---
+
+<Layout title="Documentations — Danh Tran" description="Documentations and resources.">
+	<PageHero
+		path="/documentations"
+		title="Documentations"
+		lede="A small, honest set of notes and resources for the projects and writing on this site. Styled after the NVIDIA NemoClaw documentations."
+		eyebrow="DOCS / DOCUMENTS"
+	/>
+
+	<section class="docs-section">
+		<div class="container docs-layout">
+			<aside class="docs-rail" aria-label="On this page">
+				<p class="docs-rail__label">Documents</p>
+				<ol class="docs-toc">
+					{documents.map((d, i) => (
+						<li>
+							<a href="#documents">
+								<span>{String(i + 1).padStart(2, '0')}</span>
+								{d.title}
+							</a>
+						</li>
+					))}
+				</ol>
+				<p class="docs-rail__label" style="margin-top:14px;">On this page</p>
+				<ol class="docs-toc">
+					{sections.map((s, i) => (
+						<li>
+							<a href={`#${s.id}`}>
+								<span>{String(i + 1).padStart(2, '0')}</span>
+								{s.label}
+							</a>
+						</li>
+					))}
+				</ol>
+			</aside>
+
+			<main class="docs-main">
+				<h2 id="overview">Overview</h2>
+				<p>
+					This page is a placeholder documentations index. It mirrors the structure of the NVIDIA NemoClaw
+					resources page: a short overview, a quick-specs grid, a resources table, user-guide variant cards,
+					and a disclaimer. Replace the dummy content with real documentations as it is written.
+				</p>
+
+				<h2 id="documents">Documents</h2>
+				<p>A list of the available documents, each with a short summary and last update.</p>
+				<div class="docs-doclist">
+					{documents.map((d) => (
+						<article class="docs-doc">
+							<div class="docs-doc__head">
+								<h3>{d.title}</h3>
+								<span class="docs-doc__tag">{d.tag}</span>
+							</div>
+							<p>{d.body}</p>
+							<div class="docs-doc__meta">
+								<span>{d.date}</span>
+								<a href={`/documentations/${d.slug}`}>Open →</a>
+							</div>
+						</article>
+					))}
+				</div>
+
+				<h2 id="quick-specs">Quick specs</h2>
+				<div class="docs-specs">
+					<div class="docs-spec"><span class="docs-spec__label">STATUS</span><span class="docs-spec__value">Draft</span></div>
+					<div class="docs-spec"><span class="docs-spec__label">VERSION</span><span class="docs-spec__value">0.1.0</span></div>
+					<div class="docs-spec"><span class="docs-spec__label">LICENSE</span><span class="docs-spec__value">MIT</span></div>
+					<div class="docs-spec"><span class="docs-spec__label">UPDATED</span><span class="docs-spec__value">Dec 2026</span></div>
+				</div>
+
+				<h2 id="resources">Resources</h2>
+				<p>Use the following resources to explore examples, showcases, and integrations.</p>
+				<div class="docs-table-wrap">
+					<table class="docs-table">
+						<thead>
+							<tr>
+								<th>Agent</th>
+								<th>Resource</th>
+								<th>Link</th>
+							</tr>
+						</thead>
+						<tbody>
+							{resources.map((r) => (
+								<tr>
+									<td>{r.agent}</td>
+									<td>{r.resource}</td>
+									<td><a href={r.href}>Open</a></td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+
+				<h2 id="variants">Select user guide variant</h2>
+				<p>Select the user guide variant for your preferred agent.</p>
+				<div class="docs-cards">
+					{variants.map((v) => (
+						<article class="docs-card">
+							<h3>{v.title}</h3>
+							<p>{v.body}</p>
+							<a class="docs-card__link" href="/blog">Read guide →</a>
+						</article>
+					))}
+				</div>
+
+				<h2 id="disclaimer">Disclaimer</h2>
+				<p class="docs-note">
+					This documentations is provided as-is. Content is a placeholder and will be replaced with verified
+					materials. Verify any external references before use.
+				</p>
+			</main>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.docs-section {
+		padding-block: clamp(26px, 3.4vw, 44px) clamp(36px, 4.4vw, 60px);
+	}
+
+	.docs-layout {
+		display: grid;
+		grid-template-columns: 220px minmax(0, 820px);
+		gap: clamp(28px, 4vw, 56px);
+		align-items: start;
+	}
+
+	.docs-rail {
+		position: sticky;
+		top: calc(var(--header-height) + 22px);
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.docs-rail__label {
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent-deep);
+	}
+
+	.docs-toc {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-left: 1px solid var(--line-subtle);
+	}
+
+	.docs-toc a {
+		display: grid;
+		grid-template-columns: 22px minmax(0, 1fr);
+		gap: 6px;
+		padding: 7px 0 7px 12px;
+		margin-left: -1px;
+		border-left: 1px solid transparent;
+		font-size: 13px;
+		color: var(--muted);
+		transition: color 140ms ease, border-color 140ms ease;
+	}
+
+	.docs-toc a:hover {
+		border-left-color: var(--accent);
+		color: var(--ink);
+	}
+
+	.docs-toc a[aria-current='true'] {
+		border-left-color: var(--accent);
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.docs-toc a[aria-current='true'] span {
+		color: var(--accent-deep);
+	}
+
+	.docs-toc span {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 600;
+		color: var(--muted);
+	}
+
+	.docs-main h2 {
+		scroll-margin-top: calc(var(--header-height) + 24px);
+		margin-top: 2.1em;
+		font-size: clamp(22px, 2.4vw, 30px);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--ink);
+	}
+
+	.docs-main h2:first-child {
+		margin-top: 0;
+	}
+
+	.docs-main p {
+		color: var(--ink);
+		line-height: 1.7;
+		max-width: 68ch;
+	}
+
+	.docs-specs {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 12px;
+		margin: 16px 0 8px;
+	}
+
+	.docs-spec {
+		border: 1px solid var(--line-subtle);
+		border-radius: 6px;
+		padding: 12px 14px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.docs-spec__label {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.docs-spec__value {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		font-weight: 700;
+		color: var(--ink);
+	}
+
+	.docs-table-wrap {
+		overflow-x: auto;
+		margin: 16px 0;
+		border: 1px solid var(--line-subtle);
+		border-radius: 6px;
+	}
+
+	.docs-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 13px;
+	}
+
+	.docs-table th,
+	.docs-table td {
+		padding: 10px 12px;
+		text-align: left;
+		border-bottom: 1px solid var(--line-subtle);
+	}
+
+	.docs-table th {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted);
+		background: var(--surface-card, transparent);
+	}
+
+	.docs-table a {
+		color: var(--accent-deep);
+		text-decoration: none;
+	}
+
+	.docs-table a:hover {
+		text-decoration: underline;
+	}
+
+	.docs-cards {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 14px;
+		margin: 16px 0;
+	}
+
+	.docs-card {
+		border: 1px solid var(--line-subtle);
+		border-radius: 6px;
+		padding: 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.docs-card h3 {
+		margin: 0;
+		font-size: 15px;
+		font-weight: 700;
+		color: var(--ink);
+	}
+
+	.docs-card p {
+		margin: 0;
+		font-size: 13px;
+		line-height: 1.6;
+		color: var(--muted);
+		max-width: none;
+	}
+
+	.docs-card__link {
+		margin-top: auto;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--accent-deep);
+		text-decoration: none;
+	}
+
+	.docs-card__link:hover {
+		text-decoration: underline;
+	}
+
+	.docs-note {
+		border-left: 3px solid var(--accent);
+		padding-left: 14px;
+		color: var(--muted);
+		font-style: italic;
+	}
+
+	.docs-doclist {
+		display: grid;
+		gap: 12px;
+		margin: 16px 0;
+	}
+
+	.docs-doc {
+		border: 1px solid var(--line-subtle);
+		border-radius: 6px;
+		padding: 14px 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.docs-doc__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+	}
+
+	.docs-doc__head h3 {
+		margin: 0;
+		font-size: 15px;
+		font-weight: 700;
+		color: var(--ink);
+	}
+
+	.docs-doc__tag {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--accent-deep);
+		border: 1px solid var(--line-subtle);
+		border-radius: 999px;
+		padding: 2px 8px;
+	}
+
+	.docs-doc p {
+		margin: 0;
+		font-size: 13px;
+		line-height: 1.6;
+		color: var(--muted);
+		max-width: none;
+	}
+
+	.docs-doc__meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-top: 4px;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.docs-doc__meta a {
+		color: var(--accent-deep);
+		text-decoration: none;
+	}
+
+	.docs-doc__meta a:hover {
+		text-decoration: underline;
+	}
+
+	@media (max-width: 920px) {
+		.docs-layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.docs-rail {
+			position: static;
+			margin-bottom: 8px;
+		}
+
+		.docs-specs {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.docs-cards {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>
+
+<script>
+	const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.docs-toc a'));
+	const targets = links
+		.map((link) => document.getElementById(link.hash.slice(1)))
+		.filter((target): target is HTMLElement => target !== null);
+
+	if (targets.length > 0) {
+		let ticking = false;
+		const setActive = (id: string) => {
+			for (const link of links) {
+				if (link.hash === `#${id}`) link.setAttribute('aria-current', 'true');
+				else link.removeAttribute('aria-current');
+			}
+		};
+		const update = () => {
+			ticking = false;
+			const headerHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 72;
+			const offset = headerHeight + 48;
+			let current = targets[0].id;
+			for (const target of targets) {
+				if (target.getBoundingClientRect().top <= offset) current = target.id;
+			}
+			setActive(current);
+		};
+		const onScroll = () => {
+			if (ticking) return;
+			ticking = true;
+			requestAnimationFrame(update);
+		};
+		addEventListener('scroll', onScroll, { passive: true });
+		addEventListener('resize', onScroll, { passive: true });
+		update();
+	}
+</script>

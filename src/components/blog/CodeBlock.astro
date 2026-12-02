@@ -1,0 +1,48 @@
+---
+import { highlight } from '../../lib/highlight';
+
+interface Props {
+	code: string;
+	language?: string;
+	filename?: string;
+	caption?: string;
+	numbers?: boolean;
+}
+
+const { code, language = 'text', filename, caption, numbers = true } = Astro.props;
+const lines = code.replace(/\s+$/, '').split('\n');
+const label = filename ?? `${language.toUpperCase()} / SNIPPET`;
+---
+
+<figure class="cl-code-block">
+	<figcaption class="cl-code-block__bar">
+		<span class="cl-code-block__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+		<span class="cl-code-block__name">{label}</span>
+		<button type="button" class="cl-code-block__copy" data-copy-code aria-label="Copy code">[ copy ]</button>
+	</figcaption>
+	<pre class="cl-code-block__pre" data-code={code}><code>{lines.map((line, index) => (
+		<span class="cl-code-block__line">
+			{numbers && <span class="cl-code-block__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>}
+			<span class="cl-code-block__src" set:html={highlight(line, language) || ' '} />
+		</span>
+	))}</code></pre>
+	{caption && <figcaption class="cl-caption">{caption}</figcaption>}
+</figure>
+
+<script>
+	const buttons = document.querySelectorAll<HTMLButtonElement>('[data-copy-code]');
+
+	buttons.forEach((button) => {
+		button.addEventListener('click', async () => {
+			const pre = button.closest('figure')?.querySelector<HTMLElement>('[data-code]');
+			const value = pre?.dataset.code ?? '';
+			try {
+				await navigator.clipboard.writeText(value);
+				button.textContent = '[ copied ]';
+				window.setTimeout(() => (button.textContent = '[ copy ]'), 1600);
+			} catch {
+				button.textContent = '[ select ]';
+			}
+		});
+	});
+</script>

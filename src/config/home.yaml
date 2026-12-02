@@ -58,6 +58,8 @@ work:
   eyebrow: Selected work
   title: Systems I've built and shipped
   linkLabel: Explore all projects
+  # Number of featured projects shown on the home page.
+  limit: 4
 
 notes:
   eyebrow: Writing

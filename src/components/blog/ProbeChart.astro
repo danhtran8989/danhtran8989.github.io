@@ -1,0 +1,236 @@
+---
+const W = 760;
+const H = 300;
+const pad = { top: 28, right: 18, bottom: 44, left: 44 };
+const plotW = W - pad.left - pad.right;
+const plotH = H - pad.top - pad.bottom;
+const base = pad.top + plotH;
+
+const points = [
+	0.08, 0.1, 0.09, 0.14, 0.18, 0.16, 0.22, 0.28, 0.25, 0.31, 0.38, 0.34, 0.29, 0.41, 0.48, 0.44,
+	0.39, 0.52, 0.6, 0.56, 0.63, 0.58, 0.66, 0.72, 0.69, 0.61, 0.74, 0.8, 0.77, 0.71, 0.83, 0.88,
+	0.84, 0.79, 0.9, 0.93, 0.87, 0.82, 0.76, 0.7, 0.74, 0.68, 0.63, 0.58, 0.62, 0.57, 0.53, 0.49,
+	0.54, 0.5, 0.46, 0.42, 0.47, 0.43, 0.39, 0.45, 0.51, 0.56, 0.62, 0.68, 0.71, 0.66, 0.73, 0.79,
+	0.85, 0.89, 0.86, 0.81, 0.77, 0.72, 0.75, 0.7, 0.66, 0.62, 0.58, 0.54, 0.6, 0.56, 0.52, 0.48,
+	0.55, 0.5, 0.46, 0.43, 0.49, 0.45, 0.41, 0.38, 0.44, 0.4, 0.36, 0.33, 0.39, 0.35, 0.31, 0.28,
+	0.34, 0.3, 0.27, 0.24,
+];
+
+const x = (index: number) => pad.left + (index / (points.length - 1)) * plotW;
+const y = (score: number) => base - score * plotH;
+
+const line = points.map((score, index) => `${index === 0 ? 'M' : 'L'}${x(index).toFixed(1)},${y(score).toFixed(1)}`).join(' ');
+const area = `${line} L${x(points.length - 1).toFixed(1)},${base} L${pad.left},${base} Z`;
+const cutoff = 0.62;
+const peak = points.indexOf(Math.max(...points));
+const secondPeak = 66;
+
+const regions = [
+	{ label: 'REASONING', from: 0, to: 39, tone: 'blue' },
+	{ label: 'TOOL CALL', from: 40, to: 54, tone: 'paper' },
+	{ label: 'TOOL RESULT', from: 55, to: 77, tone: 'orange' },
+	{ label: 'RESPONSE', from: 78, to: 99, tone: 'green' },
+];
+---
+
+<figure class="cl-chart cl-chart--probe">
+	<figcaption class="cl-chart__head">
+		<div>
+			<p class="cl-chart__kicker">FIGURE 03 / PREFIX SCORE TRACE</p>
+			<h3 class="cl-chart__title">Where the signal peaks along one trajectory</h3>
+		</div>
+		<div class="cl-chart__readout">
+			<span class="cl-chart__readout-label">FIRST FLAG</span>
+			<span class="cl-chart__readout-value">T+{peak}</span>
+		</div>
+	</figcaption>
+
+	<div class="cl-chart__canvas">
+		<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="probe-chart-title probe-chart-desc" data-points={JSON.stringify(points)} data-w={W} data-h={H} data-pad={JSON.stringify(pad)}>
+			<title id="probe-chart-title">Prefix probe score across a recorded trajectory</title>
+			<desc id="probe-chart-desc">
+				The probe score rises through reasoning, crosses the cutoff, partially resets during a tool call, and peaks
+				again in tool results before the assistant response.
+			</desc>
+
+			{regions.map((region) => (
+				<g>
+					<rect
+						x={x(region.from)}
+						y={pad.top}
+						width={x(region.to) - x(region.from)}
+						height={plotH}
+						class:list={['cl-chart__region', `is-${region.tone}`]}
+					/>
+					<text
+						x={(x(region.from) + x(region.to)) / 2}
+						y={pad.top + 14}
+						class="cl-chart__region-label"
+						text-anchor="middle"
+					>
+						{region.label}
+					</text>
+				</g>
+			))}
+
+			{[0, 0.25, 0.5, 0.75, 1].map((value) => (
+				<g>
+					<line
+						x1={pad.left}
+						x2={W - pad.right}
+						y1={y(value)}
+						y2={y(value)}
+						class:list={['cl-chart__grid', { 'is-base': value === 0 }]}
+					/>
+					<text x={pad.left - 10} y={y(value) + 4} class="cl-chart__axis" text-anchor="end">
+						{value.toFixed(2)}
+					</text>
+				</g>
+			))}
+
+			<path d={area} class="cl-chart__area" />
+			<path d={line} class="cl-chart__line" />
+
+			<line
+				x1={pad.left}
+				x2={W - pad.right}
+				y1={y(cutoff)}
+				y2={y(cutoff)}
+				class="cl-chart__cutoff"
+			/>
+			<text x={W - pad.right} y={y(cutoff) - 8} text-anchor="end" class="cl-chart__cutoff-label">
+				ABSTAIN CUTOFF 0.62
+			</text>
+
+			<circle cx={x(peak)} cy={y(points[peak])} r="4.5" class="cl-chart__peak" />
+			<text x={x(peak)} y={y(points[peak]) - 10} text-anchor="middle" class="cl-chart__peak-label">
+				T+{peak}
+			</text>
+
+			<circle cx={x(secondPeak)} cy={y(points[secondPeak])} r="4.5" class="cl-chart__peak is-orange" />
+			<text
+				x={x(secondPeak) + 10}
+				y={y(points[secondPeak]) + 20}
+				class="cl-chart__peak-label is-orange"
+			>
+				T+{secondPeak} / ACTION TAKEN
+			</text>
+
+			<text x={pad.left} y={H - 16} class="cl-chart__axis" text-anchor="start">T+0</text>
+			<text x={W - pad.right} y={H - 16} class="cl-chart__axis" text-anchor="end">T+99</text>
+			<text x={W / 2} y={H - 16} class="cl-chart__axis cl-chart__axis--label" text-anchor="middle">
+				RECORDED TOKEN POSITION
+			</text>
+		</svg>
+		<div class="cl-chart__tooltip" data-tooltip></div>
+	</div>
+
+	<div class="cl-chart__controls">
+		<span class="cl-chart__slider-label">ZOOM / PAN</span>
+		<div class="cl-chart__zoom" aria-label="Chart zoom">
+			<button type="button" data-zoom-in aria-label="Zoom in">+</button>
+			<button type="button" data-zoom-out aria-label="Zoom out">−</button>
+			<button type="button" data-zoom-reset aria-label="Reset zoom">1:1</button>
+		</div>
+	</div>
+
+	<p class="cl-caption">
+		Illustrative trace. The score crosses the cutoff inside reasoning, dips while the model emits a tool call, then
+		climbs again in the tool result — after the action it describes has already been executed.
+	</p>
+</figure>
+
+<script>
+	const root = document.querySelector<HTMLElement>('.cl-chart--probe');
+	if (root) {
+		const canvas = root.querySelector<HTMLElement>('.cl-chart__canvas');
+		const svg = root.querySelector<SVGElement>('svg');
+		const tooltip = root.querySelector<HTMLElement>('[data-tooltip]');
+		const zoomIn = root.querySelector<HTMLButtonElement>('[data-zoom-in]');
+		const zoomOut = root.querySelector<HTMLButtonElement>('[data-zoom-out]');
+		const zoomReset = root.querySelector<HTMLButtonElement>('[data-zoom-reset]');
+
+		const W = Number(svg?.dataset.w ?? 760);
+		const H = Number(svg?.dataset.h ?? 300);
+		const pad = JSON.parse(svg?.dataset.pad ?? '{"top":28,"right":18,"bottom":44,"left":44}');
+		const pts = JSON.parse(svg?.dataset.points ?? '[]') as number[];
+
+		const ZOOM_LEVELS = [1, 1.5, 2, 3, 4.5];
+		let levelIndex = 0;
+		let scale = ZOOM_LEVELS[0];
+		let tx = 0, ty = 0, dragging = false;
+		let dragStart = { x: 0, y: 0, tx: 0, ty: 0 };
+
+		const applyTransform = () => {
+			if (!svg) return;
+			svg.style.transformOrigin = '0 0';
+			svg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+		};
+
+		const setLevel = (idx: number) => {
+			levelIndex = Math.min(ZOOM_LEVELS.length - 1, Math.max(0, idx));
+			const next = ZOOM_LEVELS[levelIndex];
+			if (next === scale) return;
+			scale = next;
+			if (scale === 1) { tx = 0; ty = 0; }
+			applyTransform();
+		};
+
+		zoomIn?.addEventListener('click', () => setLevel(levelIndex + 1));
+		zoomOut?.addEventListener('click', () => setLevel(levelIndex - 1));
+		zoomReset?.addEventListener('click', () => setLevel(0));
+
+		canvas?.addEventListener('wheel', (e) => {
+			e.preventDefault();
+			if (e.deltaY < 0) setLevel(levelIndex + 1);
+			else setLevel(levelIndex - 1);
+		}, { passive: false });
+
+		canvas?.addEventListener('mousedown', (e) => {
+			if (e.button !== 0 || scale <= 1) return;
+			dragging = true;
+			dragStart = { x: e.clientX, y: e.clientY, tx, ty };
+			if (canvas) canvas.style.cursor = 'grabbing';
+		});
+		window.addEventListener('mousemove', (e) => {
+			if (!dragging) return;
+			tx = dragStart.tx + (e.clientX - dragStart.x);
+			ty = dragStart.ty + (e.clientY - dragStart.y);
+			applyTransform();
+		});
+		window.addEventListener('mouseup', () => {
+			if (dragging) { dragging = false; if (canvas) canvas.style.cursor = ''; }
+		});
+
+		// Tooltip: nearest point by x
+		const plotW = W - pad.left - pad.right;
+		const base = pad.top + (H - pad.top - pad.bottom);
+		const plotH = H - pad.top - pad.bottom;
+		const xOf = (i: number) => pad.left + (i / (pts.length - 1)) * plotW;
+		const yOf = (s: number) => base - s * plotH;
+
+		const showTooltip = (clientX: number, clientY: number) => {
+			if (!tooltip || !canvas || !pts.length) return;
+			const rect = canvas.getBoundingClientRect();
+			const svgRect = svg?.getBoundingClientRect();
+			if (!svgRect) return;
+			// map client x to svg coordinate
+			const sx = (clientX - svgRect.left) / (svgRect.width / W);
+			// find nearest index
+			let idx = 0, best = Infinity;
+			for (let i = 0; i < pts.length; i++) {
+				const d = Math.abs(xOf(i) - sx);
+				if (d < best) { best = d; idx = i; }
+			}
+			const score = pts[idx].toFixed(2);
+			tooltip.innerHTML = `<strong>T+${idx}</strong>score ${score}`;
+			tooltip.style.left = `${clientX - rect.left}px`;
+			tooltip.style.top = `${clientY - rect.top}px`;
+			tooltip.classList.add('is-visible');
+		};
+		const hideTooltip = () => tooltip?.classList.remove('is-visible');
+
+		canvas.addEventListener('mousemove', (e) => showTooltip(e.clientX, e.clientY));
+		canvas.addEventListener('mouseleave', hideTooltip);
+	}
+</script>

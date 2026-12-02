@@ -39,8 +39,19 @@ main:
     - heading: Experience
       entries:
         - title: AI Engineer
+          meta: Confidential Company
+          dates: Nov 2026 — Present
+          bullets:
+              - In challenging production environments.
+            # - Primary AI engineer responsible for the core AI features of an intelligent chatbot product, from architecture decisions to production hardening.
+            # - Led the design and implementation of ASR, TTS, RAG, and local LLM optimisation, balancing quality against latency and hardware limits.
+            # - Built a hospital chatbot with multi-document retrieval and exact page-level citations so answers can be checked against the source.
+            # - Developed multi-level financial report chat with automated dashboard generation, turning structured numbers into a conversation a non-specialist can follow.
+            # - Ran R&D on multimodal triage, detecting common skin conditions from uploaded images and routing uncertain cases toward human review.
+            # - "Set the evaluation habit for the team: retrieval precision, citation coverage, and failure cases before any demo is called finished."
+        - title: AI Engineer
           meta: OSAS Joint Stock Company · via AI MED Technology Co., Ltd.
-          dates: Dec 2025 — Present
+          dates: Dec 2025 — Nov 2026
           bullets:
             - Primary AI engineer responsible for the core AI features of an intelligent chatbot product, from architecture decisions to production hardening.
             - Led the design and implementation of ASR, TTS, RAG, and local LLM optimisation, balancing quality against latency and hardware limits.

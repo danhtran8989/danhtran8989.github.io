@@ -56,10 +56,10 @@ npm run preview   # preview the production build
 All page content is configured in YAML files under `src/config/`:
 
 - `site.yaml` — name, alias, domain, email, navigation, social links, and footer labels (`eyebrow`, `note`, `linksLabel`, `contactLabel`). Nav entries can be plain links (`href`) or dropdown groups (`children`).
-- `home.yaml` — landing page copy: hero, about preview, sections, and principles heading.
+- `home.yaml` — landing page copy: hero, about preview, sections, and principles heading. `work.limit` controls how many featured projects appear in “Selected work”.
 - `about.yaml`, `cv.yaml`, `resume.yaml` — page copy and sections. `cv.yaml` sections use `text` paragraphs or `entries` (`title`, optional `href`/`dates`/`meta`/`bullets`); the resume expects sections named `Profile`, `Experience`, `Selected project`, `Education`, and `Skills`.
 - `projects.yaml`, `certificates.yaml`, `certifications.yaml`, `notfound.yaml` — lists and page copy. `projects.yaml` also holds the card labels (`labels.scope`, `labels.stack`); `certificates.yaml` groups credentials by `provider` with a `count`-style `note`.
-- `blog.yaml` — posts and article content (`p`, `h2`, `ul`, `blockquote` blocks).
+- `blog.yaml` — posts and article content (`p`, `h2`, `ul`, `blockquote` blocks). Formula blocks render `lines[].latex` (falling back to `expr`) through KaTeX into HTML.
 
 `src/data/config.ts` parses the YAML and `src/data/site.ts` re-exports it, so pages and the search index keep importing from one place. `site.ts` also flattens the certificate groups for the search index.
 

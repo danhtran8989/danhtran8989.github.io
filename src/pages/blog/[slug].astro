@@ -2,6 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
+import PostBody from '../../components/blog/PostBody.astro';
+import ArticleRail from '../../components/blog/ArticleRail.astro';
+import ShareBar from '../../components/blog/ShareBar.astro';
 import { blogPosts, site, type BlogPost } from '../../data/site';
 
 interface Props {
@@ -16,8 +19,8 @@ export function getStaticPaths() {
 }
 
 const { post } = Astro.props;
+const isReadingEdition = post.theme === 'command-line';
 
-const headings = post.content.flatMap((block) => (block.type === 'h2' ? [block.text] : []));
 const headingId = (text: string) =>
 	text
 		.toLowerCase()
@@ -27,85 +30,104 @@ const headingId = (text: string) =>
 const position = blogPosts.findIndex((entry) => entry.slug === post.slug);
 const next = blogPosts[(position + 1) % blogPosts.length];
 const pad = (value: number) => String(value).padStart(2, '0');
+
+interface TocItem {
+	id: string;
+	text: string;
+	n: string;
+	level: 2 | 3;
+	children: TocItem[];
+}
+
+const toc: TocItem[] = [];
+let currentSection: TocItem | null = null;
+let headingCount = 0;
+
+for (const block of post.content) {
+	if (block.type !== 'h2' && block.type !== 'h3') continue;
+
+	headingCount += 1;
+	const item: TocItem = {
+		id: headingId(block.text),
+		text: block.text,
+		n: pad(headingCount),
+		level: block.type === 'h2' ? 2 : 3,
+		children: [],
+	};
+
+	if (item.level === 3 && currentSection) currentSection.children.push(item);
+	else {
+		toc.push(item);
+		currentSection = item;
+	}
+}
+
+const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 ---
 
 <Layout title={`${post.title} — ${site.name}`} description={post.excerpt}>
-	<PageHero
-		path={`/blog/${post.slug}`}
-		title={post.title}
-		lede={post.excerpt}
-		eyebrow={`NOTE / ${post.category.toUpperCase()}`}
-		facts={[
-			{ label: 'Published', value: post.date },
-			{ label: 'Filed under', value: post.category },
-			{ label: 'Reading', value: post.read },
-		]}
-	/>
+	{
+		isReadingEdition ? (
+			<section class="article-section article-page">
+				<div class="container article-layout">
+					<div class="article-main">
+						<PageHero
+							path={`/blog/${post.slug}`}
+							title={post.title}
+							lede={post.excerpt}
+							eyebrow={`DEEP DIVE / ${post.category.toUpperCase()}`}
+							variant="article"
+							facts={[
+								{ label: 'Published', value: post.date },
+								{ label: 'Filed under', value: post.category },
+								{ label: 'Reading', value: post.read },
+							]}
+						/>
 
-	<section class="article-section">
-		<div class="container article-grid">
-			<article class="prose prose--journal">
-				{
-					post.content.map((block) => {
-						if (block.type === 'h2') return <h2 id={headingId(block.text)}>{block.text}</h2>;
-						if (block.type === 'ul') {
-							return (
-								<ul>
-									{block.items.map((item) => (
-										<li>{item}</li>
-									))}
-								</ul>
-							);
-						}
-						if (block.type === 'blockquote') return <blockquote>{block.text}</blockquote>;
-						return <p>{block.text}</p>;
-					})
-				}
-			</article>
+						<ShareBar title={post.title} url={shareUrl} />
 
-			<aside class="article-rail" aria-label="Article details">
-				{
-					headings.length > 0 && (
-						<section class="rail-block surface-card">
-							<p class="rail-label">Contents</p>
-							<ol class="toc">
-								{headings.map((heading, index) => (
-									<li>
-										<a href={`#${headingId(heading)}`}>
-											<span>{pad(index + 1)}</span>
-											{heading}
-										</a>
-									</li>
-								))}
-							</ol>
-						</section>
-					)
-				}
+						<article class="prose prose--journal prose--command-line">
+							<PostBody post={post} />
+						</article>
+					</div>
 
-				<section class="rail-block surface-card">
-					<p class="rail-label">Filed</p>
-					<dl class="article-facts">
-						<div>
-							<dt>Category</dt>
-							<dd>{post.category}</dd>
+					<div class="article-rail-slot">
+						<ArticleRail toc={toc} category={post.category} date={post.date} read={post.read} />
+					</div>
+				</div>
+			</section>
+		) : (
+			<>
+				<PageHero
+					path={`/blog/${post.slug}`}
+					title={post.title}
+					lede={post.excerpt}
+					eyebrow={`NOTE / ${post.category.toUpperCase()}`}
+					facts={[
+						{ label: 'Published', value: post.date },
+						{ label: 'Filed under', value: post.category },
+						{ label: 'Reading', value: post.read },
+					]}
+				/>
+
+				<div class="container">
+					<ShareBar title={post.title} url={shareUrl} />
+				</div>
+
+				<section class="article-section">
+					<div class="container article-grid">
+						<article class="prose prose--journal">
+							<PostBody post={post} />
+						</article>
+
+						<div class="article-rail-slot">
+							<ArticleRail toc={toc} category={post.category} date={post.date} read={post.read} />
 						</div>
-						<div>
-							<dt>Published</dt>
-							<dd>{post.date}</dd>
-						</div>
-						<div>
-							<dt>Reading</dt>
-							<dd>{post.read}</dd>
-						</div>
-					</dl>
+					</div>
 				</section>
-
-				<a class="rail-back link-arrow" href="/blog">
-					<Icon name="right" /> All notes
-				</a>
-			</aside>
-		</div>
-	</section>
+			</>
+		)
+	}
 
 	<section class="next-section">
 		<div class="container">
@@ -122,36 +144,160 @@ const pad = (value: number) => String(value).padStart(2, '0');
 </Layout>
 
 <style>
-	.article-section { padding-block: clamp(26px, 3.4vw, 44px) clamp(36px, 4.4vw, 60px); }
-	.article-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: clamp(32px, 5vw, 64px); align-items: start; }
-	.toc { display: grid; gap: 2px; margin: 10px 0 0; padding: 0; list-style: none; }
-	.toc a { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line-subtle); font-size: 13px; line-height: 1.4; color: var(--muted); transition: color 140ms ease; }
-	.toc li:last-child a { border-bottom: 0; }
-	.toc span { padding-top: 2px; font-family: var(--font-mono); font-size: 9px; font-weight: 600; color: var(--muted); transition: color 140ms ease; }
-	.toc a:hover, .toc a:hover span { color: var(--accent-deep); }
-	.article-facts { display: grid; gap: 8px; margin: 10px 0 0; }
-	.article-facts div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line-subtle); }
-	.article-facts div:last-child { padding-bottom: 0; border-bottom: 0; }
-	.article-facts dt { font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-	.article-facts dd { margin: 0; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; text-align: right; color: var(--ink); }
-	.rail-block { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
-	.rail-label { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-deep); }
-	.rail-back { margin-top: 4px; }
+	.article-section {
+		padding-block: clamp(26px, 3.4vw, 44px) clamp(36px, 4.4vw, 60px);
+	}
 
-	.next-section { padding-bottom: clamp(40px, 5vw, 70px); }
-	.next-note { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(18px, 3vw, 40px); padding: clamp(20px, 2.6vw, 30px); color: inherit; }
-	.next-note:hover { border-color: var(--accent); }
-	.next-note__label { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-	.next-note__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-	.next-note__title { font-size: clamp(18px, 2.2vw, 26px); font-weight: 800; line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); }
-	.next-note__meta { font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-	:global(.next-note__arrow) { width: 20px; height: 20px; color: var(--accent-deep); transition: transform 150ms ease; }
-	.next-note:hover :global(.next-note__arrow) { transform: translate(4px, -4px); }
+	/* Reading layout: article on the left, hoverable contents rail on the right. */
+	.article-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 820px) 260px;
+		justify-content: center;
+		gap: clamp(28px, 4vw, 56px);
+		align-items: start;
+	}
 
-	@media (max-width: 1024px) { .article-grid { grid-template-columns: minmax(0, 1fr); } }
+	.article-main {
+		grid-column: 1;
+		grid-row: 1;
+		min-width: 0;
+	}
+
+	@media (min-width: 1025px) {
+		.article-layout .article-rail-slot {
+			grid-column: 2;
+			grid-row: 1;
+		}
+
+		.article-layout .article-rail-slot,
+		.article-grid .article-rail-slot {
+			position: sticky;
+			top: calc(var(--header-height) + 22px);
+			max-height: calc(100dvh - var(--header-height) - 44px);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			scrollbar-width: thin;
+			padding-right: 2px;
+		}
+	}
+
+	.article-main :global(.page-hero--article.page-hero) {
+		padding-block: 0;
+	}
+
+	.article-main :global(.page-hero--article.page-hero > .container) {
+		max-width: none;
+		padding-inline: 0;
+	}
+
+	.article-main > .prose--command-line {
+		margin-top: clamp(24px, 3vw, 34px);
+	}
+
+	.article-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 260px;
+		gap: clamp(32px, 5vw, 64px);
+		align-items: start;
+	}
+
+	.next-section {
+		padding-bottom: clamp(40px, 5vw, 70px);
+	}
+
+	.next-note {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+		gap: clamp(18px, 3vw, 40px);
+		padding: clamp(20px, 2.6vw, 30px);
+		color: inherit;
+	}
+
+	.next-note:hover {
+		border-color: var(--accent);
+	}
+
+	.next-note__label {
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.next-note__body {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		min-width: 0;
+	}
+
+	.next-note__title {
+		font-size: clamp(18px, 2.2vw, 26px);
+		font-weight: 800;
+		line-height: 1.15;
+		letter-spacing: -0.025em;
+		color: var(--ink);
+	}
+
+	.next-note__meta {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	:global(.next-note__arrow) {
+		width: 20px;
+		height: 20px;
+		color: var(--accent-deep);
+		transition: transform 150ms ease;
+	}
+
+	.next-note:hover :global(.next-note__arrow) {
+		transform: translate(4px, -4px);
+	}
+
+	@media (max-width: 1024px) {
+		.article-layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.article-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.article-main {
+			grid-column: 1;
+			grid-row: 1;
+			width: 100%;
+			max-width: 760px;
+			margin-inline: auto;
+		}
+
+		.article-layout .article-rail-slot {
+			grid-column: 1;
+			grid-row: 2;
+			position: static;
+			margin-top: 8px;
+		}
+	}
+
 	@media (max-width: 640px) {
-		.next-note { grid-template-columns: minmax(0, 1fr) auto; }
-		.next-note__label { grid-column: 1 / -1; }
-		.next-note__body { grid-column: 1; }
+		.next-note {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+
+		.next-note__label {
+			grid-column: 1 / -1;
+		}
+
+		.next-note__body {
+			grid-column: 1;
+		}
 	}
 </style>

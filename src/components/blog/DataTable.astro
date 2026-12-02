@@ -1,0 +1,34 @@
+---
+interface Props {
+	head: string[];
+	rows: string[][];
+	caption?: string;
+	label?: string;
+	align?: 'left' | 'center';
+}
+
+const { head, rows, caption, label = 'TABLE', align = 'left' } = Astro.props;
+---
+
+<figure class="cl-table">
+	{label && <figcaption class="cl-table__label">{label}</figcaption>}
+	<div class="cl-table__scroll">
+		<table class:list={[{ 'is-center': align === 'center' }]}>
+			<thead>
+				<tr>
+					{head.map((cell) => <th scope="col">{cell}</th>)}
+				</tr>
+			</thead>
+			<tbody>
+				{rows.map((row) => (
+					<tr>
+						{row.map((cell, index) => (
+							<td data-first={index === 0 ? 'true' : undefined}>{cell}</td>
+						))}
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+	{caption && <figcaption class="cl-caption">{caption}</figcaption>}
+</figure>

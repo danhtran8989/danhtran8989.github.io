@@ -190,11 +190,31 @@ const pages: SearchItem[] = [
 			'no expiry',
 		],
 	},
+	{
+		title: 'Videos',
+		href: '/videos',
+		group: 'Pages',
+		meta: 'Media',
+		description: 'Short clips and videos served from the media archive.',
+		keywords: ['videos', 'video', 'media', 'clip', 'watch', 'mp4', 'me at the zoo'],
+	},
+	{
+		title: 'Podcasts',
+		href: '/podcasts',
+		group: 'Pages',
+		meta: 'Media',
+		description: 'Long-form audio episodes played in the glass media archive.',
+		keywords: ['podcasts', 'podcast', 'episode', 'audio', 'media', 'listen', 'mp3', 'wav', 'talk'],
+	},
 ];
 
 const posts: SearchItem[] = blogPosts.map((post) => {
 	const body = post.content
-		.flatMap((block) => (block.type === 'ul' ? block.items : [block.text]))
+		.flatMap((block) => {
+			if (block.type === 'ul') return block.items;
+			if (block.type === 'media') return [block.caption ?? block.title];
+			return 'text' in block ? [block.text] : [];
+		})
 		.join(' ');
 
 	return {

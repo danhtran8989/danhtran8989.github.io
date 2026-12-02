@@ -1,0 +1,229 @@
+---
+import Icon from './Icon.astro';
+
+interface Project {
+	eyebrow: string;
+	mark: string;
+	status: string;
+	title: string;
+	description: string;
+	meta: string;
+	href: string;
+}
+
+interface Props {
+	project: Project;
+	index: number;
+	labels: { scope: string; stack: string };
+	showDescription?: boolean;
+}
+
+const { project, index, labels, showDescription = true } = Astro.props;
+
+const number = String(index + 1).padStart(2, '0');
+const external = project.href.startsWith('http');
+const linkProps = {
+	href: project.href,
+	target: external ? '_blank' : undefined,
+	rel: external ? 'noopener noreferrer' : undefined,
+};
+---
+
+<li class="project-row surface-card">
+	<a class="project-row__link" {...linkProps}>
+		<span class="project-row__thumb" aria-hidden="true">
+			<span class="project-row__watermark">{number}</span>
+		</span>
+
+		<span class="project-row__main">
+			<span class="project-row__top">
+				<span class="project-row__kicker">{project.eyebrow}</span>
+				<span class="project-row__status">
+					{project.status}
+					<Icon name="right" class="project-row__arrow" />
+				</span>
+			</span>
+
+			<h3 class="project-row__title">{project.title}</h3>
+			{showDescription && <span class="project-row__desc">{project.description}</span>}
+
+			<span class="project-row__meta">
+				<span><b>{labels.scope}</b> · {project.mark}</span>
+				<span><b>{labels.stack}</b> · {project.meta}</span>
+			</span>
+		</span>
+	</a>
+</li>
+
+<style>
+	.project-row {
+		padding: 0;
+		overflow: hidden;
+	}
+
+	.project-row__link {
+		display: grid;
+		grid-template-columns: 118px minmax(0, 1fr);
+		gap: clamp(16px, 1.6vw, 22px);
+		align-items: stretch;
+		height: 100%;
+		padding: clamp(14px, 1.4vw, 18px);
+		color: inherit;
+	}
+
+	.project-row__thumb {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 118px;
+		overflow: hidden;
+		border: 1px solid var(--glass-border);
+		border-radius: var(--radius-sm);
+		background:
+			radial-gradient(120px 110px at 26% 22%, var(--aurora-1), transparent 72%),
+			radial-gradient(110px 100px at 78% 80%, var(--aurora-2), transparent 72%),
+			var(--surface-2);
+	}
+
+	.project-row__thumb::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image:
+			linear-gradient(var(--grid-line) 1px, transparent 1px),
+			linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+		background-size: 16px 16px;
+		opacity: 0.9;
+		pointer-events: none;
+	}
+
+	.project-row__watermark {
+		position: relative;
+		z-index: 1;
+		font-family: var(--font-display);
+		font-size: clamp(40px, 3.6vw, 50px);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.06em;
+		color: color-mix(in srgb, var(--accent) 10%, transparent);
+		-webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 30%, transparent);
+		transition: color 200ms ease, transform 240ms ease;
+	}
+
+	.project-row:hover .project-row__watermark {
+		color: color-mix(in srgb, var(--accent) 16%, transparent);
+		transform: scale(1.05);
+	}
+
+	.project-row__main {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		padding-block: 2px;
+	}
+
+	.project-row__top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.project-row__kicker {
+		min-width: 0;
+		overflow: hidden;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--muted);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.project-row__status {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		flex: none;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: var(--accent-deep);
+	}
+
+	:global(.project-row__arrow) {
+		width: 12px;
+		height: 12px;
+		flex: none;
+		transition: transform 160ms ease;
+	}
+
+	.project-row:hover :global(.project-row__arrow) {
+		transform: translate(2px, -2px);
+	}
+
+	.project-row__title {
+		margin-top: 6px;
+		font-size: clamp(16px, 1.4vw, 19px);
+		font-weight: 700;
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+		color: var(--ink);
+		transition: color 160ms ease;
+	}
+
+	.project-row:hover .project-row__title {
+		color: var(--accent-deep);
+	}
+
+	.project-row__desc {
+		display: -webkit-box;
+		margin-top: 6px;
+		overflow: hidden;
+		font-size: 12.5px;
+		line-height: 1.45;
+		color: var(--muted);
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+	}
+
+	.project-row__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		margin-top: auto;
+		padding-top: 11px;
+		border-top: 1px solid var(--line);
+		font-family: var(--font-mono);
+		font-size: 9px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.project-row__meta b {
+		font-weight: 600;
+		color: var(--ink);
+	}
+
+	@media (max-width: 640px) {
+		.project-row__link {
+			grid-template-columns: 88px minmax(0, 1fr);
+			gap: 14px;
+		}
+
+		.project-row__thumb {
+			min-height: 96px;
+		}
+
+		.project-row__desc {
+			-webkit-line-clamp: 3;
+		}
+	}
+</style>
