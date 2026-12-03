@@ -1735,9 +1735,10 @@ html.search-open body {
 }
 
 .prose--journal {
-	max-width: 66ch;
-	font-size: clamp(18px, 1.3vw, 19px);
-	line-height: 1.8;
+	max-width: 680px;
+	font-size: clamp(19px, 1.3vw, 20px);
+	line-height: 1.66;
+	letter-spacing: -0.004em;
 }
 
 .prose--journal > p:first-of-type::first-letter {
@@ -2357,6 +2358,7 @@ html.search-open body {
 .cl-code-block .tok-number { color: #ffb86b; }
 .cl-code-block .tok-call { color: #7cb8ff; }
 .cl-code-block .tok-key { color: #ffffff; font-weight: 500; }
+.cl-code-block .tok-prop { color: #d7b3ff; }
 
 /* ---------- Formula ---------- */
 
@@ -2986,8 +2988,4 @@ html.search-open body {
 	}
 }
 
-@media (max-width: 1024px) {
-	.article-page .article-grid {
-		grid-template-columns: minmax(0, 1fr);
-	}
-}
+

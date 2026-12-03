@@ -19,39 +19,70 @@ interface Props {
 const { toc, category, date, read } = Astro.props;
 ---
 
-<aside class="article-rail" aria-label="Article details">
-	{
-		toc.length > 0 && (
-			<nav class="rail-block rail-block--toc" aria-label="On this page">
-				<p class="rail-label">On this page</p>
-				<ol class="toc">
-					{toc.map((item) => (
-						<li class="toc__item">
-							<a class="toc__link" href={`#${item.id}`}>
-								<span class="toc__rail" aria-hidden="true" />
-								<span class="toc__n">{item.n}</span>
-								<span class="toc__text">{item.text}</span>
-							</a>
-							{item.children.length > 0 && (
-								<ol class="toc__sublist">
-									{item.children.map((child) => (
-										<li class="toc__item">
-											<a class="toc__link toc__link--sub" href={`#${child.id}`}>
-												<span class="toc__rail" aria-hidden="true" />
-												<span class="toc__n">{child.n}</span>
-												<span class="toc__text">{child.text}</span>
-											</a>
-										</li>
-									))}
-								</ol>
-							)}
-						</li>
-					))}
-				</ol>
-			</nav>
-		)
-	}
+<aside
+	class="article-rail"
+	aria-label="Article details"
+	data-article-rail
+	data-open="false"
+	data-empty={toc.length === 0 ? 'true' : 'false'}
+>
+	<button
+		class="rail-toggle"
+		type="button"
+		data-rail-toggle
+		aria-expanded="false"
+		aria-controls="article-rail-panel"
+	>
+		<span class="rail-toggle__label">Contents</span>
+		<span class="rail-toggle__pct" data-rail-pct>0%</span>
+		<Icon name="right" class="rail-toggle__icon" />
+	</button>
 
+	<div class="rail-panel" id="article-rail-panel" data-rail-panel>
+		{
+			toc.length > 0 && (
+				<nav class="rail-block rail-block--toc" aria-label="On this page">
+					<div class="rail-head">
+						<p class="rail-label">On this page</p>
+						<span class="rail-pct" data-rail-pct aria-hidden="true">
+							0%
+						</span>
+					</div>
+					<div class="toc-wrap" data-toc-wrap>
+						<span class="toc-track" aria-hidden="true"></span>
+						<ol class="toc">
+							{toc.map((item) => (
+								<li class="toc__item">
+									<a class="toc__link" href={`#${item.id}`}>
+										<span class="toc__rail" aria-hidden="true" />
+										<span class="toc__n">{item.n}</span>
+										<span class="toc__text">{item.text}</span>
+									</a>
+									{item.children.length > 0 && (
+										<ol class="toc__sublist">
+											{item.children.map((child) => (
+												<li class="toc__item">
+													<a class="toc__link toc__link--sub" href={`#${child.id}`}>
+														<span class="toc__rail" aria-hidden="true" />
+														<span class="toc__n">{child.n}</span>
+														<span class="toc__text">{child.text}</span>
+													</a>
+												</li>
+											))}
+										</ol>
+									)}
+								</li>
+							))}
+						</ol>
+					</div>
+				</nav>
+			)
+		}
+
+	</div>
+</aside>
+
+<footer class="article-foot">
 	<section class="rail-block rail-block--facts">
 		<p class="rail-label">Filed</p>
 		<dl class="article-facts">
@@ -74,13 +105,30 @@ const { toc, category, date, read } = Astro.props;
 		<Icon name="right" />
 		<span>All notes</span>
 	</a>
-</aside>
+</footer>
 
 <style>
 	.article-rail {
 		display: flex;
 		flex-direction: column;
+		gap: 0;
+	}
+
+	.rail-panel {
+		display: flex;
+		flex-direction: column;
 		gap: 26px;
+	}
+
+	.article-foot {
+		display: flex;
+		flex-direction: column;
+		gap: 26px;
+		margin-top: 26px;
+	}
+
+	.rail-toggle {
+		display: none;
 	}
 
 	.rail-block {
@@ -96,6 +144,48 @@ const { toc, category, date, read } = Astro.props;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
 		color: var(--accent-deep);
+	}
+
+	.rail-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 10px;
+	}
+
+	.rail-head .rail-label {
+		margin-bottom: 0;
+	}
+
+	.rail-pct {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		color: var(--muted);
+	}
+
+	/* Reading progress: a single line whose filled portion tracks the scroll. */
+	.toc-wrap {
+		position: relative;
+	}
+
+	.toc-track {
+		position: absolute;
+		top: 16px;
+		bottom: 16px;
+		left: 6px;
+		width: 2px;
+		border-radius: 1px;
+		background: linear-gradient(
+			to bottom,
+			var(--accent) 0%,
+			var(--accent) var(--read-progress, 0%),
+			var(--line-subtle) var(--read-progress, 0%),
+			var(--line-subtle) 100%
+		);
+		pointer-events: none;
 	}
 
 	/* Medium-style index: compact rows whose heading detail expands on hover/focus. */
@@ -130,18 +220,18 @@ const { toc, category, date, read } = Astro.props;
 		transition: color 140ms ease;
 	}
 
-	.toc__link--sub {
-		padding-left: 16px;
-	}
-
 	.toc__rail {
+		justify-self: center;
 		align-self: center;
-		width: 10px;
-		height: 1px;
-		background: var(--line-subtle);
+		width: 5px;
+		height: 5px;
+		border-radius: 50%;
+		background: var(--line);
 		transition:
 			width 180ms ease,
-			background-color 180ms ease;
+			height 180ms ease,
+			background-color 180ms ease,
+			box-shadow 180ms ease;
 	}
 
 	.toc__n {
@@ -167,19 +257,23 @@ const { toc, category, date, read } = Astro.props;
 			color 160ms ease;
 	}
 
-	.toc__link--sub .toc__rail {
-		width: 6px;
+	.toc__link--sub .toc__text {
+		padding-left: 14px;
+		font-size: 12px;
 	}
 
-	.toc__link--sub .toc__text {
-		font-size: 12px;
+	.toc__link--sub .toc__rail {
+		width: 4px;
+		height: 4px;
 	}
 
 	.toc__link:hover .toc__rail,
 	.toc__link:focus-visible .toc__rail,
 	.toc__link[aria-current='true'] .toc__rail {
-		width: 20px;
+		width: 8px;
+		height: 8px;
 		background: var(--accent);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
 	}
 
 	.toc__link:hover .toc__n,
@@ -264,19 +358,163 @@ const { toc, category, date, read } = Astro.props;
 		color: var(--accent-deep);
 	}
 
-	/* Below the article there is no hover, so show the full overview up front. */
+	/* Tablet and phone: the rail becomes a contents drawer on the right edge.
+	   Hover or focus slides it out; the edge tab stays visible so it is easy to find. */
 	@media (max-width: 1024px) {
-		.toc__rail {
-			width: 12px;
+		.article-rail {
+			position: fixed;
+			top: 50%;
+			right: 0;
+			z-index: 70;
+			flex-direction: row;
+			align-items: center;
+			transform: translateY(-50%) translateX(calc(100% - 44px));
+			transition: transform 220ms ease;
+			will-change: transform;
 		}
 
+		.article-rail:focus-within:not([data-suppress='true']),
+		.article-rail[data-open='true'] {
+			transform: translateY(-50%) translateX(0);
+		}
+
+		@media (hover: hover) {
+			.article-rail:hover:not([data-suppress='true']) {
+				transform: translateY(-50%) translateX(0);
+			}
+		}
+
+		.rail-toggle {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 10px;
+			width: 44px;
+			flex: none;
+			padding: 16px 0;
+			border: 1px solid var(--glass-border);
+			border-right: 0;
+			border-radius: var(--radius-md) 0 0 var(--radius-md);
+			background: var(--glass-strong);
+			backdrop-filter: var(--glass-blur);
+			-webkit-backdrop-filter: var(--glass-blur);
+			box-shadow: var(--glass-shadow);
+			color: var(--ink);
+			cursor: pointer;
+		}
+
+		.rail-toggle__label {
+			writing-mode: vertical-rl;
+			transform: rotate(180deg);
+			font-family: var(--font-mono);
+			font-size: 9px;
+			font-weight: 700;
+			letter-spacing: 0.16em;
+			text-transform: uppercase;
+		}
+
+		.rail-toggle__pct {
+			font-family: var(--font-mono);
+			font-size: 8px;
+			font-weight: 600;
+			letter-spacing: 0.06em;
+			color: var(--muted);
+		}
+
+		.rail-toggle :global(svg) {
+			width: 12px;
+			height: 12px;
+			color: var(--accent-deep);
+			transform: rotate(180deg);
+			transition: transform 200ms ease;
+		}
+
+		.article-rail:focus-within:not([data-suppress='true']) .rail-toggle :global(svg),
+		.article-rail[data-open='true'] .rail-toggle :global(svg) {
+			transform: rotate(0deg);
+		}
+
+		@media (hover: hover) {
+			.article-rail:hover:not([data-suppress='true']) .rail-toggle :global(svg) {
+				transform: rotate(0deg);
+			}
+		}
+
+		.rail-panel {
+			width: min(286px, calc(100vw - 72px));
+			max-height: min(70vh, 560px);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			padding: 18px;
+			border: 1px solid var(--glass-border);
+			border-right: 0;
+			border-radius: var(--radius-md) 0 0 var(--radius-md);
+			background: var(--glass-strong);
+			backdrop-filter: var(--glass-blur);
+			-webkit-backdrop-filter: var(--glass-blur);
+			box-shadow: var(--glass-shadow);
+			visibility: hidden;
+			opacity: 0;
+			transform: translateX(14px);
+			transition:
+				opacity 180ms ease,
+				transform 180ms ease,
+				visibility 180ms;
+		}
+
+		.article-rail:focus-within:not([data-suppress='true']) .rail-panel,
+		.article-rail[data-open='true'] .rail-panel {
+			visibility: visible;
+			opacity: 1;
+			transform: translateX(0);
+		}
+
+		@media (hover: hover) {
+			.article-rail:hover:not([data-suppress='true']) .rail-panel {
+				visibility: visible;
+				opacity: 1;
+				transform: translateX(0);
+			}
+		}
+
+		.rail-panel {
+			gap: 20px;
+		}
+
+		.article-rail[data-empty='true'] {
+			display: none;
+		}
+
+		/* On narrow screens the filed facts move to the end of the article. */
+		.article-foot {
+			margin-top: 40px;
+			padding-top: 24px;
+			border-top: 1px solid var(--line);
+		}
+
+		.article-foot .rail-block--facts {
+			padding-top: 0;
+			border-top: 0;
+		}
+
+		/* There is no hover on the article to reveal text, so keep it all open. */
 		.toc__text {
 			white-space: normal;
 			opacity: 1;
 		}
+
+		.toc__rail {
+			width: 6px;
+			height: 6px;
+			background: var(--line);
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.article-rail,
+		.rail-panel,
+		.rail-toggle__icon,
 		.toc__rail,
 		.toc__n,
 		.toc__text,
@@ -295,11 +533,29 @@ const { toc, category, date, read } = Astro.props;
 	if (targets.length > 0) {
 		let ticking = false;
 
+		const article = document.querySelector<HTMLElement>('.prose');
+		const tocWrap = document.querySelector<HTMLElement>('[data-toc-wrap]');
+		const percentLabels = Array.from(document.querySelectorAll<HTMLElement>('[data-rail-pct]'));
+
 		const setActive = (id: string) => {
 			for (const link of links) {
 				if (link.hash === `#${id}`) link.setAttribute('aria-current', 'true');
 				else link.removeAttribute('aria-current');
 			}
+		};
+
+		const updateProgress = () => {
+			if (!article || !tocWrap) return;
+
+			const rect = article.getBoundingClientRect();
+			const start = window.scrollY + rect.top;
+			const distance = Math.max(1, article.offsetHeight);
+			const raw = (window.scrollY + window.innerHeight * 0.35 - start) / distance;
+			const progress = Math.min(1, Math.max(0, raw));
+			const percent = `${Math.round(progress * 100)}%`;
+
+			tocWrap.style.setProperty('--read-progress', `${(progress * 100).toFixed(2)}%`);
+			for (const label of percentLabels) label.textContent = percent;
 		};
 
 		const update = () => {
@@ -313,6 +569,7 @@ const { toc, category, date, read } = Astro.props;
 			}
 
 			setActive(current);
+			updateProgress();
 		};
 
 		const onScroll = () => {
@@ -324,5 +581,77 @@ const { toc, category, date, read } = Astro.props;
 		addEventListener('scroll', onScroll, { passive: true });
 		addEventListener('resize', onScroll, { passive: true });
 		update();
+	}
+
+	// Narrow screens: the contents drawer opens by tap/click, and closes on a second click
+	// even while the pointer or keyboard focus is still on it.
+	const rail = document.querySelector<HTMLElement>('[data-article-rail]');
+	const railToggle = document.querySelector<HTMLButtonElement>('[data-rail-toggle]');
+
+	const setRailOpen = (open: boolean) => {
+		if (!rail || !railToggle) return;
+		rail.dataset.open = String(open);
+		railToggle.setAttribute('aria-expanded', String(open));
+	};
+
+	const setHoverLock = (locked: boolean) => {
+		if (rail) rail.dataset.suppress = String(locked);
+	};
+
+	const blurRailFocus = () => {
+		const active = document.activeElement;
+		if (active instanceof HTMLElement && rail?.contains(active)) active.blur();
+	};
+
+	railToggle?.addEventListener('click', () => {
+		if (rail?.dataset.open === 'true') {
+			setRailOpen(false);
+			blurRailFocus();
+			setHoverLock(true);
+		} else {
+			setHoverLock(false);
+			setRailOpen(true);
+		}
+	});
+
+	rail?.addEventListener('mouseleave', () => {
+		if (!rail.contains(document.activeElement)) setHoverLock(false);
+	});
+
+	rail?.addEventListener('focusout', (event) => {
+		if (!rail.contains(event.relatedTarget as Node)) setHoverLock(false);
+	});
+
+	document.addEventListener('pointermove', (event) => {
+		if (
+			rail?.dataset.suppress === 'true' &&
+			!rail.contains(document.activeElement) &&
+			!rail.contains(event.target as Node)
+		) {
+			setHoverLock(false);
+		}
+	});
+
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && rail?.dataset.open === 'true') {
+			setRailOpen(false);
+			setHoverLock(true);
+			railToggle?.focus();
+		}
+	});
+
+	document.addEventListener('click', (event) => {
+		if (rail?.dataset.open !== 'true') return;
+		if (!(event.target as HTMLElement).closest('[data-article-rail]')) setRailOpen(false);
+	});
+
+	for (const link of Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-article-rail] .toc a'))) {
+		link.addEventListener('click', () => {
+			if (window.matchMedia('(max-width: 1024px)').matches) {
+				setRailOpen(false);
+				blurRailFocus();
+				setHoverLock(true);
+			}
+		});
 	}
 </script>

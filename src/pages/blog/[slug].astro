@@ -66,43 +66,15 @@ const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 ---
 
 <Layout title={`${post.title} — ${site.name}`} description={post.excerpt}>
-	{
-		isReadingEdition ? (
-			<section class="article-section article-page">
-				<div class="container article-layout">
-					<div class="article-main">
-						<PageHero
-							path={`/blog/${post.slug}`}
-							title={post.title}
-							lede={post.excerpt}
-							eyebrow={`DEEP DIVE / ${post.category.toUpperCase()}`}
-							variant="article"
-							facts={[
-								{ label: 'Published', value: post.date },
-								{ label: 'Filed under', value: post.category },
-								{ label: 'Reading', value: post.read },
-							]}
-						/>
-
-						<ShareBar title={post.title} url={shareUrl} />
-
-						<article class="prose prose--journal prose--command-line">
-							<PostBody post={post} />
-						</article>
-					</div>
-
-					<div class="article-rail-slot">
-						<ArticleRail toc={toc} category={post.category} date={post.date} read={post.read} />
-					</div>
-				</div>
-			</section>
-		) : (
-			<>
+	<section class="article-section article-page">
+		<div class="container article-layout">
+			<div class="article-main">
 				<PageHero
 					path={`/blog/${post.slug}`}
 					title={post.title}
 					lede={post.excerpt}
-					eyebrow={`NOTE / ${post.category.toUpperCase()}`}
+					eyebrow={`${isReadingEdition ? 'DEEP DIVE' : 'NOTE'} / ${post.category.toUpperCase()}`}
+					variant="article"
 					facts={[
 						{ label: 'Published', value: post.date },
 						{ label: 'Filed under', value: post.category },
@@ -110,24 +82,18 @@ const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 					]}
 				/>
 
-				<div class="container">
-					<ShareBar title={post.title} url={shareUrl} />
-				</div>
+				<ShareBar title={post.title} url={shareUrl} />
 
-				<section class="article-section">
-					<div class="container article-grid">
-						<article class="prose prose--journal">
-							<PostBody post={post} />
-						</article>
+				<article class:list={['prose', isReadingEdition ? 'prose--command-line' : 'prose--journal']}>
+					<PostBody post={post} />
+				</article>
+			</div>
 
-						<div class="article-rail-slot">
-							<ArticleRail toc={toc} category={post.category} date={post.date} read={post.read} />
-						</div>
-					</div>
-				</section>
-			</>
-		)
-	}
+			<div class="article-rail-slot">
+				<ArticleRail toc={toc} category={post.category} date={post.date} read={post.read} />
+			</div>
+		</div>
+	</section>
 
 	<section class="next-section">
 		<div class="container">
@@ -148,12 +114,12 @@ const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 		padding-block: clamp(26px, 3.4vw, 44px) clamp(36px, 4.4vw, 60px);
 	}
 
-	/* Reading layout: article on the left, hoverable contents rail on the right. */
+	/* Reading layout: a narrow Medium-style measure with the contents rail on the right. */
 	.article-layout {
 		display: grid;
-		grid-template-columns: minmax(0, 820px) 260px;
+		grid-template-columns: minmax(0, 680px) 248px;
 		justify-content: center;
-		gap: clamp(28px, 4vw, 56px);
+		gap: clamp(36px, 4.5vw, 64px);
 		align-items: start;
 	}
 
@@ -169,8 +135,7 @@ const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 			grid-row: 1;
 		}
 
-		.article-layout .article-rail-slot,
-		.article-grid .article-rail-slot {
+		.article-layout .article-rail-slot {
 			position: sticky;
 			top: calc(var(--header-height) + 22px);
 			max-height: calc(100dvh - var(--header-height) - 44px);
@@ -190,19 +155,16 @@ const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 		padding-inline: 0;
 	}
 
-	.article-main > .prose--command-line {
+	.article-main > .prose {
 		margin-top: clamp(24px, 3vw, 34px);
-	}
-
-	.article-grid {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 260px;
-		gap: clamp(32px, 5vw, 64px);
-		align-items: start;
 	}
 
 	.next-section {
 		padding-bottom: clamp(40px, 5vw, 70px);
+	}
+
+	.next-section .container {
+		max-width: calc(992px + (var(--gutter) * 2));
 	}
 
 	.next-note {
@@ -265,25 +227,26 @@ const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 	@media (max-width: 1024px) {
 		.article-layout {
 			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.article-grid {
-			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
 		}
 
 		.article-main {
 			grid-column: 1;
 			grid-row: 1;
 			width: 100%;
-			max-width: 760px;
+			max-width: 680px;
 			margin-inline: auto;
 		}
 
+		/* The contents rail is a fixed edge drawer here; the filed facts stay in flow
+		   and close the article instead of living inside the drawer. */
 		.article-layout .article-rail-slot {
 			grid-column: 1;
 			grid-row: 2;
 			position: static;
-			margin-top: 8px;
+			width: 100%;
+			max-width: 680px;
+			margin: 0 auto;
 		}
 	}
 

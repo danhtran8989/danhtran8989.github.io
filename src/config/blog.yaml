@@ -3,9 +3,99 @@ lede: Tutorials I wrote for myself first — Python, tooling, and the small thin
 
 featuredLabel: Latest note
 latestLabel: All notes
-latestNote: "Thirteen posts so far, mostly notes-to-self that turned into write-ups."
+latestNote: "Fourteen posts so far, mostly notes-to-self that turned into write-ups."
 
 posts:
+  - slug: one-record-three-formats
+    category: Programming
+    title: One record, three formats
+    read: 5 min read
+    date: December 2026
+    excerpt: "The same reading-list entry written as JSON, YAML, and SQL — and what each format is actually good at."
+    content:
+      - type: p
+        text: "A data format is a set of decisions about who has to read the data and how much punctuation they are willing to tolerate. The fastest way to feel those decisions is to write one small record three ways and compare the shapes."
+      - type: h2
+        text: The record
+      - type: p
+        text: "One row from a reading list: an id, a title, an author, a couple of tags, a finished flag, a rating, and the date it was finished. Nothing about the data changes between the three versions below. Only the syntax does."
+      - type: h2
+        text: "JSON: the wire format"
+      - type: p
+        text: "JSON is what most APIs speak. Keys are quoted, values are typed, and every level is wrapped in braces or brackets. It is unambiguous and boring in the best way, which is why it moves between services without argument."
+      - type: code
+        language: json
+        filename: reading.json
+        code: |
+          {
+            "id": 7,
+            "title": "The Pragmatic Programmer",
+            "author": "Hunt & Thomas",
+            "tags": ["craft", "career"],
+            "finished": true,
+            "rating": 4.5,
+            "finished_at": "2026-11-18"
+          }
+        caption: "Braces, commas, and quoted keys: easy for machines, noisy for eyes."
+      - type: h2
+        text: "YAML: the human format"
+      - type: p
+        text: "YAML drops the braces and lets indentation carry the structure. Quoted keys become plain keys, and the list turns into a dash per line. The same fields fit in fewer characters and read like a note rather than a payload."
+      - type: code
+        language: yaml
+        filename: reading.yaml
+        code: |
+          id: 7
+          title: The Pragmatic Programmer
+          author: Hunt & Thomas
+          tags:
+            - craft
+            - career
+          finished: true
+          rating: 4.5
+          finished_at: 2026-11-18
+        caption: "The same fields without punctuation. Indentation is the structure now."
+      - type: p
+        text: "The trade is that indentation is invisible. One tab in the wrong place changes the meaning, and a stray colon can turn a string into a nested object. YAML is pleasant to read and unforgiving to edit."
+      - type: h2
+        text: "SQL: the query format"
+      - type: p
+        text: "SQL does not describe an object at all. It describes a table that holds many records, then asks a question. The record becomes one row, and the interesting part moves from shape to selection."
+      - type: code
+        language: sql
+        filename: readings.sql
+        code: |
+          create table readings (
+            id          integer primary key,
+            title       text not null,
+            author      text not null,
+            finished    boolean default false,
+            rating      numeric(2, 1),
+            finished_at date
+          );
+
+          insert into readings (id, title, author, finished, rating, finished_at)
+          values (7, 'The Pragmatic Programmer', 'Hunt & Thomas', true, 4.5, '2026-11-18');
+
+          select title, rating
+          from readings
+          where finished = true
+          order by rating desc;
+        caption: "A table instead of an object. The record is one row; the query is the payoff."
+      - type: h2
+        text: Which one when
+      - type: ul
+        items:
+          - JSON when a program on the other end needs to parse it without a schema conversation.
+          - YAML when a person edits the file by hand — config, CI, content — and the tooling can validate it.
+          - SQL when the data outlives the request and you expect to ask questions across many rows.
+          - More than one, usually. JSON on the wire, YAML in the repo, SQL in the database.
+      - type: note
+        label: Rule of thumb
+        text: "Pick the format at the boundary where the data changes hands. JSON for machines, YAML for people, SQL for the archive. Converting between them is cheap; guessing which one a teammate expects is not."
+      - type: p
+        text: "The record above is small enough to hold in your head. That is the point: once the shape is obvious, the format stops being a style choice and becomes a question about who reads it next."
+
   - slug: media-plays-in-place
     category: Media
     title: Video and audio that play in place

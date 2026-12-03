@@ -57,6 +57,75 @@ const KEYWORDS: Record<string, string[]> = {
 	cpp: ['include', 'using', 'namespace', 'return', 'if', 'else', 'for', 'while', 'const', 'int', 'void', 'std', 'string', 'auto', 'class', 'public', 'private'],
 	go: ['package', 'import', 'func', 'return', 'if', 'else', 'for', 'range', 'var', 'const', 'type', 'struct', 'map', 'string', 'int', 'bool', 'nil', 'true', 'false'],
 	rust: ['fn', 'let', 'mut', 'return', 'if', 'else', 'for', 'in', 'loop', 'match', 'pub', 'use', 'mod', 'struct', 'enum', 'impl', 'self', 'String', 'str', 'bool', 'true', 'false'],
+	json: ['true', 'false', 'null'],
+	yaml: ['true', 'false', 'null', 'yes', 'no', 'on', 'off'],
+	sql: [
+		'add',
+		'all',
+		'alter',
+		'and',
+		'as',
+		'asc',
+		'between',
+		'boolean',
+		'by',
+		'case',
+		'column',
+		'create',
+		'date',
+		'default',
+		'delete',
+		'desc',
+		'distinct',
+		'drop',
+		'else',
+		'end',
+		'exists',
+		'false',
+		'foreign',
+		'from',
+		'group',
+		'having',
+		'in',
+		'index',
+		'inner',
+		'insert',
+		'integer',
+		'into',
+		'is',
+		'join',
+		'key',
+		'left',
+		'like',
+		'limit',
+		'not',
+		'null',
+		'numeric',
+		'offset',
+		'on',
+		'or',
+		'order',
+		'outer',
+		'primary',
+		'references',
+		'returning',
+		'right',
+		'select',
+		'serial',
+		'set',
+		'table',
+		'text',
+		'then',
+		'timestamp',
+		'true',
+		'union',
+		'update',
+		'values',
+		'varchar',
+		'when',
+		'where',
+		'with',
+	],
 };
 
 /**
@@ -65,18 +134,46 @@ const KEYWORDS: Record<string, string[]> = {
  */
 export function highlight(code: string, language = 'text') {
 	const lang = language.toLowerCase();
-	const keywords =
-		KEYWORDS[lang === 'typescript' ? 'ts' : lang === 'py' ? 'python' : lang] ?? [];
+	const canonical =
+		lang === 'typescript'
+			? 'ts'
+			: lang === 'py'
+				? 'python'
+				: lang === 'yml'
+					? 'yaml'
+					: lang === 'jsonc'
+						? 'json'
+						: lang;
+	const keywords = KEYWORDS[canonical] ?? [];
+	const isSql = canonical === 'sql';
+	const isStructured = canonical === 'json' || canonical === 'yaml';
+	const commentPattern = isSql
+		? '--[^\\n]*|\\/\\/[^\\n]*|#[^\\n]*'
+		: '\\/\\/[^\\n]*|#[^\\n]*';
+
+	const pattern = new RegExp(
+		`(${commentPattern})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+(?:\\.\\d+)?\\b)|([A-Za-z_$][\\w$]*)(?=\\s*\\()|([A-Za-z_$][\\w$]*)`,
+		'g',
+	);
 
 	return escapeHtml(code).replace(
-		/(\/\/[^\n]*|#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)(?=\s*\()|([A-Za-z_$][\w$]*)/g,
-		(match, comment, string, number, call, word) => {
+		pattern,
+		(match, comment, string, number, call, word, offset: number, source: string) => {
 			if (comment) return `<span class="tok-comment">${comment}</span>`;
-			if (string) return `<span class="tok-string">${string}</span>`;
+			if (string) {
+				const after = source.slice(offset + match.length);
+				const isProperty = isStructured && /^\s*:/.test(after);
+				return `<span class="${isProperty ? 'tok-prop' : 'tok-string'}">${string}</span>`;
+			}
 			if (number) return `<span class="tok-number">${number}</span>`;
 			if (call) return `<span class="tok-call">${call}</span>`;
 			if (word) {
-				if (keywords.includes(word)) return `<span class="tok-key">${word}</span>`;
+				const lookup = isSql ? word.toLowerCase() : word;
+				if (keywords.includes(lookup)) return `<span class="tok-key">${word}</span>`;
+				if (isStructured) {
+					const after = source.slice(offset + match.length);
+					if (/^\s*:/.test(after)) return `<span class="tok-prop">${word}</span>`;
+				}
 				if (['LayerNorm', 'ReLU', 'exp', 'max', 'mean'].includes(word)) {
 					return `<span class="tok-call">${word}</span>`;
 				}
