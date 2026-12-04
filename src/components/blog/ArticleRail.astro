@@ -33,9 +33,7 @@ const { toc, category, date, read } = Astro.props;
 		aria-expanded="false"
 		aria-controls="article-rail-panel"
 	>
-		<span class="rail-toggle__label">Contents</span>
 		<span class="rail-toggle__pct" data-rail-pct>0%</span>
-		<Icon name="right" class="rail-toggle__icon" />
 	</button>
 
 	<div class="rail-panel" id="article-rail-panel" data-rail-panel>
@@ -221,6 +219,8 @@ const { toc, category, date, read } = Astro.props;
 	}
 
 	.toc__rail {
+		position: relative;
+		z-index: 2;
 		justify-self: center;
 		align-self: center;
 		width: 5px;
@@ -368,7 +368,7 @@ const { toc, category, date, read } = Astro.props;
 			z-index: 70;
 			flex-direction: row;
 			align-items: center;
-			transform: translateY(-50%) translateX(calc(100% - 44px));
+			transform: translateY(-50%) translateX(calc(100% - 56px));
 			transition: transform 220ms ease;
 			will-change: transform;
 		}
@@ -386,16 +386,14 @@ const { toc, category, date, read } = Astro.props;
 
 		.rail-toggle {
 			display: flex;
-			flex-direction: column;
 			align-items: center;
 			justify-content: center;
-			gap: 10px;
-			width: 44px;
+			width: 46px;
+			height: 46px;
 			flex: none;
-			padding: 16px 0;
+			padding: 0;
 			border: 1px solid var(--glass-border);
-			border-right: 0;
-			border-radius: var(--radius-md) 0 0 var(--radius-md);
+			border-radius: 50%;
 			background: var(--glass-strong);
 			backdrop-filter: var(--glass-blur);
 			-webkit-backdrop-filter: var(--glass-blur);
@@ -404,41 +402,12 @@ const { toc, category, date, read } = Astro.props;
 			cursor: pointer;
 		}
 
-		.rail-toggle__label {
-			writing-mode: vertical-rl;
-			transform: rotate(180deg);
-			font-family: var(--font-mono);
-			font-size: 9px;
-			font-weight: 700;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-		}
-
 		.rail-toggle__pct {
 			font-family: var(--font-mono);
-			font-size: 8px;
+			font-size: 10px;
 			font-weight: 600;
-			letter-spacing: 0.06em;
-			color: var(--muted);
-		}
-
-		.rail-toggle :global(svg) {
-			width: 12px;
-			height: 12px;
-			color: var(--accent-deep);
-			transform: rotate(180deg);
-			transition: transform 200ms ease;
-		}
-
-		.article-rail:focus-within:not([data-suppress='true']) .rail-toggle :global(svg),
-		.article-rail[data-open='true'] .rail-toggle :global(svg) {
-			transform: rotate(0deg);
-		}
-
-		@media (hover: hover) {
-			.article-rail:hover:not([data-suppress='true']) .rail-toggle :global(svg) {
-				transform: rotate(0deg);
-			}
+			letter-spacing: 0.02em;
+			color: var(--ink);
 		}
 
 		.rail-panel {
@@ -514,7 +483,6 @@ const { toc, category, date, read } = Astro.props;
 	@media (prefers-reduced-motion: reduce) {
 		.article-rail,
 		.rail-panel,
-		.rail-toggle__icon,
 		.toc__rail,
 		.toc__n,
 		.toc__text,

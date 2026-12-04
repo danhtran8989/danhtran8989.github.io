@@ -1770,7 +1770,15 @@ html.search-open body {
 
 @media (max-width: 1120px) {
 	:root {
-		--header-height: 72px;
+		--header-height: 54px;
+	}
+
+	.site-header {
+		padding-block: 8px;
+	}
+
+	.header-inner {
+		padding-inline: 12px;
 	}
 
 	.primary-nav {
@@ -1779,6 +1787,8 @@ html.search-open body {
 
 	.menu-toggle {
 		display: inline-flex;
+		width: 34px;
+		height: 34px;
 	}
 
 	.mobile-nav {
@@ -1807,7 +1817,7 @@ html.search-open body {
 
 	.mobile-nav ul {
 		display: grid;
-		padding-block: 8px 18px;
+		padding-block: 4px 10px;
 	}
 
 	.mobile-nav a,
@@ -1816,12 +1826,12 @@ html.search-open body {
 		align-items: center;
 		justify-content: space-between;
 		width: 100%;
-		padding: 14px 2px;
+		padding: 11px 2px;
 		border: 0;
 		border-bottom: 1px solid var(--line);
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 15px;
+		font-size: 14px;
 		font-weight: 500;
 		color: var(--ink);
 		cursor: pointer;
@@ -1896,12 +1906,17 @@ html.search-open body {
 		font-size: 15.5px;
 	}
 
+	.brand {
+		font-size: 16px;
+	}
+
 	.brand__alias {
 		display: none;
 	}
 
 	.search-trigger {
-		width: 36px;
+		width: 34px;
+		height: 34px;
 		padding: 0;
 		border-radius: var(--radius-sm);
 	}
