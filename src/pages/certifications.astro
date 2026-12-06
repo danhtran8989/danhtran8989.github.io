@@ -1,24 +1,29 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import PageHero from '../components/PageHero.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
 import { certificationsConfig } from '../data/config';
+import { getEntry } from 'astro:content';
 
-const { title, lede, section, credentials, moreBand } = certificationsConfig;
+const certPage = await getEntry('pages', 'certifications');
+if (!certPage) throw new Error('Missing content entry: pages/certifications.md');
+
+const { title, lede, eyebrow, section, labels, moreBand } = certPage.data as any;
+const { credentials } = certificationsConfig;
 ---
 
-<Layout title={`Certifications — ${site.name}`} description={lede}>
-	<PageHero path="/certifications" title={title} lede={lede} eyebrow="CREDENTIALS / ASSESSED" note={section.note} />
-
-	<section class="section">
-		<div class="container">
-			<div class="section-head">
-				<p class="eyebrow">{section.eyebrow}</p>
-				<p class="section-note">{section.note}</p>
-			</div>
-
-			<ul class="cred-grid">
+<PageLayout
+	title={`Certifications — ${site.name}`}
+	description={lede}
+	path="/certifications"
+	heroTitle={title}
+	lede={lede}
+	eyebrow={eyebrow}
+	note={section.note}
+>
+	<PageSection eyebrow={section.eyebrow} note={section.note}>
+		<ul class="cred-grid">
 				{
 					credentials.map((credential: any, index: number) => (
 						<li class:list={['cred-card surface-card', { 'cred-card--featured': credential.panel }]}>
@@ -31,17 +36,17 @@ const { title, lede, section, credentials, moreBand } = certificationsConfig;
 							<p class="cred-card__provider">{credential.provider}</p>
 							<dl class="cred-card__facts">
 								<div>
-									<dt>Issued</dt>
+									<dt>{labels.issued}</dt>
 									<dd>{credential.issued}</dd>
 								</div>
 								<div>
-									<dt>Validity</dt>
+									<dt>{labels.validity}</dt>
 									<dd>{credential.valid}</dd>
 								</div>
 							</dl>
 							{credential.href && (
 								<a class="link-arrow link-arrow--accent" href={credential.href} target="_blank" rel="noopener noreferrer">
-									{credential.panel ? 'View credential' : 'Verify badge'}
+									{credential.panel ? labels.view : labels.verify}
 									<Icon name="right" />
 								</a>
 							)}
@@ -49,24 +54,21 @@ const { title, lede, section, credentials, moreBand } = certificationsConfig;
 					))
 				}
 			</ul>
-		</div>
-	</section>
+	</PageSection>
 
-	<section class="section section--tight">
-		<div class="container">
-			<div class="mint-card more-band">
-				<div>
-					<p class="eyebrow eyebrow--ink">{moreBand.title}</p>
-					<p class="more-band__copy">{moreBand.lines.join(' ')}</p>
-					<p class="more-band__prefix">{moreBand.linkPrefix}</p>
-				</div>
-				<a class="btn btn--mint" href="/certificates">
-					{moreBand.linkLabel}
-					<Icon name="right" />
-				</a>
+	<PageSection sectionClass="section section--tight">
+		<div class="mint-card more-band">
+			<div>
+				<p class="eyebrow eyebrow--ink">{moreBand.title}</p>
+				<p class="more-band__copy">{moreBand.lines.join(' ')}</p>
+				<p class="more-band__prefix">{moreBand.linkPrefix}</p>
 			</div>
+			<a class="btn btn--mint" href="/certificates">
+				{moreBand.linkLabel}
+				<Icon name="right" />
+			</a>
 		</div>
-	</section>
+	</PageSection>
 
 	<div class="cred-lightbox" id="cred-lightbox" aria-hidden="true">
 	<div class="cred-lightbox__backdrop"></div>
@@ -77,11 +79,10 @@ const { title, lede, section, credentials, moreBand } = certificationsConfig;
 		<div class="cred-lightbox__cover" id="cred-lightbox-cover"></div>
 		<h3 class="cred-lightbox__title" id="cred-lightbox-title"></h3>
 		<p class="cred-lightbox__meta" id="cred-lightbox-meta"></p>
-		<a class="link-arrow link-arrow--accent" id="cred-lightbox-link" href="#" target="_blank" rel="noopener noreferrer">View credential <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+		<a class="link-arrow link-arrow--accent" id="cred-lightbox-link" href="#" target="_blank" rel="noopener noreferrer">{labels.view} <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
 	</div>
 </div>
-
-</Layout>
+</PageLayout>
 
 <script>
 	const lightbox = document.getElementById('cred-lightbox');

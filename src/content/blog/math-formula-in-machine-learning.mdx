@@ -1,0 +1,100 @@
+---
+category: Machine Learning
+title: Math formula in machine learning, written as code
+read: 10 min read
+date: November 2026
+excerpt: "A field note on reading ML formulas the way you read code: normalize the inputs, project them, attend over them, and collapse the heads into a score. Each equation becomes a small function you can step through."
+order: 7
+theme: command-line
+---
+
+import DataTable from '../../components/blog/DataTable.astro';
+import FormulaBlock from '../../components/blog/FormulaBlock.astro';
+import Note from '../../components/blog/Note.astro';
+
+Machine learning papers present models as chains of equations, then jump straight to a chart. The interesting part is in between: a short sequence of operations that turns raw inputs into a prediction. Once you write that sequence as code, the notation stops being decoration and becomes something you can step through, debug, and test.
+
+This note walks through the formulas that show up in almost every model, in the order they run. Each one is given as a four-line panel: the expression, a plain-language gloss, and a short note on what goes wrong in production.
+
+## Linear regression
+
+The simplest model is a weighted sum. Every feature contributes a weight, and a bias shifts the result. Reading it as code, it is a single matrix-vector product followed by a broadcasted add.
+
+<FormulaBlock title={"LINEAR REGRESSION / PREDICTION"} kicker={"REG.01"} lines={[{"expr":"ŷ = Xw + b","latex":"\\hat{y} = Xw + b","note":"matrix-vector product plus bias","tone":"blue"},{"expr":"X ∈ R^(n×d), w ∈ R^d, b ∈ R","latex":"X \\in \\mathbb{R}^{n \\times d},\\; w \\in \\mathbb{R}^d,\\; b \\in \\mathbb{R}","note":"n samples, d features","tone":"blue"},{"expr":"ŷ_i = Σ_j x_ij w_j + b","latex":"\\hat{y}_i = \\sum_j x_{ij} w_j + b","note":"one prediction per row","tone":"orange"},{"expr":"loss = (1/n) Σ_i (y_i − ŷ_i)^2","latex":"\\mathcal{L} = \\frac{1}{n}\\sum_i (y_i - \\hat{y}_i)^2","note":"mean squared error","tone":"green"}]} terms={[{"label":"ŷ","latex":"\\hat{y}","name":"prediction","description":"value the model outputs for each sample"},{"label":"X","name":"design matrix","description":"input features, with n rows (samples) and d columns (features)"},{"label":"w","name":"weights","description":"learned coefficient for each feature"},{"label":"b","name":"bias","description":"learned offset shared by every sample"},{"label":"y","name":"target","description":"true value the prediction is compared against"},{"label":"n, d","latex":"n,\\; d","name":"dimensions","description":"n samples and d features in the batch"},{"label":"i, j","latex":"i,\\; j","name":"indices","description":"i indexes samples, j indexes features"},{"label":"L","latex":"\\mathcal{L}","name":"loss","description":"mean squared error over the batch"}]} caption={"The model is linear in the parameters, not necessarily in the inputs. Add polynomial features and the same formula still applies."} />
+
+```python filename="linear.py" caption="The same two lines in NumPy. The @ operator is the matrix product."
+import numpy as np
+
+def predict(X, w, b):
+    # X: [n, d], w: [d], b: scalar
+    return X @ w + b
+
+def mse(y, y_hat):
+    return np.mean((y - y_hat) ** 2)
+```
+
+## Gradient descent
+
+Training means moving the weights in the direction that reduces the loss. The gradient tells you which direction that is, and the learning rate tells you how far to step. The update rule is the same for every parameter.
+
+<FormulaBlock title={"GRADIENT DESCENT / PARAMETER UPDATE"} kicker={"OPT.02"} lines={[{"expr":"w := w − η ∇_w L(w, b)","latex":"w := w - \\eta \\nabla_w L(w,b)","note":"step against the gradient","tone":"blue"},{"expr":"b := b − η ∇_b L(w, b)","latex":"b := b - \\eta \\nabla_b L(w,b)","note":"bias updated the same way","tone":"blue"},{"expr":"∇_w L = (2/n) X^T (Xw + b − y)","latex":"\\nabla_w L = \\frac{2}{n} X^\\top (Xw + b - y)","note":"closed form for linear regression","tone":"orange"},{"expr":"η ∈ (0, 1)  (usually 1e-3 to 1e-1)","latex":"\\eta \\in (0,1)\\ \\text{(usually }10^{-3}\\text{ to }10^{-1}\\text{)}","note":"learning rate, the most tuned knob","tone":"green"}]} terms={[{"label":"w, b","latex":"w,\\; b","name":"parameters","description":"weights and bias updated at each step"},{"label":"η","latex":"\\eta","name":"learning rate","description":"step size for each update"},{"label":"∇wL","latex":"\\nabla_w L","name":"weight gradient","description":"direction that most increases the loss with respect to the weights"},{"label":"∇bL","latex":"\\nabla_b L","name":"bias gradient","description":"the same slope, measured for the bias"},{"label":"X","name":"inputs","description":"feature matrix used to compute the loss"},{"label":"y","name":"targets","description":"true values for the batch"},{"label":"n","name":"batch size","description":"number of samples contributing to the gradient"},{"label":"L","latex":"\\mathcal{L}","name":"loss","description":"objective the update tries to reduce"}]} caption={"η is the only hyperparameter here, and it is the one most likely to be wrong. Too large and the loss diverges; too small and training never finishes."} />
+
+<Note label={"Practical note"} text={"In production, almost nobody uses vanilla gradient descent. Adam, with its per-parameter adaptive rates, is the default. But the update rule above is what Adam is approximating."} tone={"blue"} />
+
+## Logistic regression and the sigmoid
+
+For classification, the prediction has to be a probability. The sigmoid squashes any real number into (0, 1). Composed with the linear model, it gives logistic regression.
+
+<FormulaBlock title={"LOGISTIC REGRESSION / PROBABILITY"} kicker={"CLS.03"} lines={[{"expr":"σ(x) = 1 / (1 + e^(−x))","latex":"\\sigma(x) = \\frac{1}{1+e^{-x}}","note":"squashes R to (0, 1)","tone":"blue"},{"expr":"p = σ(Xw + b)","latex":"p = \\sigma(Xw + b)","note":"probability of the positive class","tone":"blue"},{"expr":"ŷ = 1 if p ≥ 0.5 else 0","latex":"\\hat{y} = \\mathbb{1}[p \\ge 0.5]","note":"threshold at 0.5","tone":"orange"},{"expr":"L = −[y log p + (1−y) log(1−p)]","latex":"\\mathcal{L} = -[y\\log p + (1-y)\\log(1-p)]","note":"binary cross-entropy","tone":"green"}]} terms={[{"label":"σ","latex":"\\sigma","name":"sigmoid","description":"squashes any real number into the interval (0, 1)"},{"label":"x","name":"logit","description":"raw linear score passed into the sigmoid"},{"label":"X, w, b","latex":"X,\\; w,\\; b","name":"linear model","description":"features, weights, and bias that produce the logit"},{"label":"p","name":"probability","description":"probability assigned to the positive class"},{"label":"y","name":"label","description":"true class, encoded as 0 or 1"},{"label":"ŷ","latex":"\\hat{y}","name":"prediction","description":"thresholded class decision, 0 or 1"},{"label":"L","latex":"\\mathcal{L}","name":"loss","description":"binary cross-entropy for one example"}]} caption={"The 0.5 threshold is itself a product decision, not a property of the model. See the cutoff note for the general version."} />
+
+## Softmax and cross-entropy
+
+With more than two classes, the sigmoid generalizes to softmax: it turns a vector of logits into a probability distribution. Cross-entropy then measures how far that distribution is from the true one-hot label.
+
+<FormulaBlock title={"SOFTMAX / MULTI-CLASS PROBABILITY"} kicker={"MULTI.04"} lines={[{"expr":"softmax(z)_i = exp(z_i) / Σ_j exp(z_j)","latex":"\\operatorname{softmax}(z)_i = \\frac{e^{z_i}}{\\sum_j e^{z_j}}","note":"probabilities sum to 1","tone":"blue"},{"expr":"ŷ = argmax_i softmax(z)_i","latex":"\\hat{y} = \\arg\\max_i \\operatorname{softmax}(z)_i","note":"predicted class","tone":"blue"},{"expr":"L = −Σ_i y_i log(ŷ_i)","latex":"\\mathcal{L} = -\\sum_i y_i \\log \\hat{y}_i","note":"categorical cross-entropy","tone":"orange"},{"expr":"gradient = ŷ − y","latex":"\\nabla = \\hat{y} - y","note":"surprisingly simple","tone":"green"}]} terms={[{"label":"z","name":"logits","description":"unnormalized score for each class"},{"label":"i, j","latex":"i,\\; j","name":"class indices","description":"i is the target class, j ranges over all classes"},{"label":"softmax(z)i","latex":"\\operatorname{softmax}(z)_i","name":"probability","description":"normalized probability for class i"},{"label":"ŷ","latex":"\\hat{y}","name":"prediction","description":"class with the highest probability"},{"label":"y_i","latex":"y_i","name":"target","description":"true label, usually one-hot encoded"},{"label":"L","latex":"\\mathcal{L}","name":"loss","description":"categorical cross-entropy over the classes"},{"label":"∇","latex":"\\nabla","name":"gradient","description":"difference between the prediction and the label"}]} caption={"The softmax and cross-entropy are usually fused in libraries, because the naive version overflows for large logits. The fused version is numerically stable."} />
+
+## Attention
+
+Attention is the mechanism that lets a model weigh different parts of the input differently for each output. It is three matrix multiplications and a softmax, but the formula is worth reading slowly.
+
+<FormulaBlock title={"SCALED DOT-PRODUCT ATTENTION"} kicker={"ATTN.05"} lines={[{"expr":"Q = XW_Q,  K = XW_K,  V = XW_V","latex":"Q = XW_Q,\\; K = XW_K,\\; V = XW_V","note":"three projections of the input","tone":"blue"},{"expr":"scores = QK^T / √d_k","latex":"\\text{scores} = QK^\\top / \\sqrt{d_k}","note":"scaled dot product","tone":"blue"},{"expr":"weights = softmax(scores)","latex":"\\text{weights} = \\operatorname{softmax}(\\text{scores})","note":"row-wise, over keys","tone":"orange"},{"expr":"out = weights · V","latex":"\\text{out} = \\text{weights}\\cdot V","note":"weighted sum of values","tone":"green"}]} terms={[{"label":"X","name":"input","description":"sequence of token representations, one row per token"},{"label":"WQ, WK, WV","latex":"W_Q,\\; W_K,\\; W_V","name":"projections","description":"learned matrices that map the input into queries, keys, and values"},{"label":"Q, K, V","latex":"Q,\\; K,\\; V","name":"query, key, value","description":"three views of the input used to score and mix tokens"},{"label":"d_k","latex":"d_k","name":"key dimension","description":"length of each key vector, used to scale the scores"},{"label":"scores","latex":"\\text{scores}","name":"attention scores","description":"pairwise similarity between every query and key"},{"label":"weights","latex":"\\text{weights}","name":"attention weights","description":"row-wise softmax over the scores"},{"label":"out","latex":"\\text{out}","name":"output","description":"weighted sum of the value vectors"}]} caption={"The √d_k scaling keeps the softmax out of its saturated region, where gradients vanish."} />
+
+## Causal prefix attention
+
+In a decoder, a token may only attend to earlier tokens. The mask is an upper-triangular matrix of negative infinities added before the softmax. The same formula, with one extra term.
+
+<FormulaBlock title={"CAUSAL PREFIX ATTENTION"} kicker={"CAUSAL.06"} lines={[{"expr":"α_t,i,h = softmax_i(q_h · f_i + γ(t − i))","latex":"\\alpha_{t,i,h} = \\operatorname{softmax}_i(q_h \\cdot f_i + \\gamma(t-i))","note":"attention with recency bias","tone":"blue"},{"expr":"mask: i ≤ t,  else −∞","latex":"\\text{mask: } i \\le t,\\ \\text{else } -\\infty","note":"causality enforced here","tone":"orange"},{"expr":"z_t = b + Σ_h Σ_i α_t,i,h (v_h · f_i)","latex":"z_t = b + \\sum_h \\sum_i \\alpha_{t,i,h}(v_h \\cdot f_i)","note":"prefix logit","tone":"orange"},{"expr":"s_trajectory = max_{1≤t≤T} z_t","latex":"s_{\\text{trajectory}} = \\max_{1 \\le t \\le T} z_t","note":"trajectory score","tone":"green"}]} terms={[{"label":"αt,i,h","latex":"\\alpha_{t,i,h}","name":"attention weight","description":"how much token t borrows from token i in head h"},{"label":"t","name":"current position","description":"the token whose representation is being scored"},{"label":"i","name":"source position","description":"an earlier token, with i ≤ t after masking"},{"label":"h","name":"head","description":"one of the parallel attention heads"},{"label":"q_h","latex":"q_h","name":"query vector","description":"learned vector that scores each earlier token for head h"},{"label":"f_i","latex":"f_i","name":"token feature","description":"projected representation of token i"},{"label":"γ","latex":"\\gamma","name":"recency decay","description":"larger values forget older tokens faster"},{"label":"z_t","latex":"z_t","name":"prefix logit","description":"raw score at the prefix ending at token t"},{"label":"b","name":"bias","description":"learned offset added to the logit"},{"label":"v_h","latex":"v_h","name":"value vector","description":"learned vector that supplies content from each token"},{"label":"T","name":"trajectory length","description":"number of recorded tokens in the interaction"},{"label":"s_trajectory","latex":"s_{\\text{trajectory}}","name":"trajectory score","description":"largest prefix logit over the whole run"}]} caption={"The recency term γ controls how quickly attention forgets older positions. It is a hyperparameter that changes what counts as context."} />
+
+```python filename="attention.py" caption="The same four lines in PyTorch. The mask is added before the softmax, which is where causality lives."
+import torch
+from torch import nn
+import math
+
+def attention(Q, K, V, mask=None):
+    d_k = Q.size(-1)
+    scores = Q @ K.transpose(-2, -1) / math.sqrt(d_k)
+    if mask is not None:
+        scores = scores.masked_fill(mask == 0, float('-inf'))
+    weights = torch.softmax(scores, dim=-1)
+    return weights @ V
+```
+
+## Common activation functions
+
+Activations decide whether a neuron fires. They are the only non-linearities in most networks, and the choice of activation changes training dynamics more than people expect.
+
+<DataTable head={["Name","Formula","Range","Used in"]} rows={[["ReLU","max(0, x)","[0, ∞)","Hidden layers (default)"],["Sigmoid","1 / (1 + e^−x)","(0, 1)","Binary output"],["Tanh","(e^x − e^−x) / (e^x + e^−x)","(−1, 1)","RNNs, older nets"],["GELU","x · Φ(x)","R","Transformers"],["Softplus","log(1 + e^x)","(0, ∞)","Smooth ReLU"]]} caption={"ReLU is the default for hidden layers because it is cheap and its gradient is 1 for positive inputs. GELU is common in transformers."} label={"Table 01 / Activations"} align={"center"} />
+
+## Reading a formula like code
+
+- Identify the inputs and their shapes first. Half of the confusion is about dimensions.
+- Apply operations in the order written; the nesting tells you the data flow.
+- Treat softmax, LayerNorm, and ReLU as named functions, not as math.
+- Ask what the formula is allowed to see: past tokens only, or the whole sequence.
+- Check the gradient. If it is simple, the formula was designed to be trained.
+
+> A formula is a function. Read it the way you read a function signature: inputs, operations, output.
+
+The formulas above are compact, but none of them is the product. The product is the decision about when to train, what to hold out, and who gets paged when the loss moves. Writing the math as code makes that decision easier to see, and harder to defer.
+
+<Note label={"Evaluation note"} text={"Report the metric you actually care about, not the one the formula optimizes. A model that minimizes cross-entropy is not necessarily a model that is right."} tone={"green"} />

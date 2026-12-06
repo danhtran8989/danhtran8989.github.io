@@ -1,0 +1,50 @@
+---
+category: Media
+title: Video and audio that play in place
+read: 4 min read
+date: December 2026
+excerpt: "Two folders, one player: how the media shelf reads files at build time and streams them in the article instead of sending you to a new tab."
+order: 2
+---
+
+import MediaPlayer from '../../components/media/MediaPlayer.astro';
+import Note from '../../components/blog/Note.astro';
+
+Most portfolio media is a link, or a bare video tag that looks like it was dropped in from 2012. This site keeps the files in the repository and plays them in place, with the same skin on both video and audio.
+
+## The video shelf
+
+Files in public/assets/videos are scanned at build time. Each one becomes a card on the Videos page, and an embed like the one below when a post references it.
+
+<MediaPlayer item={{"src":"/assets/videos/Me at the zoo.mp4","title":"Me at the zoo","file":"Me at the zoo.mp4","format":"MP4","kind":"video"}} variant="embed" caption={"The first video ever posted to YouTube, kept here as the smallest useful test file."} />
+
+## Audio, same controls
+
+Audio lives in public/assets/audio. The player swaps the stage for a waveform that doubles as a seek bar, but the transport underneath is the same Plyr instance: times, mute, volume, and speed.
+
+<MediaPlayer item={{"src":"/assets/audio/kiss_the_rain.m4a","title":"Kiss the rain","file":"kiss_the_rain.m4a","format":"M4A","kind":"audio"}} variant="embed" caption={"A piano track from the audio folder, streamed in place with the same controls as the video above."} />
+
+## Adding a file
+
+There is no upload step and no CMS. Copy the file into the folder, rebuild, and the page picks it up.
+
+```bash filename="terminal"
+# video
+cp clip.mp4 public/assets/videos/
+
+# audio
+cp track.m4a public/assets/audio/
+
+npm run build
+```
+
+## What the player gives you
+
+- Space to play or pause once the player has focus.
+- Arrow keys to seek ten seconds at a time.
+- Speed from 0.75x to 2x, set per player.
+- Fullscreen, picture-in-picture, and AirPlay on video.
+
+<Note label={"Why Plyr"} text={"One library, one skin, one set of shortcuts. The theme is a CSS variable file, so the player follows light and dark mode without a second build."} />
+
+The point is not the player itself. It is that a media file is one commit away from being readable, playable, and searchable, with no third-party embed in the middle.

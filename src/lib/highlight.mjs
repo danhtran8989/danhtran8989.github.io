@@ -1,7 +1,7 @@
-const escapeHtml = (value: string) =>
+const escapeHtml = (value) =>
 	value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const KEYWORDS: Record<string, string[]> = {
+const KEYWORDS = {
 	ts: [
 		'import',
 		'from',
@@ -128,22 +128,21 @@ const KEYWORDS: Record<string, string[]> = {
 	],
 };
 
-/**
- * Deliberately small, dependency-free highlighter for the handful of
- * languages used in the field notes. Unknown languages fall back to plain text.
- */
-export function highlight(code: string, language = 'text') {
+const canonicalLanguage = (language = 'text') => {
 	const lang = language.toLowerCase();
-	const canonical =
-		lang === 'typescript'
-			? 'ts'
-			: lang === 'py'
-				? 'python'
-				: lang === 'yml'
-					? 'yaml'
-					: lang === 'jsonc'
-						? 'json'
-						: lang;
+	if (lang === 'typescript') return 'ts';
+	if (lang === 'py') return 'python';
+	if (lang === 'yml') return 'yaml';
+	if (lang === 'jsonc') return 'json';
+	return lang;
+};
+
+/**
+ * Tokenize a snippet into `{ text, className }` parts. Text is returned raw so
+ * callers can render hast nodes or escaped HTML without double escaping.
+ */
+export function highlightTokens(code, language = 'text') {
+	const canonical = canonicalLanguage(language);
 	const keywords = KEYWORDS[canonical] ?? [];
 	const isSql = canonical === 'sql';
 	const isStructured = canonical === 'json' || canonical === 'yaml';
@@ -156,32 +155,56 @@ export function highlight(code: string, language = 'text') {
 		'g',
 	);
 
-	return escapeHtml(code).replace(
-		pattern,
-		(match, comment, string, number, call, word, offset: number, source: string) => {
-			if (comment) return `<span class="tok-comment">${comment}</span>`;
-			if (string) {
-				const after = source.slice(offset + match.length);
-				const isProperty = isStructured && /^\s*:/.test(after);
-				return `<span class="${isProperty ? 'tok-prop' : 'tok-string'}">${string}</span>`;
+	const tokens = [];
+	let last = 0;
+	let match;
+
+	while ((match = pattern.exec(code))) {
+		if (match.index > last) tokens.push({ text: code.slice(last, match.index) });
+
+		const [full, comment, string, number, call, word] = match;
+		const after = code.slice(match.index + full.length);
+		let className;
+
+		if (comment) {
+			className = 'tok-comment';
+		} else if (string) {
+			className = isStructured && /^\s*:/.test(after) ? 'tok-prop' : 'tok-string';
+		} else if (number) {
+			className = 'tok-number';
+		} else if (call) {
+			className = 'tok-call';
+		} else if (word) {
+			const lookup = isSql ? word.toLowerCase() : word;
+			if (keywords.includes(lookup)) {
+				className = 'tok-key';
+			} else if (isStructured && /^\s*:/.test(after)) {
+				className = 'tok-prop';
+			} else if (['LayerNorm', 'ReLU', 'exp', 'max', 'mean'].includes(word)) {
+				className = 'tok-call';
 			}
-			if (number) return `<span class="tok-number">${number}</span>`;
-			if (call) return `<span class="tok-call">${call}</span>`;
-			if (word) {
-				const lookup = isSql ? word.toLowerCase() : word;
-				if (keywords.includes(lookup)) return `<span class="tok-key">${word}</span>`;
-				if (isStructured) {
-					const after = source.slice(offset + match.length);
-					if (/^\s*:/.test(after)) return `<span class="tok-prop">${word}</span>`;
-				}
-				if (['LayerNorm', 'ReLU', 'exp', 'max', 'mean'].includes(word)) {
-					return `<span class="tok-call">${word}</span>`;
-				}
-				return word;
-			}
-			return match;
-		},
-	);
+		}
+
+		tokens.push(className ? { text: full, className } : { text: full });
+		last = match.index + full.length;
+	}
+
+	if (last < code.length) tokens.push({ text: code.slice(last) });
+	return tokens;
+}
+
+/**
+ * Deliberately small, dependency-free highlighter for the handful of
+ * languages used in the field notes. Unknown languages fall back to plain text.
+ */
+export function highlight(code, language = 'text') {
+	return highlightTokens(code, language)
+		.map((token) =>
+			token.className
+				? `<span class="${token.className}">${escapeHtml(token.text)}</span>`
+				: escapeHtml(token.text),
+		)
+		.join('');
 }
 
 export { escapeHtml };

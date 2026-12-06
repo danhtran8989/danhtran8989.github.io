@@ -1,12 +1,21 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import PageHero from '../components/PageHero.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
-import { blogPosts, site } from '../data/site';
-import { blogConfig } from '../data/config';
+import { site } from '../data/site';
+import { getCollection, getEntry } from 'astro:content';
+
+const blogPage = await getEntry('pages', 'blog');
+if (!blogPage) throw new Error('Missing content entry: pages/blog.md');
+
+const { title, lede, featuredLabel, latestLabel, latestNote, colophon, labels, facts } = blogPage.data as any;
+
+const entries = await getCollection('blog');
+const blogPosts = entries
+	.sort((a, b) => a.data.order - b.data.order)
+	.map((entry) => ({ slug: entry.id, ...entry.data }));
 
 const [featured, ...latest] = blogPosts;
-const { title, lede, featuredLabel, latestLabel, latestNote } = blogConfig;
 
 const categoryCounts = new Map<string, number>();
 for (const post of blogPosts) {
@@ -27,25 +36,24 @@ const firstYear = years.at(-1)?.[0] ?? '';
 const lastYear = years[0]?.[0] ?? '';
 ---
 
-<Layout title={`Blog — ${site.name}`} description={lede}>
-	<PageHero
-		path="/blog"
-		title={title}
-		lede={lede}
-		eyebrow="WRITING / NOTES"
-		facts={[
-			{ label: 'Notes', value: `${blogPosts.length}` },
-			{ label: 'Span', value: `${firstYear} — ${lastYear}` },
-			{ label: 'Topics', value: `${categories.length}` },
-		]}
-	/>
-
-	<section class="section blog-section">
-		<div class="container blog-grid">
-			<div class="blog-main">
-				<div class="filter-row" role="group" aria-label="Filter notes by topic">
+<PageLayout
+	title={`Blog — ${site.name}`}
+	description={lede}
+	path="/blog"
+	heroTitle={title}
+	lede={lede}
+	eyebrow="WRITING / NOTES"
+	facts={[
+		{ label: facts.notes, value: `${blogPosts.length}` },
+		{ label: facts.span, value: `${firstYear} — ${lastYear}` },
+		{ label: facts.topics, value: `${categories.length}` },
+	]}
+>
+	<PageSection sectionClass="section blog-section" containerClass="container blog-grid">
+		<div class="blog-main">
+				<div class="filter-row" role="group" aria-label={labels.filter}>
 					<button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">
-						All <span class="filter-pill__count">{pad(blogPosts.length)}</span>
+						{labels.all} <span class="filter-pill__count">{pad(blogPosts.length)}</span>
 					</button>
 					{
 						categories.map((category) => (
@@ -58,7 +66,7 @@ const lastYear = years[0]?.[0] ?? '';
 
 				<a class="featured-card surface-card" href={`/blog/${featured.slug}`} data-category={featured.category}>
 					<div class="featured-card__bar">
-						<span>Featured / {featuredLabel}</span>
+						<span>{labels.featured} / {featuredLabel}</span>
 						<span class="featured-card__bar-end">
 							<span>{featured.date}</span>
 							<Icon name="right" class="featured-card__arrow" />
@@ -71,13 +79,13 @@ const lastYear = years[0]?.[0] ?? '';
 						<div class="featured-card__meta">
 							<span>{featured.read}</span>
 							<span aria-hidden="true">/</span>
-							<span>Featured note</span>
+							<span>{labels.featuredNote}</span>
 						</div>
 					</div>
 				</a>
 
 				<div class="archive-head">
-					<p class="archive-label">Archive / {latestLabel}</p>
+					<p class="archive-label">{labels.archive} / {latestLabel}</p>
 					<p class="archive-note">{latestNote}</p>
 				</div>
 
@@ -105,12 +113,12 @@ const lastYear = years[0]?.[0] ?? '';
 					}
 				</ol>
 
-				<p class="archive__empty" hidden data-empty>No notes filed under this topic yet.</p>
+				<p class="archive__empty" hidden data-empty>{labels.empty}</p>
 			</div>
 
 			<aside class="blog-rail" aria-label="Journal index">
 				<section class="rail-block surface-card">
-					<p class="rail-label">Index</p>
+					<p class="rail-label">{labels.index}</p>
 					<dl class="rail-years">
 						{
 							years.map(([year, count]) => (
@@ -124,7 +132,7 @@ const lastYear = years[0]?.[0] ?? '';
 				</section>
 
 				<section class="rail-block surface-card">
-					<p class="rail-label">Topics</p>
+					<p class="rail-label">{labels.topics}</p>
 					<ul class="rail-topics">
 						{
 							categories.map((category) => (
@@ -140,19 +148,18 @@ const lastYear = years[0]?.[0] ?? '';
 				</section>
 
 				<section class="rail-block surface-card">
-					<p class="rail-label">Colophon</p>
+					<p class="rail-label">{labels.colophon}</p>
 					<p class="rail-text">
-						Notes kept in the open: short write-ups on Python, tooling, and machine learning. Built with Astro.
+						{colophon}
 					</p>
 				</section>
 
 				<a class="rail-back link-arrow" href="#archive">
-					<Icon name="down" /> Jump to archive
+					<Icon name="down" /> {labels.jump}
 				</a>
 			</aside>
-		</div>
-	</section>
-</Layout>
+	</PageSection>
+</PageLayout>
 
 <script>
 	const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
@@ -182,8 +189,8 @@ const lastYear = years[0]?.[0] ?? '';
 </script>
 
 <style>
-	.blog-section { padding-block: clamp(24px, 3vw, 40px) clamp(48px, 6vw, 84px); }
-	.blog-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: clamp(32px, 5vw, 64px); align-items: start; }
+	:global(.blog-section) { padding-block: clamp(24px, 3vw, 40px) clamp(48px, 6vw, 84px); }
+	:global(.blog-grid) { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: clamp(32px, 5vw, 64px); align-items: start; }
 	.blog-main { min-width: 0; }
 
 	.filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -236,7 +243,7 @@ const lastYear = years[0]?.[0] ?? '';
 	.rail-back { margin-top: 4px; }
 
 	@media (max-width: 1024px) {
-		.blog-grid { grid-template-columns: minmax(0, 1fr); }
+		:global(.blog-grid) { grid-template-columns: minmax(0, 1fr); }
 	}
 	@media (max-width: 760px) {
 		.archive__row { grid-template-columns: 32px minmax(0, 1fr); gap: 4px 16px; padding: 18px 6px; }

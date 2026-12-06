@@ -1,4 +1,4 @@
-import { blogPosts, certificates, projects, site } from './site';
+import { certificates, projects, site } from './site';
 
 export type SearchGroup = 'Pages' | 'Writing' | 'Projects' | 'Credentials' | 'Elsewhere';
 
@@ -208,24 +208,41 @@ const pages: SearchItem[] = [
 	},
 ];
 
-const posts: SearchItem[] = blogPosts.map((post) => {
-	const body = post.content
-		.flatMap((block) => {
-			if (block.type === 'ul') return block.items;
-			if (block.type === 'media') return [block.caption ?? block.title];
-			return 'text' in block ? [block.text] : [];
-		})
-		.join(' ');
+export type PostSearchSource = {
+	slug: string;
+	title: string;
+	category: string;
+	excerpt: string;
+	date: string;
+	read: string;
+	body: string;
+};
 
-	return {
-		title: post.title,
-		href: `/blog/${post.slug}`,
-		group: 'Writing',
-		meta: post.category,
-		description: post.excerpt,
-		keywords: [post.category, post.date, post.read, body],
-	};
-});
+/**
+ * Turn blog collection entries into search results. The body is stripped of
+ * MDX syntax and component tags so a plain-text search can still match it.
+ */
+export function postSearchItems(posts: PostSearchSource[]): SearchItem[] {
+	return posts.map((post) => {
+		const body = post.body
+			.replace(/^---[\s\S]*?---/m, '')
+			.replace(/^import\s.+$/gm, '')
+			.replace(/^export\s.+$/gm, '')
+			.replace(/<[^>]+>/g, ' ')
+			.replace(/[#*_`>|]/g, ' ')
+			.replace(/\s+/g, ' ')
+			.trim();
+
+		return {
+			title: post.title,
+			href: `/blog/${post.slug}`,
+			group: 'Writing',
+			meta: post.category,
+			description: post.excerpt,
+			keywords: [post.category, post.date, post.read, body],
+		};
+	});
+}
 
 const projectItems: SearchItem[] = projects.map((project) => ({
 	title: project.title,
@@ -267,7 +284,6 @@ const elsewhere: SearchItem[] = site.socials.map((social) => ({
 
 export const searchItems: SearchItem[] = [
 	...pages,
-	...posts,
 	...projectItems,
 	...credentialItems,
 	...elsewhere,

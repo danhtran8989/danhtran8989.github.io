@@ -1,59 +1,58 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import PageHero from '../components/PageHero.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { projectLabels, projects, site } from '../data/site';
-import { projectsConfig } from '../data/config';
+import { getEntry } from 'astro:content';
 
-const { title, lede, sectionEyebrow, sectionNote, cta } = projectsConfig;
+const projectPage = await getEntry('pages', 'projects');
+if (!projectPage) throw new Error('Missing content entry: pages/projects.md');
+
+const { title, lede, eyebrow, sectionEyebrow, sectionNote, cta } = projectPage.data as any;
 ---
 
-<Layout title={`Projects — ${site.name}`} description={lede}>
-	<PageHero path="/projects" title={title} lede={lede} eyebrow="PROJECTS / SELECTED WORK" />
+<PageLayout
+	title={`Projects — ${site.name}`}
+	description={lede}
+	path="/projects"
+	heroTitle={title}
+	lede={lede}
+	eyebrow={eyebrow}
+>
+	<PageSection sectionClass="section projects-section" eyebrow={sectionEyebrow} note={sectionNote}>
+		<ul class="project-grid">
+			{
+				projects.map((project, index) => (
+					<ProjectCard
+						project={project}
+						index={index}
+						labels={projectLabels}
+						showDescription
+					/>
+				))
+			}
+		</ul>
+	</PageSection>
 
-	<section class="section projects-section">
-		<div class="container">
-			<div class="section-head">
-				<p class="eyebrow">{sectionEyebrow}</p>
-				<p class="section-note">{sectionNote}</p>
+	<PageSection sectionClass="section section--tight cta-section">
+		<div class="cta-row surface-card">
+			<div>
+				<p class="eyebrow">{cta.eyebrow}</p>
+				<h2 class="cta-title">{cta.title}</h2>
 			</div>
-
-			<ul class="project-grid">
-				{
-					projects.map((project, index) => (
-						<ProjectCard
-							project={project}
-							index={index}
-							labels={projectLabels}
-							showDescription
-						/>
-					))
-				}
-			</ul>
+			<a class="btn" href={`mailto:${site.email}`}>
+				{cta.linkLabel}
+				<Icon name="right" />
+			</a>
 		</div>
-	</section>
-
-	<section class="section section--tight cta-section">
-		<div class="container">
-			<div class="cta-row surface-card">
-				<div>
-					<p class="eyebrow">Open channel / Collaboration</p>
-					<h2 class="cta-title">{cta.title}</h2>
-				</div>
-				<a class="btn" href={`mailto:${site.email}`}>
-					{cta.linkLabel}
-					<Icon name="right" />
-				</a>
-			</div>
-		</div>
-	</section>
-</Layout>
+	</PageSection>
+</PageLayout>
 
 <style>
 	.project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: clamp(16px, 2vw, 26px); }
-	.projects-section { padding-bottom: 0; }
-	.cta-section { padding-top: 0; }
+	:global(.projects-section) { padding-bottom: 0; }
+	:global(.cta-section) { padding-top: 0; }
 	.cta-row { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin-top: clamp(36px, 4vw, 54px); padding: clamp(24px, 3vw, 40px); }
 	.cta-title { margin-top: 12px; max-width: 22ch; font-size: clamp(24px, 2.8vw, 36px); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; }
 	.cta-row .btn { flex: none; }

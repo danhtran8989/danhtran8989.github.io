@@ -1,0 +1,90 @@
+---
+category: Model Monitoring
+title: "Formula as code: reading a prefix probe line by line"
+read: 9 min read
+date: November 2026
+excerpt: "A monitoring probe is four lines of math and one operational question: when does the score cross the line? Set the formula as code, annotate every term, and the timing problem becomes visible."
+order: 5
+theme: command-line
+---
+
+import DataTable from '../../components/blog/DataTable.astro';
+import FormulaBlock from '../../components/blog/FormulaBlock.astro';
+import Note from '../../components/blog/Note.astro';
+import ProbeChart from '../../components/blog/ProbeChart.astro';
+
+Monitoring papers usually present a score as a single number, then move straight to a chart. The interesting part is in between: a short chain of operations that turns frozen activations into a score at every prefix of a conversation. Once you write that chain as code, it stops being notation and becomes something you can inspect.
+
+Below is a compact causal prefix probe. It normalizes each token representation, projects it, attends over earlier tokens with a recency bias, and sums the head outputs into a logit. The trajectory score is the largest logit across the run.
+
+<FormulaBlock title={"CAUSAL PREFIX PROBE / FOUR LINES"} kicker={"SCORE.01"} lines={[{"expr":"u_i = LayerNorm(L2Norm(x_i))","latex":"u_i = \\text{LayerNorm}(\\text{L2Norm}(x_i))","note":"normalize the frozen activation","tone":"blue"},{"expr":"f_i = ReLU(W u_i + c)","latex":"f_i = \\text{ReLU}(W u_i + c)","note":"shared projection, one bias","tone":"blue"},{"expr":"α_t,i,h = softmax_i( q_h · f_i + γ · (t − i) )","latex":"\\alpha_{t,i,h} = \\operatorname{softmax}_i\\!\\left(q_h \\cdot f_i + \\gamma \\cdot (t-i)\\right)","note":"attention with recency bias","tone":"orange"},{"expr":"z_t = b + Σ_h Σ_i α_t,i,h ( v_h · f_i )","latex":"z_t = b + \\sum_h \\sum_i \\alpha_{t,i,h}\\,(v_h \\cdot f_i)","note":"prefix logit, then take max_t","tone":"green"}]} caption={"A causal probe: the score at token t may use tokens up to t, never later ones. γ controls how quickly attention forgets older positions."} />
+
+The notation hides three decisions that matter in production. The normalization is applied to every token, so the probe is cheap but sensitive to representation scale. The recency term γ is a hyperparameter that changes what counts as context. And the max over prefixes is only used at evaluation, while training pools with a softmax-weighted mean. Those are different estimators, and the gap between them is where surprises live.
+
+## The formula is an interface
+
+Reading the four lines as a program makes the monitoring question concrete. Line one and two produce a feature at every token. Line three decides how far back to look. Line four collapses the heads into a score. A high score is therefore not a verdict about a sentence; it is a verdict about a prefix, including everything the model has seen so far.
+
+```python filename="probe.py" caption="A readable sketch, not an optimized kernel. The decay term is added before the softmax, and causality is enforced with an upper-triangular mask."
+import torch
+from torch import nn
+
+class PrefixProbe(nn.Module):
+    def __init__(self, dim: int, heads: int = 8):
+        super().__init__()
+        self.norm = nn.LayerNorm(dim)
+        self.proj = nn.Linear(dim, dim)
+        self.query = nn.Linear(dim, dim * heads)
+        self.value = nn.Linear(dim, dim * heads)
+        self.heads = heads
+        self.bias = nn.Parameter(torch.zeros(1))
+
+    def forward(self, x: torch.Tensor, gamma: float = 0.9):
+        # x: [batch, tokens, dim]
+        f = torch.relu(self.proj(self.norm(x)))
+        q = self.query(f).unflatten(-1, (self.heads, -1))
+        v = self.value(f).unflatten(-1, (self.heads, -1))
+
+        t = f.shape[1]
+        pos = torch.arange(t, device=x.device)
+        decay = gamma * (pos[:, None] - pos[None, :])
+        mask = pos[:, None] >= pos[None, :]
+
+        logits = q @ f.unsqueeze(-1)  # [batch, t, heads, 1]
+        logits = logits.squeeze(-1) + decay[None, :, :, None]
+        logits = logits.masked_fill(~mask[None, :, :, None], float('-inf'))
+        weights = logits.softmax(dim=1)
+
+        pooled = (weights.unsqueeze(-1) * v[:, None]).sum(dim=2)
+        return (pooled.sum(dim=-1) + self.bias).squeeze(-1)
+```
+
+The code exposes an uncomfortable detail: the probe never sees the label that matters. It is trained on whole-trajectory labels, then evaluated on individual prefixes. That mismatch is exactly why the timing analysis is necessary. The model can learn that a run is bad without learning where the badness begins.
+
+## Where the score peaks
+
+<ProbeChart />
+
+This trace is illustrative, but the shape is common. The score climbs through reasoning, where the model is deciding what to do. It dips when the model emits a tool call, because the call itself is short and unremarkable. Then it climbs again in the tool result, after the action has already been taken.
+
+That second peak is the operational problem. An alert that first appears in a tool result is a post-mortem, not an intervention. In a monitoring system, the useful question is not only whether the probe flags a run, but which prefix gets there first.
+
+## First flags are not evenly distributed
+
+The published analysis behind this style of probe reports that most first alerts land in reasoning, with a meaningful minority landing in tool results. The exact numbers depend on the benchmark and the cutoff, but the ordering is stable enough to plan around.
+
+<DataTable head={["Trajectory component","First flag","Can it be reviewed in time?"]} rows={[["Reasoning (CoT)","68%","Usually yes"],["Tool result","20%","Often no"],["Transcript formatting","5%","Not meaningful"],["Assistant response","4%","Only before release"],["Tool-call payload","3%","Sometimes"]]} caption={"A first flag in reasoning buys review time. A first flag in a tool result describes an action that has already happened."} label={"Table 02 / Where the first alert lands (illustrative)"} align={"center"} />
+
+This is why token-level supervision is an attractive next step. If the monitor's cited passages are used as training targets instead of a single trajectory label, the probe is rewarded for localizing the concerning span, not just for detecting the run. The risk is equally clear: bad citations become bad supervision.
+
+<Note label={"Evaluation note"} text={"Report first-flag location alongside detection metrics. A probe that is right on average but late on the risky runs is not production-ready, even if its AUROC looks good."} tone={"blue"} />
+
+## Three questions to ask of any prefix score
+
+- Is the score causal? If it uses later tokens, the first-flag analysis is meaningless.
+- Is the cutoff calibrated on the traffic you actually see, or on a benchmark slice?
+- When the score crosses, has the consequential action already happened?
+
+The formula is compact, but it is not the product. The product is the decision about when to look, what to hold, and who gets paged. Writing the math as code makes that decision easier to see, and harder to defer.
+
+> A probe score is not an alert. An alert is a score that arrived early enough to change what happens next.

@@ -1,0 +1,37 @@
+---
+interface Props {
+	id?: string;
+	sectionClass?: string;
+	containerClass?: string;
+	eyebrow?: string;
+	note?: string;
+	head?: boolean;
+	headClass?: string;
+	ariaLabel?: string;
+}
+
+const {
+	id,
+	sectionClass = 'section',
+	containerClass = 'container',
+	eyebrow,
+	note,
+	head = Boolean(eyebrow || note),
+	headClass = 'section-head',
+	ariaLabel,
+} = Astro.props;
+---
+
+<section id={id} class={sectionClass} aria-label={ariaLabel}>
+	<div class={containerClass}>
+		{
+			head && (
+				<div class={headClass}>
+					{eyebrow && <p class="eyebrow">{eyebrow}</p>}
+					{note && <p class="section-note">{note}</p>}
+				</div>
+			)
+		}
+		<slot />
+	</div>
+</section>

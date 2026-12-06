@@ -1,0 +1,72 @@
+---
+category: Machine Learning
+title: Attention in transformers, written as code
+read: 9 min read
+date: December 2026
+excerpt: Self-attention, multi-head attention, positional encoding, and the feed-forward block, each written as a short function. The transformer is four matrix multiplications and a softmax, repeated.
+order: 8
+theme: command-line
+---
+
+import DataTable from '../../components/blog/DataTable.astro';
+import FormulaBlock from '../../components/blog/FormulaBlock.astro';
+import Note from '../../components/blog/Note.astro';
+
+The transformer is the architecture behind most modern language models. Its core operation is attention: a way for each token to look at every other token and decide how much to borrow from it. Despite the reputation, the math is short. This note writes each piece as a function you can read in one screen.
+
+## Self-attention
+
+Self-attention turns a sequence of vectors into a new sequence of vectors. Each output is a weighted sum of all inputs, where the weights come from a similarity score between the current token and every other token.
+
+<FormulaBlock title={"SELF-ATTENTION / SINGLE HEAD"} kicker={"ATT.01"} lines={[{"expr":"Q = XW_Q,  K = XW_K,  V = XW_V","latex":"Q = XW_Q,\\; K = XW_K,\\; V = XW_V","note":"three linear projections","tone":"blue"},{"expr":"scores = QK^T / √d_k","latex":"\\text{scores} = QK^\\top / \\sqrt{d_k}","note":"scaled dot product","tone":"blue"},{"expr":"weights = softmax(scores)","latex":"\\text{weights} = \\operatorname{softmax}(\\text{scores})","note":"row-wise over keys","tone":"orange"},{"expr":"out = weights · V","latex":"\\text{out} = \\text{weights} \\cdot V","note":"weighted sum of values","tone":"green"}]} caption={"The scaling by √d_k keeps the softmax out of saturation, where gradients vanish."} />
+
+```python filename="attention.py" caption="The same five lines in PyTorch. No loops, no recursion, just matrix products."
+import torch
+import torch.nn.functional as F
+import math
+
+def self_attention(X, W_Q, W_K, W_V):
+    Q = X @ W_Q
+    K = X @ W_K
+    V = X @ W_V
+    d_k = Q.size(-1)
+    scores = (Q @ K.transpose(-2, -1)) / math.sqrt(d_k)
+    weights = F.softmax(scores, dim=-1)
+    return weights @ V
+```
+
+## Multi-head attention
+
+One head can only attend to one kind of relationship at a time. Multi-head attention runs several heads in parallel, each with its own projections, then concatenates and projects the results.
+
+<FormulaBlock title={"MULTI-HEAD ATTENTION"} kicker={"MHA.02"} lines={[{"expr":"head_i = Attention(XW_Q^i, XW_K^i, XW_V^i)","latex":"\\text{head}_i = \\text{Attention}(XW_Q^i, XW_K^i, XW_V^i)","note":"h independent heads","tone":"blue"},{"expr":"MultiHead = Concat(head_1, ..., head_h) W_O","latex":"\\text{MultiHead} = \\operatorname{Concat}(\\text{head}_1, \\dots, \\text{head}_h) W_O","note":"concatenate and project","tone":"blue"},{"expr":"d_model = h · d_k","latex":"d_{\\text{model}} = h \\cdot d_k","note":"dimension split across heads","tone":"orange"},{"expr":"params ≈ 4 · d_model^2","latex":"\\text{params} \\approx 4 \\cdot d_{\\text{model}}^2","note":"Q, K, V, and O projections","tone":"green"}]} caption={"Each head sees a slice of the representation. The output projection mixes them back together."} />
+
+## Positional encoding
+
+Attention is permutation-invariant: it does not know the order of the tokens. Positional encodings inject order by adding a position-dependent vector to each input. The original transformer uses sinusoids of different frequencies.
+
+<FormulaBlock title={"SINUSOIDAL POSITIONAL ENCODING"} kicker={"POS.03"} lines={[{"expr":"PE(pos, 2i) = sin(pos / 10000^(2i/d_model))","latex":"PE(pos, 2i) = \\sin(pos / 10000^{2i/d_{\\text{model}}})","note":"even dimensions","tone":"blue"},{"expr":"PE(pos, 2i+1) = cos(pos / 10000^(2i/d_model))","latex":"PE(pos, 2i+1) = \\cos(pos / 10000^{2i/d_{\\text{model}}})","note":"odd dimensions","tone":"blue"},{"expr":"X' = X + PE","latex":"X' = X + PE","note":"added, not concatenated","tone":"orange"},{"expr":"learned PE: P ∈ R^(n_max × d_model)","latex":"P \\in \\mathbb{R}^{n_{\\max} \\times d_{\\text{model}}}","note":"modern default","tone":"green"}]} caption={"Sinusoids let the model extrapolate to longer sequences than it saw in training. Learned embeddings usually win in practice."} />
+
+## Feed-forward block
+
+After attention, each token passes through the same two-layer network independently. The hidden dimension is usually four times the model dimension. This is where most of the parameters live.
+
+<FormulaBlock title={"FEED-FORWARD NETWORK"} kicker={"FFN.04"} lines={[{"expr":"FFN(x) = ReLU(xW_1 + b_1) W_2 + b_2","latex":"\\text{FFN}(x) = \\operatorname{ReLU}(xW_1 + b_1) W_2 + b_2","note":"expand, activate, contract","tone":"blue"},{"expr":"d_ff = 4 · d_model","latex":"d_{ff} = 4 \\cdot d_{\\text{model}}","note":"hidden dimension","tone":"blue"},{"expr":"params ≈ 8 · d_model^2","latex":"\\text{params} \\approx 8 \\cdot d_{\\text{model}}^2","note":"two matrices","tone":"orange"},{"expr":"modern: GELU or SwiGLU","latex":"\\text{modern: GELU or SwiGLU}","note":"ReLU is mostly retired","tone":"green"}]} caption={"The feed-forward block is applied position-wise: no cross-token interaction, just a per-token transformation."} />
+
+## Layer normalization
+
+LayerNorm keeps activations well-scaled between blocks. It normalizes across the feature dimension, then applies a learned scale and shift. Pre-LN (before attention) is the modern default because it trains more stably.
+
+<FormulaBlock title={"LAYER NORMALIZATION"} kicker={"LN.05"} lines={[{"expr":"μ = (1/d) Σ_i x_i","latex":"\\mu = \\frac{1}{d}\\sum_i x_i","note":"mean over features","tone":"blue"},{"expr":"σ^2 = (1/d) Σ_i (x_i − μ)^2","latex":"\\sigma^2 = \\frac{1}{d}\\sum_i (x_i - \\mu)^2","note":"variance over features","tone":"blue"},{"expr":"x̂ = (x − μ) / √(σ^2 + ε)","latex":"\\hat{x} = (x - \\mu) / \\sqrt{\\sigma^2 + \\varepsilon}","note":"normalize","tone":"orange"},{"expr":"out = γ x̂ + β","latex":"\\text{out} = \\gamma \\hat{x} + \\beta","note":"learned scale and shift","tone":"green"}]} caption={"ε is a small constant (1e-5) to avoid division by zero. γ and β are learned per feature."} />
+
+## The full block
+
+A transformer layer is attention followed by a feed-forward, each wrapped in a residual connection and a layer norm. Stack N of these and you have a transformer.
+
+<FormulaBlock title={"TRANSFORMER LAYER"} kicker={"BLOCK.06"} lines={[{"expr":"x' = x + MultiHead(LN(x))","latex":"x' = x + \\text{MultiHead}(\\text{LN}(x))","note":"pre-LN attention","tone":"blue"},{"expr":"x'' = x' + FFN(LN(x'))","latex":"x'' = x' + \\text{FFN}(\\text{LN}(x'))","note":"pre-LN feed-forward","tone":"blue"},{"expr":"params ≈ 12 · d_model^2","latex":"\\text{params} \\approx 12 \\cdot d_{\\text{model}}^2","note":"per layer, approximate","tone":"orange"},{"expr":"compute ≈ 2 · params · T","latex":"\\text{compute} \\approx 2 \\cdot \\text{params} \\cdot T","note":"forward pass FLOPs","tone":"green"}]} caption={"The residual connections are the reason deep transformers train at all. Without them, gradients vanish."} />
+
+<DataTable head={["Model","Layers","d_model","Heads","Params"]} rows={[["GPT-2 small","12","768","12","124M"],["GPT-2 medium","24","1024","16","355M"],["GPT-2 large","36","1280","20","774M"],["GPT-2 XL","48","1600","25","1.5B"]]} caption={"Sizes from the original GPT-2 paper. Modern models follow the same shape, just larger."} label={"Table 01 / Common sizes"} align={"center"} />
+
+<Note label={"Practical note"} text={"The formulas above are the whole model. Everything else — tokenization, sampling, RLHF, tool use — is engineering around this core."} tone={"blue"} />
+
+> Attention is just a weighted average. The weights are learned, and the average is over the whole sequence.

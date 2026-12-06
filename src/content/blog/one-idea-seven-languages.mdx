@@ -1,0 +1,126 @@
+---
+category: Programming
+title: One idea, seven languages
+read: 10 min read
+date: December 2026
+excerpt: The same tiny program — read a name, build a greeting, print it — written in Java, JavaScript, C#, C++, Go, Rust, and Python. The differences are the interesting part.
+order: 3
+theme: command-line
+---
+
+import DataTable from '../../components/blog/DataTable.astro';
+import Note from '../../components/blog/Note.astro';
+
+A language is easiest to understand when the program is too small to hide behind a framework. Here is one idea — take a name, return a greeting — written seven times. Same behavior, seven different sets of habits.
+
+## The idea
+
+Each snippet reads a name from a small list, builds the string `Hello, {name}`, and prints it. No I/O frameworks, no build systems, no clever tricks. Just syntax, types, and the shape a language asks you to use.
+
+## Java
+
+```java filename="Greet.java"
+public class Greet {
+    public static String greet(String name) {
+        return "Hello, " + name;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(greet("Ada"));
+    }
+}
+```
+
+## JavaScript
+
+```javascript filename="greet.js"
+function greet(name) {
+  return `Hello, ${name}`;
+}
+
+console.log(greet("Ada"));
+```
+
+## C#
+
+```csharp filename="Greet.cs"
+using System;
+
+class Greet {
+    static string Greet(string name) => $"Hello, {name}";
+
+    static void Main() {
+        Console.WriteLine(Greet("Ada"));
+    }
+}
+```
+
+## C++
+
+```cpp filename="greet.cpp"
+#include <iostream>
+#include <string>
+
+std::string greet(const std::string& name) {
+    return "Hello, " + name;
+}
+
+int main() {
+    std::cout << greet("Ada") << std::endl;
+    return 0;
+}
+```
+
+## Go
+
+```go filename="main.go"
+package main
+
+import "fmt"
+
+func greet(name string) string {
+    return fmt.Sprintf("Hello, %s", name)
+}
+
+func main() {
+    fmt.Println(greet("Ada"))
+}
+```
+
+## Rust
+
+```rust filename="main.rs"
+fn greet(name: &str) -> String {
+    format!("Hello, {name}")
+}
+
+fn main() {
+    println!("{}", greet("Ada"));
+}
+```
+
+## Python
+
+```python filename="greet.py"
+def greet(name):
+    return f"Hello, {name}"
+
+print(greet("Ada"))
+```
+
+## What changes
+
+The program does not change, but the surrounding ceremony does. Java and C# ask for a class and a static entry point. C++ asks you to include the pieces you use. Go asks for a package and an explicit format call. Rust asks for a borrowed string and a `String` back. Python and JavaScript let the function stand on its own.
+
+<DataTable head={["Language","Run model","Typing","Hello in one line"]} rows={[["Java","JVM bytecode","Static","\"Hello, \" + name"],["JavaScript","Runtime","Dynamic","`Hello, ${name}`"],["C#","CLR / IL","Static","$\"Hello, {name}\""],["C++","Native binary","Static","\"Hello, \" + name"],["Go","Native binary","Static","fmt.Sprintf(\"Hello, %s\", name)"],["Rust","Native binary","Static","format!(\"Hello, {name}\")"],["Python","Interpreter","Dynamic","f\"Hello, {name}\""]]} caption={"Seven ways to say the same thing."} />
+
+## What stays the same
+
+- A named function that takes one value and returns one value.
+- A string template with a single substitution.
+- An output call that prints the result.
+- A small, testable unit with no hidden state.
+
+<Note label={"Reading note"} text={"Syntax is the surface. The durable idea — a pure function from a name to a greeting — is identical in all seven."} />
+
+> Learn the idea once. Learn each language's accent separately.

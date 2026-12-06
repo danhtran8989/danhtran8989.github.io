@@ -1,34 +1,44 @@
 ---
-import Layout from '../../layouts/Layout.astro';
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageSection from '../../components/PageSection.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
-import PostBody from '../../components/blog/PostBody.astro';
 import ArticleRail from '../../components/blog/ArticleRail.astro';
 import ShareBar from '../../components/blog/ShareBar.astro';
-import { blogPosts, site, type BlogPost } from '../../data/site';
+import { site } from '../../data/site';
 
 interface Props {
-	post: BlogPost;
+	entry: CollectionEntry<'blog'>;
 }
 
-export function getStaticPaths() {
-	return blogPosts.map((post) => ({
-		params: { slug: post.slug },
-		props: { post },
+const byOrder = (a: CollectionEntry<'blog'>, b: CollectionEntry<'blog'>) => a.data.order - b.data.order;
+
+export async function getStaticPaths() {
+	const entries = (await getCollection('blog')).sort(
+		(a, b) => a.data.order - b.data.order,
+	);
+
+	return entries.map((entry) => ({
+		params: { slug: entry.id },
+		props: { entry },
 	}));
 }
 
-const { post } = Astro.props;
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const blogPage = await getEntry('pages', 'blog');
+if (!blogPage) throw new Error('Missing content entry: pages/blog.md');
+const { article } = blogPage.data as any;
+
+const post = { slug: entry.id, ...entry.data };
 const isReadingEdition = post.theme === 'command-line';
 
-const headingId = (text: string) =>
-	text
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/(^-|-$)/g, '');
-
-const position = blogPosts.findIndex((entry) => entry.slug === post.slug);
-const next = blogPosts[(position + 1) % blogPosts.length];
+const entries = (await getCollection('blog')).sort(byOrder);
+const position = entries.findIndex((candidate) => candidate.id === entry.id);
+const nextEntry = entries[(position + 1) % entries.length];
+const next = { slug: nextEntry.id, ...nextEntry.data };
 const pad = (value: number) => String(value).padStart(2, '0');
 
 interface TocItem {
@@ -43,15 +53,15 @@ const toc: TocItem[] = [];
 let currentSection: TocItem | null = null;
 let headingCount = 0;
 
-for (const block of post.content) {
-	if (block.type !== 'h2' && block.type !== 'h3') continue;
+for (const heading of headings) {
+	if (heading.depth !== 2 && heading.depth !== 3) continue;
 
 	headingCount += 1;
 	const item: TocItem = {
-		id: headingId(block.text),
-		text: block.text,
+		id: heading.slug,
+		text: heading.text,
 		n: pad(headingCount),
-		level: block.type === 'h2' ? 2 : 3,
+		level: heading.depth,
 		children: [],
 	};
 
@@ -65,15 +75,14 @@ for (const block of post.content) {
 const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 ---
 
-<Layout title={`${post.title} — ${site.name}`} description={post.excerpt}>
-	<section class="article-section article-page">
-		<div class="container article-layout">
-			<div class="article-main">
+<PageLayout title={`${post.title} — ${site.name}`} description={post.excerpt} hero={false}>
+	<PageSection sectionClass="article-section article-page" containerClass="container article-layout">
+		<div class="article-main">
 				<PageHero
 					path={`/blog/${post.slug}`}
 					title={post.title}
 					lede={post.excerpt}
-					eyebrow={`${isReadingEdition ? 'DEEP DIVE' : 'NOTE'} / ${post.category.toUpperCase()}`}
+					eyebrow={`${isReadingEdition ? article.kickerDeepDive : article.kickerNote} / ${post.category.toUpperCase()}`}
 					variant="article"
 					facts={[
 						{ label: 'Published', value: post.date },
@@ -85,37 +94,34 @@ const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 				<ShareBar title={post.title} url={shareUrl} />
 
 				<article class:list={['prose', isReadingEdition ? 'prose--command-line' : 'prose--journal']}>
-					<PostBody post={post} />
+					<Content />
 				</article>
 			</div>
 
-			<div class="article-rail-slot">
-				<ArticleRail toc={toc} category={post.category} date={post.date} read={post.read} />
-			</div>
+		<div class="article-rail-slot">
+			<ArticleRail toc={toc} category={post.category} date={post.date} read={post.read} />
 		</div>
-	</section>
+	</PageSection>
 
-	<section class="next-section">
-		<div class="container">
-			<a class="next-note surface-card" href={`/blog/${next.slug}`}>
-				<span class="next-note__label">Next note</span>
-				<span class="next-note__body">
-					<span class="next-note__title">{next.title}</span>
-					<span class="next-note__meta">{next.category} / {next.read}</span>
-				</span>
-				<Icon name="right" class="next-note__arrow" />
-			</a>
-		</div>
-	</section>
-</Layout>
+	<PageSection sectionClass="next-section">
+		<a class="next-note surface-card" href={`/blog/${next.slug}`}>
+			<span class="next-note__label">{article.nextLabel}</span>
+			<span class="next-note__body">
+				<span class="next-note__title">{next.title}</span>
+				<span class="next-note__meta">{next.category} / {next.read}</span>
+			</span>
+			<Icon name="right" class="next-note__arrow" />
+		</a>
+	</PageSection>
+</PageLayout>
 
 <style>
-	.article-section {
+	:global(.article-section) {
 		padding-block: clamp(26px, 3.4vw, 44px) clamp(36px, 4.4vw, 60px);
 	}
 
 	/* Reading layout: a narrow Medium-style measure with the contents rail on the right. */
-	.article-layout {
+	:global(.article-layout) {
 		display: grid;
 		grid-template-columns: minmax(0, 680px) 248px;
 		justify-content: center;
@@ -159,11 +165,11 @@ const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 		margin-top: clamp(24px, 3vw, 34px);
 	}
 
-	.next-section {
+	:global(.next-section) {
 		padding-bottom: clamp(40px, 5vw, 70px);
 	}
 
-	.next-section .container {
+	:global(.next-section .container) {
 		max-width: calc(992px + (var(--gutter) * 2));
 	}
 
@@ -225,7 +231,7 @@ const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 	}
 
 	@media (max-width: 1024px) {
-		.article-layout {
+		:global(.article-layout) {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 0;
 		}

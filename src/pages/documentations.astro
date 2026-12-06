@@ -1,52 +1,43 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import PageHero from '../components/PageHero.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
+import { site } from '../data/site';
+import { getEntry } from 'astro:content';
 
-const sections = [
-	{ id: 'overview', label: 'Overview' },
-	{ id: 'documents', label: 'Documents' },
-	{ id: 'quick-specs', label: 'Quick specs' },
-	{ id: 'resources', label: 'Resources' },
-	{ id: 'variants', label: 'User guide variants' },
-	{ id: 'disclaimer', label: 'Disclaimer' },
-];
+const docsEntry = await getEntry('pages', 'documentations');
+if (!docsEntry) throw new Error('Missing content entry: pages/documentations.md');
 
-const resources = [
-	{ agent: 'OpenClaw', resource: 'Community solutions', href: '/blog' },
-	{ agent: 'Hermes', resource: 'Community solutions', href: '/blog' },
-	{ agent: 'LangChain Deep Agents', resource: 'Community solutions', href: '/blog' },
-];
-
-const documents = [
-	{ title: 'Getting started', slug: 'getting-started', date: 'Dec 2026', tag: 'Guide', body: 'Install, configure, and run your first project in under ten minutes.' },
-	{ title: 'Configuration reference', slug: 'configuration', date: 'Dec 2026', tag: 'Reference', body: 'Every option, default value, and validation rule for the config files.' },
-	{ title: 'Deployment checklist', slug: 'deployment', date: 'Nov 2026', tag: 'Ops', body: 'Step-by-step checks before shipping to production.' },
-	{ title: 'Authentication & secrets', slug: 'auth-secrets', date: 'Nov 2026', tag: 'Security', body: 'Managing keys, tokens, and credential rotation safely.' },
-	{ title: 'Observability', slug: 'observability', date: 'Nov 2026', tag: 'Ops', body: 'Logs, metrics, and traces for the running system.' },
-	{ title: 'Troubleshooting', slug: 'troubleshooting', date: 'Oct 2026', tag: 'Guide', body: 'Common failures and how to recover from them.' },
-	{ title: 'API overview', slug: 'api-overview', date: 'Oct 2026', tag: 'Reference', body: 'Endpoints, request shapes, and response formats.' },
-	{ title: 'Changelog', slug: 'changelog', date: 'Dec 2026', tag: 'Meta', body: 'What changed in each release.' },
-];
-
-const variants = [
-	{ title: 'OpenClaw', body: 'Default agent. Guided onboarding, managed inference, and sandboxed execution.' },
-	{ title: 'Hermes', body: 'Hermes-focused sandbox. Alternate runtime and provider selection.' },
-	{ title: 'Deep Agents', body: 'Terminal agent (dcode) with Deep Agents workflows.' },
-];
+const {
+	title,
+	lede,
+	eyebrow,
+	overview,
+	documentsIntro,
+	resourcesIntro,
+	variantsIntro,
+	disclaimer,
+	headings,
+	labels,
+	table,
+	sections,
+	documents,
+	quickSpecs,
+	resources,
+	variants,
+} = docsEntry.data as any;
 ---
 
-<Layout title="Documentations — Danh Tran" description="Documentations and resources.">
-	<PageHero
-		path="/documentations"
-		title="Documentations"
-		lede="A small, honest set of notes and resources for the projects and writing on this site. Styled after the NVIDIA NemoClaw documentations."
-		eyebrow="DOCS / DOCUMENTS"
-	/>
-
-	<section class="docs-section">
-		<div class="container docs-layout">
-			<aside class="docs-rail" aria-label="On this page">
-				<p class="docs-rail__label">Documents</p>
+<PageLayout
+	title={`${title} — ${site.name}`}
+	description={lede}
+	path="/documentations"
+	heroTitle={title}
+	lede={lede}
+	eyebrow={eyebrow}
+>
+	<PageSection sectionClass="docs-section" containerClass="container docs-layout">
+		<aside class="docs-rail" aria-label="On this page">
+				<p class="docs-rail__label">{labels.documentsRail}</p>
 				<ol class="docs-toc">
 					{documents.map((d, i) => (
 						<li>
@@ -57,7 +48,7 @@ const variants = [
 						</li>
 					))}
 				</ol>
-				<p class="docs-rail__label" style="margin-top:14px;">On this page</p>
+				<p class="docs-rail__label" style="margin-top:14px;">{labels.onThisPage}</p>
 				<ol class="docs-toc">
 					{sections.map((s, i) => (
 						<li>
@@ -71,15 +62,11 @@ const variants = [
 			</aside>
 
 			<main class="docs-main">
-				<h2 id="overview">Overview</h2>
-				<p>
-					This page is a placeholder documentations index. It mirrors the structure of the NVIDIA NemoClaw
-					resources page: a short overview, a quick-specs grid, a resources table, user-guide variant cards,
-					and a disclaimer. Replace the dummy content with real documentations as it is written.
-				</p>
+				<h2 id="overview">{headings.overview}</h2>
+				<p>{overview}</p>
 
-				<h2 id="documents">Documents</h2>
-				<p>A list of the available documents, each with a short summary and last update.</p>
+				<h2 id="documents">{headings.documents}</h2>
+				<p>{documentsIntro}</p>
 				<div class="docs-doclist">
 					{documents.map((d) => (
 						<article class="docs-doc">
@@ -90,29 +77,31 @@ const variants = [
 							<p>{d.body}</p>
 							<div class="docs-doc__meta">
 								<span>{d.date}</span>
-								<a href={`/documentations/${d.slug}`}>Open →</a>
+								<a href={`/documentations/${d.slug}`}>{labels.open}</a>
 							</div>
 						</article>
 					))}
 				</div>
 
-				<h2 id="quick-specs">Quick specs</h2>
+				<h2 id="quick-specs">{headings.quickSpecs}</h2>
 				<div class="docs-specs">
-					<div class="docs-spec"><span class="docs-spec__label">STATUS</span><span class="docs-spec__value">Draft</span></div>
-					<div class="docs-spec"><span class="docs-spec__label">VERSION</span><span class="docs-spec__value">0.1.0</span></div>
-					<div class="docs-spec"><span class="docs-spec__label">LICENSE</span><span class="docs-spec__value">MIT</span></div>
-					<div class="docs-spec"><span class="docs-spec__label">UPDATED</span><span class="docs-spec__value">Dec 2026</span></div>
+					{quickSpecs.map((spec) => (
+						<div class="docs-spec">
+							<span class="docs-spec__label">{spec.label}</span>
+							<span class="docs-spec__value">{spec.value}</span>
+						</div>
+					))}
 				</div>
 
-				<h2 id="resources">Resources</h2>
-				<p>Use the following resources to explore examples, showcases, and integrations.</p>
+				<h2 id="resources">{headings.resources}</h2>
+				<p>{resourcesIntro}</p>
 				<div class="docs-table-wrap">
 					<table class="docs-table">
 						<thead>
 							<tr>
-								<th>Agent</th>
-								<th>Resource</th>
-								<th>Link</th>
+								<th>{table.agent}</th>
+								<th>{table.resource}</th>
+								<th>{table.link}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -120,41 +109,37 @@ const variants = [
 								<tr>
 									<td>{r.agent}</td>
 									<td>{r.resource}</td>
-									<td><a href={r.href}>Open</a></td>
+									<td><a href={r.href}>{labels.openShort}</a></td>
 								</tr>
 							))}
 						</tbody>
 					</table>
 				</div>
 
-				<h2 id="variants">Select user guide variant</h2>
-				<p>Select the user guide variant for your preferred agent.</p>
+				<h2 id="variants">{headings.variants}</h2>
+				<p>{variantsIntro}</p>
 				<div class="docs-cards">
 					{variants.map((v) => (
 						<article class="docs-card">
 							<h3>{v.title}</h3>
 							<p>{v.body}</p>
-							<a class="docs-card__link" href="/blog">Read guide →</a>
+							<a class="docs-card__link" href={v.href}>{v.linkLabel ?? 'Read guide →'}</a>
 						</article>
 					))}
 				</div>
 
-				<h2 id="disclaimer">Disclaimer</h2>
-				<p class="docs-note">
-					This documentations is provided as-is. Content is a placeholder and will be replaced with verified
-					materials. Verify any external references before use.
-				</p>
+				<h2 id="disclaimer">{headings.disclaimer}</h2>
+				<p class="docs-note">{disclaimer}</p>
 			</main>
-		</div>
-	</section>
-</Layout>
+	</PageSection>
+</PageLayout>
 
 <style>
-	.docs-section {
+	:global(.docs-section) {
 		padding-block: clamp(26px, 3.4vw, 44px) clamp(36px, 4.4vw, 60px);
 	}
 
-	.docs-layout {
+	:global(.docs-layout) {
 		display: grid;
 		grid-template-columns: 220px minmax(0, 820px);
 		gap: clamp(28px, 4vw, 56px);
@@ -434,7 +419,7 @@ const variants = [
 	}
 
 	@media (max-width: 920px) {
-		.docs-layout {
+		:global(.docs-layout) {
 			grid-template-columns: minmax(0, 1fr);
 		}
 

@@ -80,6 +80,21 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? `https://${site.doma
 			document.querySelectorAll<HTMLElement>('[data-print]').forEach((button) => {
 				button.addEventListener('click', () => window.print());
 			});
+
+			document.addEventListener('click', async (event) => {
+				const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-code]');
+				if (!button) return;
+
+				const pre = button.closest('figure')?.querySelector<HTMLElement>('[data-code]');
+				const value = pre?.dataset.code ?? '';
+				try {
+					await navigator.clipboard.writeText(value);
+					button.textContent = '[ copied ]';
+					window.setTimeout(() => (button.textContent = '[ copy ]'), 1600);
+				} catch {
+					button.textContent = '[ select ]';
+				}
+			});
 		</script>
 	</body>
 </html>

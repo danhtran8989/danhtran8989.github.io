@@ -1,9 +1,9 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import PageHero from './PageHero.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from './PageSection.astro';
 import Icon from './Icon.astro';
 import { site } from '../data/site';
-import { aboutConfig } from '../data/config';
+import { getEntry, render } from 'astro:content';
 
 interface Props {
 	path?: string;
@@ -11,22 +11,30 @@ interface Props {
 
 const { path = '/about' } = Astro.props;
 
-const { title, lede, intro, currently, principles } = aboutConfig;
+const aboutEntry = await getEntry('pages', 'about');
+if (!aboutEntry) throw new Error('Missing content entry: pages/about.md');
+
+const { Content: AboutBody } = await render(aboutEntry);
+const { title, lede, currently, principles } = aboutEntry.data as any;
 ---
 
-<Layout title={`About — ${site.name}`} description={lede}>
-	<PageHero path={path} title={title} lede={lede} eyebrow="ABOUT / PROFILE" />
-
-	<section class="section">
-		<div class="container about-grid">
-			<div class="about-copy">
+<PageLayout
+	title={`About — ${site.name}`}
+	description={lede}
+	path={path}
+	heroTitle={title}
+	lede={lede}
+	eyebrow="ABOUT / PROFILE"
+>
+	<PageSection containerClass="container about-grid">
+		<div class="about-copy">
 				<p class="eyebrow">
 					<span class="eyebrow__dot" aria-hidden="true"></span>
 					About
 				</p>
 				<h2 class="about-display">A doctor's training, an engineer's toolkit.</h2>
 				<div class="about-body">
-					{intro.body.map((paragraph) => <p>{paragraph}</p>)}
+					<AboutBody />
 				</div>
 			</div>
 
@@ -45,17 +53,15 @@ const { title, lede, intro, currently, principles } = aboutConfig;
 					</a>
 				</div>
 			</aside>
-		</div>
-	</section>
+	</PageSection>
 
-	<section class="section section--tight" id="principles">
-		<div class="container">
-			<div class="section-head">
-				<p class="eyebrow">Operating principles</p>
-				<p class="section-note">How the work gets made</p>
-			</div>
-
-			<ul class="principles">
+	<PageSection
+		id="principles"
+		sectionClass="section section--tight"
+		eyebrow="Operating principles"
+		note="How the work gets made"
+	>
+		<ul class="principles">
 				{
 					principles.map((item) => (
 						<li class="principle surface-card">
@@ -68,15 +74,14 @@ const { title, lede, intro, currently, principles } = aboutConfig;
 					))
 				}
 			</ul>
-		</div>
-	</section>
-</Layout>
+	</PageSection>
+</PageLayout>
 
 <style>
-	.about-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.8fr); gap: clamp(36px, 5vw, 80px); align-items: start; }
+	:global(.about-grid) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.8fr); gap: clamp(36px, 5vw, 80px); align-items: start; }
 	.about-display { margin-top: 18px; max-width: 16ch; font-size: clamp(34px, 4.4vw, 58px); font-weight: 800; line-height: 1.02; letter-spacing: -0.045em; }
 	.about-body { margin-top: clamp(24px, 3vw, 36px); max-width: 58ch; font-size: clamp(16px, 1.25vw, 17.5px); line-height: 1.7; color: var(--muted); }
-	.about-body p + p { margin-top: 1.2em; }
+	.about-body :global(p + p) { margin-top: 1.2em; }
 
 	.currently { padding: clamp(22px, 2.4vw, 30px); display: flex; flex-direction: column; gap: 18px; }
 	.currently__head { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
@@ -95,7 +100,7 @@ const { title, lede, intro, currently, principles } = aboutConfig;
 	.principle__copy { margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--muted); }
 
 	@media (max-width: 900px) {
-		.about-grid { grid-template-columns: minmax(0, 1fr); }
+		:global(.about-grid) { grid-template-columns: minmax(0, 1fr); }
 		.principles { grid-template-columns: minmax(0, 1fr); }
 	}
 </style>

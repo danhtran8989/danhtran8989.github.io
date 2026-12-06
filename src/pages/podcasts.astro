@@ -1,10 +1,16 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
-import Layout from '../layouts/Layout.astro';
-import PageHero from '../components/PageHero.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
 import MediaPlayer from '../components/media/MediaPlayer.astro';
 import { site } from '../data/site';
+import { getEntry } from 'astro:content';
+
+const podcastPage = await getEntry('pages', 'podcasts');
+if (!podcastPage) throw new Error('Missing content entry: pages/podcasts.md');
+
+const { title, lede, description, eyebrow, labels, bar, empty } = podcastPage.data as any;
 
 interface Episode {
 	src: string;
@@ -49,35 +55,25 @@ const pad = (value: number) => String(value).padStart(2, '0');
 const newest = episodes[0]
 	? new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' }).format(episodes[0].modified)
 	: '—';
-
-const steps = [
-	{ n: '01', title: 'Drop a file', copy: 'Add an .mp3, .wav, .m4a or .ogg to the podcast folder.' },
-	{ n: '02', title: 'Rebuild', copy: 'The page reads the folder at build time — no CMS, no upload step.' },
-	{ n: '03', title: 'Hit play', copy: 'Each episode gets a glass player with waveform seek and speed control.' },
-];
 ---
 
-<Layout
+<PageLayout
 	title={`Podcasts — ${site.name}`}
-	description="Long-form audio episodes from the media archive, played in a glass Plyr transport."
+	description={description}
+	path="/podcasts"
+	heroTitle={title}
+	lede={lede}
+	eyebrow={eyebrow}
+	facts={[
+		{ label: labels.episodes, value: String(episodes.length) },
+		{ label: labels.newest, value: newest },
+		{ label: labels.source, value: '/assets/podcasts' },
+	]}
 >
-	<PageHero
-		path="/podcasts"
-		title="Podcasts"
-		lede="Long-form conversations and solo notes, collected in one quiet feed. Every episode streams in place with a waveform you can scrub, a centered play control, and speed settings that remember the tempo you like."
-		eyebrow="MEDIA / PODCASTS"
-		facts={[
-			{ label: 'Episodes', value: String(episodes.length) },
-			{ label: 'Newest', value: newest },
-			{ label: 'Source', value: '/assets/podcasts' },
-		]}
-	/>
-
-	<section class="podcast-section">
-		<div class="container">
-			<div class="podcast-bar">
-				<p class="podcast-bar__label"><span class="podcast-bar__dot" aria-hidden="true"></span>Episodes</p>
-				<p class="podcast-bar__note">Newest first · Audio only</p>
+	<PageSection sectionClass="podcast-section">
+		<div class="podcast-bar">
+				<p class="podcast-bar__label"><span class="podcast-bar__dot" aria-hidden="true"></span>{bar.label}</p>
+				<p class="podcast-bar__note">{bar.note}</p>
 			</div>
 
 			{
@@ -89,15 +85,13 @@ const steps = [
 					</div>
 				) : (
 					<div class="podcast-empty">
-						<p class="podcast-empty__eyebrow">Feed empty</p>
-						<h2>The first episode is still on the cutting-room floor.</h2>
+						<p class="podcast-empty__eyebrow">{empty.eyebrow}</p>
+						<h2>{empty.title}</h2>
 						<p class="podcast-empty__copy">
-							This page reads <code>public/assets/podcasts</code> at build time. Drop an audio file in, rebuild,
-							and it shows up here with the full player — waveform seek, centered transport, speed control, and
-							a direct link to the source file.
+							{empty.copyBefore} <code>{empty.copyCode}</code> {empty.copyAfter}
 						</p>
 						<div class="podcast-empty__steps">
-							{steps.map((step) => (
+							{empty.steps.map((step) => (
 								<div class="podcast-step">
 									<span class="podcast-step__n">{step.n}</span>
 									<h3>{step.title}</h3>
@@ -105,16 +99,15 @@ const steps = [
 								</div>
 							))}
 						</div>
-						<a class="podcast-empty__link" href="/videos">Browse the video archive ↗</a>
+						<a class="podcast-empty__link" href={empty.linkHref}>{empty.linkLabel}</a>
 					</div>
 				)
 			}
-		</div>
-	</section>
-</Layout>
+	</PageSection>
+</PageLayout>
 
 <style>
-	.podcast-section {
+	:global(.podcast-section) {
 		padding-block: clamp(26px, 3.4vw, 44px) clamp(40px, 5vw, 70px);
 	}
 

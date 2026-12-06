@@ -1,0 +1,26 @@
+---
+category: Tooling
+title: Encrypted snippets and other online skills
+read: 4 min read
+date: May 2025
+excerpt: A small habit that keeps reusable browser and terminal scripts out of plain sight — and the Kaggle idle-timeout workaround that started it.
+order: 9
+---
+
+Some scripts are useful enough that you want them in every browser session, and awkward enough that you do not want them copied around in plain text. Encrypting the payload and decrypting it when needed is a low-effort middle ground.
+
+## Why bother encrypting a snippet
+
+Public gists are searchable forever. If a helper script touches a session, an account, or a dataset you care about, publishing it verbatim is a bad default. Encrypting it means the note survives while the working code stays quiet.
+
+## The Kaggle case
+
+Kaggle disconnects idle notebooks, which is painful during long reads. A short script pasted into the browser console keeps the session warm. I keep it encrypted in the post, decrypt it when I need it, and avoid leaving a ready-to-paste script in a public index.
+
+## The workflow
+
+- Encrypt the snippet once and keep only the ciphertext in the note.
+- Paste the ciphertext into a small decryption step that runs locally.
+- Re-encrypt whenever the script changes, so the published text stays stale by design.
+
+It is not real security — the key still lives with you. It is a speed bump that stops accidental copying, which is most of what a personal site needs.

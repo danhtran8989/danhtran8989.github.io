@@ -1,16 +1,19 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
-import { notfoundConfig } from '../data/config';
+import { getEntry } from 'astro:content';
 
-const { title, lede, buttonLabel, links } = notfoundConfig;
+const notfoundEntry = await getEntry('pages', 'notfound');
+if (!notfoundEntry) throw new Error('Missing content entry: pages/notfound.md');
+
+const { title, lede, buttonLabel, links } = notfoundEntry.data as any;
 ---
 
-<Layout title={`Page not found — ${site.name}`} description={lede}>
-	<section class="notfound">
-		<div class="container notfound__grid">
-			<div class="notfound__copy">
+<PageLayout title={`Page not found — ${site.name}`} description={lede} hero={false}>
+	<PageSection sectionClass="notfound" containerClass="container notfound__grid">
+		<div class="notfound__copy">
 				<p class="eyebrow">
 					<span class="eyebrow__dot" aria-hidden="true"></span>
 					Error / Page not found
@@ -37,13 +40,12 @@ const { title, lede, buttonLabel, links } = notfoundConfig;
 			<div class="notfound__visual" aria-hidden="true">
 				<div class="notfound__grid-visual"></div>
 			</div>
-		</div>
-	</section>
-</Layout>
+	</PageSection>
+</PageLayout>
 
 <style>
-	.notfound { padding-block: clamp(64px, 8vw, 112px); min-height: 70vh; display: flex; align-items: center; }
-	.notfound__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+	:global(.notfound) { padding-block: clamp(64px, 8vw, 112px); min-height: 70vh; display: flex; align-items: center; }
+	:global(.notfound__grid) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
 	.notfound__code { font-family: var(--font-display); font-size: clamp(120px, 18vw, 220px); font-weight: 900; line-height: 0.85; letter-spacing: -0.06em; color: var(--ink); margin-top: 12px; }
 	.notfound__title { font-size: clamp(28px, 3vw, 40px); font-weight: 800; letter-spacing: -0.03em; margin-top: 12px; }
 	.notfound__lede { margin-top: 12px; max-width: 46ch; font-size: 16px; line-height: 1.6; color: var(--muted); }
@@ -53,7 +55,7 @@ const { title, lede, buttonLabel, links } = notfoundConfig;
 	.notfound__grid-visual { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 40px 40px; opacity: 0.6; }
 	.notfound__grid-visual::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 70% 30%, var(--accent-glow), transparent 60%); }
 	@media (max-width: 760px) {
-		.notfound__grid { grid-template-columns: minmax(0, 1fr); }
+		:global(.notfound__grid) { grid-template-columns: minmax(0, 1fr); }
 		.notfound__visual { display: none; }
 	}
 </style>

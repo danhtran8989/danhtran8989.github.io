@@ -1,0 +1,72 @@
+---
+category: Data Visualization
+title: Charts collection
+read: 6 min read
+date: November 2026
+excerpt: "A small gallery of the interactive charts used across these notes: a routing bar chart with a movable cutoff, a prefix-score trace, a horizontal bar comparison, and a set of small multiples. Each one is hoverable, zoomable, and pannable."
+order: 6
+theme: command-line
+---
+
+import HBarChart from '../../components/blog/HBarChart.astro';
+import HistBox from '../../components/blog/HistBox.astro';
+import PieDonut from '../../components/blog/PieDonut.astro';
+import ProbeChart from '../../components/blog/ProbeChart.astro';
+import RoutingChart from '../../components/blog/RoutingChart.astro';
+import SankeyGantt from '../../components/blog/SankeyGantt.astro';
+import ScatterHeatmap from '../../components/blog/ScatterHeatmap.astro';
+import Sparklines from '../../components/blog/Sparklines.astro';
+
+This note collects the chart components used in the field notes above. Every chart is a self-contained SVG with hover tooltips, five-level zoom, and pan-while-zoomed. They are deliberately flat: hairline axes, mono labels, and a single accent color per series.
+
+## Routing confidence
+
+Forty synthetic requests with a draggable cutoff. Move the slider to see how coverage, review load, and abstain share shift, and hover a bar for its exact score.
+
+<RoutingChart />
+
+## Prefix score trace
+
+An illustrative trajectory: the probe score rises through reasoning, dips during a tool call, and peaks again in the tool result. Hover to read the score at any token position.
+
+<ProbeChart />
+
+## Category confidence
+
+Ten categories sorted by score, colored by tier. Hover a bar for its exact value.
+
+<HBarChart />
+
+## Small multiples
+
+Six categories over twelve recorded positions. Small multiples make shape comparison easy without a shared axis.
+
+<Sparklines />
+
+## Pie and donut
+
+Part-to-whole composition. The donut leaves room for a center label.
+
+<PieDonut />
+
+## Scatter and heatmap
+
+Scatter reveals correlation and outliers; heatmaps reveal density and structure.
+
+<ScatterHeatmap />
+
+## Histogram and box plot
+
+The histogram shows the shape of the distribution; the box plot compresses it into five numbers.
+
+<HistBox />
+
+## Sankey and Gantt
+
+Sankey diagrams show flow and conservation; Gantt charts show schedule and overlap.
+
+<SankeyGantt />
+
+> A chart is a question you can move. Zoom in, pan, and the answer changes shape.
+
+All four charts share the same interaction model: hover for a tooltip, wheel or buttons for five-level zoom, drag to pan while zoomed, and a reset to return to the original frame.

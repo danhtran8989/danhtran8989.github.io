@@ -1,0 +1,24 @@
+---
+category: Python
+title: Printing a directory tree without a dependency
+read: 5 min read
+date: May 2025
+excerpt: A short recursive function that lists folders before files, hides dotfiles, and draws clean connectors — plus the seedir version when you want emoji.
+order: 10
+---
+
+I keep needing a quick view of a project's shape: which folders exist, what sits inside them, and what is noise. A readable directory tree is faster than clicking through a file browser.
+
+## The core idea
+
+List the entries, split directories from files, drop anything starting with a dot, sort both groups, then recurse into each directory while carrying an indentation prefix. The last entry in a list gets a corner connector instead of a tee so the drawing closes cleanly.
+
+- Directories first, then files — that ordering is what makes the output readable.
+- Skip hidden entries by default; they are rarely what you are looking for.
+- Recurse with a prefix that matches the connector you just printed.
+
+## When you want it prettier
+
+The seedir package does the same job with emoji icons, item limits, and a beyond marker for long folders. I install it when the output is going into a README rather than a terminal.
+
+> A directory tree is documentation you generate instead of maintain.

@@ -1,20 +1,24 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
-import { resumeConfig } from '../data/config';
+import { getEntry, render } from 'astro:content';
 
-const { toolbar, document: doc } = resumeConfig;
+const resumeEntry = await getEntry('pages', 'resume');
+if (!resumeEntry) throw new Error('Missing content entry: pages/resume.md');
+
+const { Content: ResumeBody } = await render(resumeEntry);
+const { toolbar, document: doc } = resumeEntry.data as any;
 
 const sectionHeading = (heading: string) => heading.toUpperCase();
 ---
 
-<Layout title={`Resume — ${site.name}`}>
+<PageLayout title={`Resume — ${site.name}`} hero={false}>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 	<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet" />
-	<section class="resume-section">
-		<div class="container">
-			<div class="resume-toolbar no-print">
+	<PageSection sectionClass="resume-section">
+		<div class="resume-toolbar no-print">
 				<p class="eyebrow eyebrow--muted">A4 · Print-ready</p>
 				<div class="resume-toolbar__actions">
 					<a class="btn btn--sm" href="#" data-print>
@@ -100,9 +104,9 @@ const sectionHeading = (heading: string) => heading.toUpperCase();
 								<section class="resume-block">
 									<h3 class="resume-block__heading">{sectionHeading(section.heading)}</h3>
 
-									{section.type === 'text' && section.text && (
+									{section.type === 'text' && (
 										<div class="resume-summary">
-											{section.text.map((paragraph: string) => <p>{paragraph}</p>)}
+											<ResumeBody />
 										</div>
 									)}
 
@@ -158,12 +162,11 @@ const sectionHeading = (heading: string) => heading.toUpperCase();
 					</div>
 				</div>
 			</article>
-		</div>
-	</section>
-</Layout>
+	</PageSection>
+</PageLayout>
 
 <style>
-	.resume-section { padding-block: 32px 72px; }
+	:global(.resume-section) { padding-block: 32px 72px; }
 
 	@media screen {
 		:root[data-theme='dark'] .resume-sheet {
@@ -423,7 +426,7 @@ const sectionHeading = (heading: string) => heading.toUpperCase();
 	}
 
 	.resume-summary { display: grid; gap: 8px; }
-	.resume-summary p {
+	.resume-summary :global(p) {
 		font-size: 15px;
 		line-height: 1.65;
 		color: var(--resume-ink);
@@ -596,7 +599,7 @@ const sectionHeading = (heading: string) => heading.toUpperCase();
 	}
 
 	@media screen and (max-width: 855px) {
-		.resume-section { padding-block: 24px 56px; }
+		:global(.resume-section) { padding-block: 24px 56px; }
 		.resume-sheet { width: 100%; min-height: 0; border-radius: 6px; }
 		.resume-sheet__inner { padding: 30px 24px; }
 		.resume-sheet__head { flex-direction: column; align-items: flex-start; gap: 18px; }
@@ -620,9 +623,9 @@ const sectionHeading = (heading: string) => heading.toUpperCase();
 			margin: 14mm;
 		}
 
-		.resume-section { padding: 0 !important; }
+		:global(.resume-section) { padding: 0 !important; }
 
-		.resume-section > .container {
+		:global(.resume-section > .container) {
 			width: auto;
 			max-width: none;
 			margin: 0;

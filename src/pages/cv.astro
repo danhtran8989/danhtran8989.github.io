@@ -1,19 +1,27 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import PageHero from '../components/PageHero.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
-import { cvConfig } from '../data/config';
+import { getEntry, render } from 'astro:content';
 
-const { title, lede, panel, main } = cvConfig;
+const cvEntry = await getEntry('pages', 'cv');
+if (!cvEntry) throw new Error('Missing content entry: pages/cv.md');
+
+const { Content: CvBody } = await render(cvEntry);
+const { title, lede, panel, main } = cvEntry.data as any;
 ---
 
-<Layout title={`CV — ${site.name}`} description={lede}>
-	<PageHero path="/cv" title={title} lede={lede} eyebrow="CV / CURRICULUM VITAE" />
-
-	<section class="section">
-		<div class="container cv-grid">
-			<aside class="cv-panel surface-card" aria-label="Profile">
+<PageLayout
+	title={`CV — ${site.name}`}
+	description={lede}
+	path="/cv"
+	heroTitle={title}
+	lede={lede}
+	eyebrow="CV / CURRICULUM VITAE"
+>
+	<PageSection containerClass="container cv-grid">
+		<aside class="cv-panel surface-card" aria-label="Profile">
 				<div class="cv-panel__head">
 					<span class="cv-panel__monogram">DT</span>
 					<div>
@@ -67,6 +75,11 @@ const { title, lede, panel, main } = cvConfig;
 						<section class="cv-section">
 							<h2 class="cv-section__heading">{section.heading}</h2>
 							{section.insight && <p class="cv-insight">{section.insight}</p>}
+							{section.heading === 'Profile' && (
+								<div class="cv-section__text">
+									<CvBody />
+								</div>
+							)}
 							{section.text && (
 								<div class="cv-section__text">
 									{section.text.map((paragraph: string) => <p>{paragraph}</p>)}
@@ -146,12 +159,11 @@ const { title, lede, panel, main } = cvConfig;
 					</a>
 				</div>
 			</div>
-		</div>
-	</section>
-</Layout>
+	</PageSection>
+</PageLayout>
 
 <style>
-	.cv-grid { display: grid; grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.5fr); gap: clamp(32px, 4vw, 64px); align-items: start; }
+	:global(.cv-grid) { display: grid; grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.5fr); gap: clamp(32px, 4vw, 64px); align-items: start; }
 	.cv-panel { position: sticky; top: calc(var(--header-height) + 24px); display: flex; flex-direction: column; gap: 22px; padding: clamp(20px, 2.4vw, 28px); }
 	.cv-panel__head { display: flex; align-items: center; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 	.cv-panel__monogram { font-family: var(--font-display); font-size: 44px; font-weight: 800; line-height: 0.85; letter-spacing: -0.05em; color: var(--accent-deep); }
@@ -168,7 +180,7 @@ const { title, lede, panel, main } = cvConfig;
 	.cv-section__heading { font-size: clamp(24px, 2.4vw, 32px); font-weight: 800; letter-spacing: -0.03em; }
 	.cv-insight { margin-top: 12px; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 14.5px; line-height: 1.6; color: var(--accent-deep); font-weight: 500; max-width: 72ch; }
 	.cv-section__text { margin-top: 14px; max-width: 68ch; font-size: 16px; line-height: 1.7; color: var(--muted); }
-	.cv-section__text p + p { margin-top: 1em; }
+	.cv-section__text :global(p + p) { margin-top: 1em; }
 	.cv-timeline { display: flex; flex-direction: column; gap: 22px; margin-top: 18px; }
 	.cv-timeline__item { padding-left: 18px; border-left: 2px solid var(--line); }
 	.cv-timeline__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -193,7 +205,7 @@ const { title, lede, panel, main } = cvConfig;
 	.cv-foot { padding-top: 18px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 
 	@media (max-width: 900px) {
-		.cv-grid { grid-template-columns: minmax(0, 1fr); }
+		:global(.cv-grid) { grid-template-columns: minmax(0, 1fr); }
 		.cv-panel { position: static; }
 	}
 	@media (max-width: 640px) {

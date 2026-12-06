@@ -1,0 +1,86 @@
+---
+category: Decision Models
+title: A cutoff is a product decision, not a model setting
+read: 8 min read
+date: November 2026
+excerpt: Confidence scores are only useful once something routes on them. A small interactive chart, and the twelve lines of code that turn a threshold into coverage, review load, and cost.
+order: 4
+theme: command-line
+---
+
+import DataTable from '../../components/blog/DataTable.astro';
+import Note from '../../components/blog/Note.astro';
+import RoutingChart from '../../components/blog/RoutingChart.astro';
+
+A calibrated model does not make a decision. It returns a score, and something downstream has to decide what that score is worth. In a routing system, that something is a cutoff. Move it ten points and the same model becomes cautious, confident, cheap, or expensive without a single weight changing.
+
+The chart below is the whole argument in one frame. Forty requests, each with a calibrated confidence score. A line you can drag. Above the line, the request is handled automatically. Just below it, a smaller model or a human reviews the work. Further down, the system abstains and asks for more information.
+
+<RoutingChart />
+
+This is not a benchmark result, and the numbers are synthetic. It is a thinking tool. The point is that the cutoff controls three quantities at once: how much work is automated, how much review capacity you consume, and how often the system admits it cannot tell. A single slider exposes the trade you are actually making.
+
+## What the chart is counting
+
+Each bar is one request. Height is the model's confidence that a specific action is correct, not its confidence that the request is easy. The blue region is the automatic path. Orange is the review queue: the model is allowed to propose, but a second pass has to accept the proposal before it reaches a customer or a production system. Gray is abstain, which in a routing product usually means asking a clarifying question rather than guessing.
+
+The review band is deliberately narrow. If a score is only slightly below the cutoff, a reviewer can usually confirm or reject the proposal in seconds. If the score is far below it, the proposal is often not worth reviewing at all. That is why the orange band has a floor instead of extending all the way to zero.
+
+<Note label={"Product note"} text={"The size of the review band is a staffing decision. Widen it and you buy accuracy with queue time. Narrow it and the queue stays short while more requests jump straight to abstain."} tone={"orange"} />
+
+## The gate, in code
+
+The implementation is deliberately boring. A model call, a threshold comparison, and an explicit outcome. The important part is that the policy is data, not a branch buried in a prompt.
+
+```typescript filename="decide.ts" caption="The cutoff and the review band are configuration. Keeping them out of the prompt makes the policy testable."
+type Action = 'auto' | 'review' | 'abstain';
+
+interface Decision {
+  action: Action;
+  score: number;
+  reason: string;
+}
+
+export function route(
+  score: number,
+  cutoff = 0.62,
+  reviewBand = 0.16,
+): Decision {
+  if (score >= cutoff) {
+    return { action: 'auto', score, reason: 'above cutoff' };
+  }
+
+  if (score >= cutoff - reviewBand) {
+    return { action: 'review', score, reason: 'near cutoff' };
+  }
+
+  return { action: 'abstain', score, reason: 'low confidence' };
+}
+```
+
+Two details matter more than the code. First, the score has to be calibrated, otherwise the cutoff is a number with no meaning. Second, the review band should be expressed in the same units as the score, not as a fixed count of requests. A fixed count turns a quiet afternoon into an overloaded queue.
+
+## Reading the readout
+
+Drag the cutoff toward 0.85 and automatic coverage collapses while the review queue grows. Drag it toward 0.40 and almost everything is automated, including the requests the model was least sure about. The cost readout is the least obvious column, so it is worth spelling out.
+
+<DataTable head={["Cutoff","Auto","Review","Abstain","What it feels like"]} rows={[["0.85","8%","15%","77%","A cautious assistant that asks for permission constantly."],["0.70","28%","20%","52%","Balanced, but the queue is always busy."],["0.62","48%","20%","32%","The default here: fast path for clear cases, review near the line."],["0.50","70%","18%","12%","Confident product with a small safety net."],["0.30","95%","5%","0%","A demo that looks great until the first expensive mistake."]]} caption={"Shares are illustrative. The useful exercise is to set a review-capacity budget first, then find the cutoff that fits inside it."} label={"Table 01 / Cutoff behavior on the same forty requests"} />
+
+## A cutoff is a service-level agreement
+
+Most teams tune a threshold once, ship it, and then treat it as a property of the model. That is backwards. The threshold encodes how much uncertainty the product is willing to absorb, and that changes with the day, the customer, and the cost of being wrong.
+
+> The model proposes. The cutoff decides. The product owns the cutoff.
+
+Treat it like an SLA. Review it when the queue gets long, when a bad automation reaches a customer, or when the model changes underneath you. Write down the current value, the reason for it, and the date. A threshold without a date is folklore.
+
+## What breaks in practice
+
+- Scores drift after a model upgrade. Recalibrate before you reuse the old cutoff.
+- The review band is measured in score points, but capacity is measured in people. Connect the two explicitly.
+- Abstain is treated as failure. In a routing product it is often the cheapest correct answer.
+- A single global cutoff hides segment differences. A billing request and a password reset do not deserve the same bar.
+
+None of this requires a larger model. It requires treating the threshold as part of the interface: visible, adjustable, and owned by someone who knows what happens when it moves.
+
+> Automation rate is not a score. It is the shape of the queue you agreed to staff.

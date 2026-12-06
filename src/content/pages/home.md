@@ -1,3 +1,4 @@
+---
 hero:
   eyebrow: AI engineer · Building useful systems
   title: I build AI that
@@ -42,7 +43,6 @@ stats:
 about:
   eyebrow: About me
   title: Medicine taught me care. AI taught me scale.
-  body: "An M.D. and a master's in computer science, and most of my days go into retrieval, speech, and vision models for Vietnamese healthcare. The interesting part is not the model — it is the moment a clinician trusts an answer enough to use it, and the design work that earns that trust: citations, latency, privacy, and a clear path back to the source."
   linkLabel: More about me
   portraitNote: "AI engineer · Building useful systems"
   portraitInitials: DT
@@ -69,3 +69,16 @@ notes:
 principles:
   eyebrow: How I work
   title: A few things I keep coming back to.
+  items:
+    - index: "01"
+      title: Ground the answer
+      description: Retrieval and citations beat a guess.
+    - index: "02"
+      title: Respect the data
+      description: Domain detail matters more than a bigger model.
+    - index: "03"
+      title: Ship and listen
+      description: A working demo teaches faster than a benchmark.
+---
+
+An M.D. and a master's in computer science, and most of my days go into retrieval, speech, and vision models for Vietnamese healthcare. The interesting part is not the model — it is the moment a clinician trusts an answer enough to use it, and the design work that earns that trust: citations, latency, privacy, and a clear path back to the source.

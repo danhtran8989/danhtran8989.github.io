@@ -1,0 +1,62 @@
+---
+import Layout from './Layout.astro';
+import PageHero from '../components/PageHero.astro';
+
+interface Fact {
+	label: string;
+	value: string;
+}
+
+interface Props {
+	/** Document title. Defaults to the site title in Layout. */
+	title?: string;
+	description?: string;
+	bodyClass?: string;
+	/** Set false for pages that render their own hero. */
+	hero?: boolean;
+	/** Route used for the fallback eyebrow. Defaults to the current path. */
+	path?: string;
+	heroTitle?: string;
+	lede?: string;
+	eyebrow?: string;
+	note?: string;
+	facts?: Fact[];
+	wide?: boolean;
+	variant?: 'default' | 'article';
+}
+
+const {
+	title,
+	description,
+	bodyClass,
+	hero = true,
+	path = Astro.url.pathname.replace(/\/+$/, '') || '/',
+	heroTitle = title,
+	lede = '',
+	eyebrow,
+	note,
+	facts = [],
+	wide = false,
+	variant = 'default',
+} = Astro.props;
+---
+
+<Layout title={title} description={description} bodyClass={bodyClass}>
+	{
+		hero && (
+			<PageHero
+				path={path}
+				title={heroTitle}
+				lede={lede}
+				eyebrow={eyebrow}
+				note={note}
+				facts={facts}
+				wide={wide}
+				variant={variant}
+			>
+				<slot name="hero-actions" />
+			</PageHero>
+		)
+	}
+	<slot />
+</Layout>

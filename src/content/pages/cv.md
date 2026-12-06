@@ -1,3 +1,4 @@
+---
 title: Curriculum vitae
 lede: Medicine, machine learning, and the work in between.
 
@@ -31,10 +32,6 @@ main:
   sections:
     - heading: Profile
       insight: The through-line is simple — build systems where a wrong answer has a real cost, then make them fast, private, and explainable enough to trust.
-      text:
-        - "AI engineer with a Doctor of Medicine and a Master of Engineering in Computer Science, both from Vietnam National University Ho Chi Minh City. I build retrieval-augmented assistants, speech pipelines, and vision models for Vietnamese healthcare and document-heavy workflows."
-        - "My work sits close to production: citation accuracy, latency, data privacy, and models that run on local hardware when the data cannot leave the building. I care less about a benchmark headline and more about whether a clinician, operator, or student can use the system on a normal Tuesday."
-        - "The medical training is not a detour. It is the reason I ask what happens when the model is wrong, who is accountable for the answer, and which parts of a workflow should never be automated. The engineering training is what lets me ship the fix."
 
     - heading: Experience
       entries:
@@ -42,14 +39,8 @@ main:
           meta: Confidential Company
           dates: Nov 2026 — Present
           bullets:
-              - In challenging production environments.
-            # - Primary AI engineer responsible for the core AI features of an intelligent chatbot product, from architecture decisions to production hardening.
-            # - Led the design and implementation of ASR, TTS, RAG, and local LLM optimisation, balancing quality against latency and hardware limits.
-            # - Built a hospital chatbot with multi-document retrieval and exact page-level citations so answers can be checked against the source.
-            # - Developed multi-level financial report chat with automated dashboard generation, turning structured numbers into a conversation a non-specialist can follow.
-            # - Ran R&D on multimodal triage, detecting common skin conditions from uploaded images and routing uncertain cases toward human review.
-            # - "Set the evaluation habit for the team: retrieval precision, citation coverage, and failure cases before any demo is called finished."
-            
+            - In challenging production environments.
+
         - title: AI Engineer
           meta: OSAS Joint Stock Company · via AI MED Technology Co., Ltd.
           dates: Dec 2025 — Nov 2026
@@ -60,12 +51,14 @@ main:
             - Developed multi-level financial report chat with automated dashboard generation, turning structured numbers into a conversation a non-specialist can follow.
             - Ran R&D on multimodal triage, detecting common skin conditions from uploaded images and routing uncertain cases toward human review.
             - "Set the evaluation habit for the team: retrieval precision, citation coverage, and failure cases before any demo is called finished."
+
         - title: AI-Driven Marketing Supporter
           meta: Karuna Veggie Restaurant
           dates: Apr 2025 — May 2025
           bullets:
             - Used AI-assisted content and campaign analysis to grow brand visibility and customer engagement for a small hospitality business.
             - Turned raw customer feedback into a repeatable content calendar, showing how lightweight AI tooling can support teams without a data function.
+
         - title: Web Developer
           meta: Dr. Nhung Dental Clinic
           dates: Jan 2021 — Dec 2021
@@ -145,3 +138,10 @@ main:
       text:
         - "I keep a small public notebook on Python tooling, encryption habits, documentation, and the practical parts of machine learning. The aim is not volume; it is to leave a trail that a future collaborator — or a future me — can follow."
         - "Recent notes cover encrypted snippets, directory-tree scripts, GitHub setup with git-crypt, README templates, and small Streamlit interfaces over scikit-learn models."
+---
+
+AI engineer with a Doctor of Medicine and a Master of Engineering in Computer Science, both from Vietnam National University Ho Chi Minh City. I build retrieval-augmented assistants, speech pipelines, and vision models for Vietnamese healthcare and document-heavy workflows.
+
+My work sits close to production: citation accuracy, latency, data privacy, and models that run on local hardware when the data cannot leave the building. I care less about a benchmark headline and more about whether a clinician, operator, or student can use the system on a normal Tuesday.
+
+The medical training is not a detour. It is the reason I ask what happens when the model is wrong, who is accountable for the answer, and which parts of a workflow should never be automated. The engineering training is what lets me ship the fix.

@@ -41,6 +41,9 @@ The header has a site search palette. Open it with the search button, `Ctrl K` (
 | `/projects` | Projects |
 | `/certificates` | Certificates |
 | `/certifications` | Certifications |
+| `/documentations` | Documentation index |
+| `/podcasts` | Podcast archive |
+| `/videos` | Video and audio archive |
 
 ## Commands
 
@@ -53,15 +56,99 @@ npm run preview   # preview the production build
 
 ## Editing content
 
-All page content is configured in YAML files under `src/config/`:
+Every route's copy lives in a Markdown/MDX content entry. Structured data stays in YAML, so the layouts only handle markup and behavior.
+
+### Pages — `src/content/pages/`
+
+Each file uses YAML frontmatter for structured data and a Markdown body for prose. Paragraphs can use normal Markdown (emphasis, links, lists) without touching the page template.
+
+- `home.md` — landing page copy (hero, stats, about preview, work/notes sections, principles). The Markdown body is the long “about” paragraph.
+- `about.md` — page title, currently panel, principles, and the Markdown body holds the intro paragraphs.
+- `cv.md` — CV title, side panel, and section data in frontmatter; the Markdown body holds the Profile paragraphs.
+- `resume.md` — toolbar and resume sections in frontmatter; the Markdown body holds the “Certificates & training” summary.
+- `notfound.md` — 404 copy and quick links.
+- `blog.md` — blog index title, lede, labels, rail copy, and article labels.
+- `projects.md` — projects page title, lede, section note, and closing call-to-action.
+- `certificates.md` — certificates page title, lede, section note, labels, and learning band.
+- `certifications.md` — certifications page title, lede, section note, labels, and closing band.
+- `documentations.md` — docs index copy plus the section list, documents, quick specs, resources table, and user-guide variants.
+- `podcasts.md` — podcast page copy, bar labels, and empty-state steps.
+- `videos.md` — video page copy, filter labels, and empty-state copy.
+
+The `pages` collection is declared in `src/content.config.ts` and read with `getEntry()` / `render()` from `astro:content`. Astro scoped styles use `:global()` for elements that come from the Markdown body.
+
+### Page shell — `src/layouts/PageLayout.astro`
+
+Pages inherit one shell instead of repeating `<Layout>`, `<PageHero>`, and the section/container wrappers:
+
+- `PageLayout` wraps `Layout`, renders the shared `PageHero` from `title`/`heroTitle`, `lede`, `eyebrow`, `note`, and `facts`, and exposes a `hero-actions` slot. Pass `hero={false}` when a page draws its own hero (home, resume, 404, article).
+- `PageSection` renders `<section><div class="container">` with an optional `eyebrow`/`note` section head. It accepts `id`, `ariaLabel`, `sectionClass`, `containerClass`, and `headClass`.
+
+```astro
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
+import { site } from '../data/site';
+import { getEntry } from 'astro:content';
+
+const { title, lede, eyebrow, section } = (await getEntry('pages', 'projects'))!.data as any;
+---
+
+<PageLayout
+  title={`Projects — ${site.name}`}
+  path="/projects"
+  heroTitle={title}
+  lede={lede}
+  eyebrow={eyebrow}
+>
+  <PageSection eyebrow={section.eyebrow} note={section.note}>
+    <!-- page-specific markup only -->
+  </PageSection>
+</PageLayout>
+```
+
+Because the `<section>` and container `<div>` now live inside `PageSection`, page styles that target those classes use `:global(...)` (for example `:global(.about-grid)`).
+
+### Articles — `src/content/blog/`
+
+One MDX file per post. Frontmatter holds `category`, `title`, `read`, `date`, `excerpt`, and `order`; add `theme: command-line` for the deep-dive reading style. The body is normal Markdown, with the existing formula, table, chart, note, and media components imported from `src/components/blog/` and `src/components/media/` when a post needs them. MDX support comes from `@astrojs/mdx` in `astro.config.mjs`.
+
+Code samples are plain fenced blocks. Add `filename` and/or `caption` after the language to get the themed filename bar and caption; line numbers are on by default, and `numbers=false` turns them off:
+
+````mdx
+---
+category: Programming
+title: One record, three formats
+read: 5 min read
+date: December 2026
+excerpt: The same reading-list entry written as JSON, YAML, and SQL.
+order: 1
+---
+
+Intro paragraph.
+
+## The record
+
+```json filename="reading.json" caption="Braces, commas, and quoted keys."
+{
+  "id": 8,
+  "title": "The Pragmatic Programmer"
+}
+```
+````
+
+`src/lib/rehype-code-block.mjs` turns those fences into the same figure markup the old `CodeBlock` component produced, and `src/lib/highlight.mjs` is the shared build-time highlighter.
+
+### Shared data — `src/config/`
+
+Lists and values that drive many pages still live in YAML:
 
 - `site.yaml` — name, alias, domain, email, navigation, social links, and footer labels (`eyebrow`, `note`, `linksLabel`, `contactLabel`). Nav entries can be plain links (`href`) or dropdown groups (`children`).
-- `home.yaml` — landing page copy: hero, about preview, sections, and principles heading. `work.limit` controls how many featured projects appear in “Selected work”.
-- `about.yaml`, `cv.yaml`, `resume.yaml` — page copy and sections. `cv.yaml` sections use `text` paragraphs or `entries` (`title`, optional `href`/`dates`/`meta`/`bullets`); the resume expects sections named `Profile`, `Experience`, `Selected project`, `Education`, and `Skills`.
-- `projects.yaml`, `certificates.yaml`, `certifications.yaml`, `notfound.yaml` — lists and page copy. `projects.yaml` also holds the card labels (`labels.scope`, `labels.stack`); `certificates.yaml` groups credentials by `provider` with a `count`-style `note`.
-- `blog.yaml` — posts and article content (`p`, `h2`, `ul`, `blockquote` blocks). Formula blocks render `lines[].latex` (falling back to `expr`) through KaTeX into HTML.
+- `projects.yaml` — the project cards and the `labels.scope` / `labels.stack` card labels.
+- `certificates.yaml` — credential groups keyed by `provider`, with a `note` per group.
+- `certifications.yaml` — assessed badges and career tracks.
 
-`src/data/config.ts` parses the YAML and `src/data/site.ts` re-exports it, so pages and the search index keep importing from one place. `site.ts` also flattens the certificate groups for the search index.
+`src/data/config.ts` parses the YAML and `src/data/site.ts` re-exports it, so pages and the search index keep importing from one place. `site.ts` also flattens the certificate groups for the search index. Blog search entries are built from the `blog` collection in `src/components/SearchDialog.astro`.
 
 - Search index and keywords: `src/data/search.ts`.
 - Shared layout, theme toggle, and print behavior: `src/layouts/Layout.astro`.

@@ -1,35 +1,34 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import PageHero from '../components/PageHero.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
 import { certificateGroups, site } from '../data/site';
-import { certificatesConfig } from '../data/config';
+import { getEntry } from 'astro:content';
 
-const { title, lede, sectionEyebrow, sectionNote, learningBand } = certificatesConfig;
+const certificatePage = await getEntry('pages', 'certificates');
+if (!certificatePage) throw new Error('Missing content entry: pages/certificates.md');
+
+const { title, lede, description, eyebrow, sectionEyebrow, sectionNote, labels, learningBand } =
+	certificatePage.data as any;
+
 const total = certificateGroups.reduce((sum, group) => sum + group.items.length, 0);
 const providers = certificateGroups.map((g) => g.provider);
 ---
-<Layout title={`Certificates — ${site.name}`} description="Course completions, programs, and learning milestones, grouped by provider.">
-	<PageHero
-		path="/certificates"
-		title={title}
-		lede={lede}
-		eyebrow="CREDENTIALS / COURSE COMPLETIONS"
-		facts={[
-			{ label: 'Credentials', value: `${total}` },
-			{ label: 'Providers', value: `${certificateGroups.length}` },
-		]}
-	/>
-
-	<section class="section">
-		<div class="container">
-			<div class="section-head">
-				<p class="eyebrow">{sectionEyebrow}</p>
-				<p class="section-note">{sectionNote}</p>
-			</div>
-
-			<div class="filter-row">
-				<button class="filter-pill is-active" type="button" data-filter="all" aria-pressed="true">All <span class="filter-pill__count">{total}</span></button>
+<PageLayout
+	title={`Certificates — ${site.name}`}
+	description={description}
+	path="/certificates"
+	heroTitle={title}
+	lede={lede}
+	eyebrow={eyebrow}
+	facts={[
+		{ label: labels.credentials, value: `${total}` },
+		{ label: labels.providers, value: `${certificateGroups.length}` },
+	]}
+>
+	<PageSection eyebrow={sectionEyebrow} note={sectionNote}>
+		<div class="filter-row">
+				<button class="filter-pill is-active" type="button" data-filter="all" aria-pressed="true">{labels.all} <span class="filter-pill__count">{total}</span></button>
 				{providers.map((provider) => {
 					const group = certificateGroups.find((g) => g.provider === provider)!;
 					return (
@@ -61,7 +60,7 @@ const providers = certificateGroups.map((g) => g.provider);
 										<p class="cert-card__desc">{item.description}</p>
 										{item.href && (
 											<a class="link-arrow link-arrow--accent" href={item.href} target="_blank" rel="noopener noreferrer">
-												Verify
+												{labels.verify}
 												<Icon name="right" />
 											</a>
 										)}
@@ -72,23 +71,20 @@ const providers = certificateGroups.map((g) => g.provider);
 					</details>
 				))}
 			</div>
-		</div>
-	</section>
+	</PageSection>
 
-	<section class="section section--tight">
-		<div class="container">
-			<div class="mint-card learning-band">
-				<div>
-					<p class="eyebrow eyebrow--ink">{learningBand.title}</p>
-					<p class="learning-band__q">{learningBand.question}</p>
-				</div>
-				<a class="btn btn--mint" href="/certifications">
-					{learningBand.linkLabel}
-					<Icon name="right" />
-				</a>
+	<PageSection sectionClass="section section--tight">
+		<div class="mint-card learning-band">
+			<div>
+				<p class="eyebrow eyebrow--ink">{learningBand.title}</p>
+				<p class="learning-band__q">{learningBand.question}</p>
 			</div>
+			<a class="btn btn--mint" href="/certifications">
+				{learningBand.linkLabel}
+				<Icon name="right" />
+			</a>
 		</div>
-	</section>
+	</PageSection>
 
 	<div class="cert-lightbox" id="cert-lightbox" aria-hidden="true">
 	<div class="cert-lightbox__backdrop"></div>
@@ -99,11 +95,10 @@ const providers = certificateGroups.map((g) => g.provider);
 		<div class="cert-lightbox__cover" id="cert-lightbox-cover"></div>
 		<h3 class="cert-lightbox__title" id="cert-lightbox-title"></h3>
 		<p class="cert-lightbox__meta" id="cert-lightbox-meta"></p>
-		<a class="link-arrow link-arrow--accent" id="cert-lightbox-link" href="#" target="_blank" rel="noopener noreferrer">Verify <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+		<a class="link-arrow link-arrow--accent" id="cert-lightbox-link" href="#" target="_blank" rel="noopener noreferrer">{labels.verify} <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
 	</div>
 </div>
-
-</Layout>
+</PageLayout>
 
 <script>
 	const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');

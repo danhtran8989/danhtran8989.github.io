@@ -1,6 +1,13 @@
 ---
+import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
-import { searchGroups, searchItems } from '../data/search';
+import { postSearchItems, searchGroups, searchItems } from '../data/search';
+
+const blogEntries = (await getCollection('blog')).sort((a, b) => a.data.order - b.data.order);
+const postItems = postSearchItems(
+	blogEntries.map((entry) => ({ slug: entry.id, ...entry.data, body: entry.body ?? '' })),
+);
+const indexItems = [...searchItems, ...postItems];
 ---
 
 <div class="search-dialog" data-search-dialog hidden>
@@ -44,7 +51,7 @@ import { searchGroups, searchItems } from '../data/search';
 	</div>
 </div>
 
-<script define:vars={{ searchItems, searchGroups }}>
+<script define:vars={{ searchItems: indexItems, searchGroups }}>
 	const dialog = document.querySelector('[data-search-dialog]');
 	const input = document.querySelector('[data-search-input]');
 	const list = document.querySelector('[data-search-results]');

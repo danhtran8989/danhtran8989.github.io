@@ -1,6 +1,8 @@
 ---
 import { site } from '../data/site';
 
+const year = new Date().getFullYear();
+
 const contacts = [
 	{ label: 'Email', value: 'danhtran2mind@gmail.com', href: 'mailto:danhtran2mind@gmail.com' },
 	{ label: 'GitHub', value: 'github.com/danhtran2mind', href: 'https://github.com/danhtran2mind' },
@@ -13,36 +15,37 @@ const contacts = [
 ---
 
 <footer class="site-footer">
-	<div class="container footer-shell">
-		<div class="footer-grid">
+	<div class="container footer-panel">
+		<div class="footer-top">
 			<div class="footer-intro">
+				<p class="footer-label">{site.footer.eyebrow}</p>
 				<a class="footer-brand" href="/">{site.name}</a>
-				<p class="footer-note">AI engineer working where medicine, machine learning, and Vietnamese language meet.</p>
-				<p class="footer-status">
-					<span class="footer-status__dot" aria-hidden="true"></span>
-					Open to AI engineering roles · HCMC, Vietnam
-				</p>
+				<p class="footer-note">{site.footer.note}</p>
 			</div>
 
-			<div class="footer-column">
-				<p class="footer-label">Contact</p>
-				<ul class="footer-contact">
-					{
-						contacts.map((item) => (
-							<li>
-								<a href={item.href} target={item.href.startsWith('mailto:') ? undefined : '_blank'} rel={item.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}>
-									<span class="footer-contact__label">{item.label}</span>
-									<span class="footer-contact__value">{item.value}</span>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</div>
+			<p class="footer-status">
+				<span class="footer-status__dot" aria-hidden="true"></span>
+				Open to AI engineering roles · HCMC, Vietnam
+			</p>
 		</div>
 
+		<nav class="footer-contact" aria-label={site.footer.contactLabel}>
+			{
+				contacts.map((item) => (
+					<a
+						href={item.href}
+						target={item.href.startsWith('mailto:') ? undefined : '_blank'}
+						rel={item.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+					>
+						<span class="footer-contact__label">{item.label}</span>
+						<span class="footer-contact__value">{item.value}</span>
+					</a>
+				))
+			}
+		</nav>
+
 		<div class="footer-bottom">
-			<p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
+			<p>© {year} {site.name}. All rights reserved.</p>
 			<p>Precision engineering · Medical AI</p>
 		</div>
 	</div>

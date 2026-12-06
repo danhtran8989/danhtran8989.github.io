@@ -1,10 +1,16 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
-import Layout from '../layouts/Layout.astro';
-import PageHero from '../components/PageHero.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
 import MediaPlayer from '../components/media/MediaPlayer.astro';
 import { site } from '../data/site';
+import { getEntry } from 'astro:content';
+
+const videoPage = await getEntry('pages', 'videos');
+if (!videoPage) throw new Error('Missing content entry: pages/videos.md');
+
+const { title, lede, description, eyebrow, labels, filterLabel, empty } = videoPage.data as any;
 
 interface MediaItem {
 	src: string;
@@ -69,34 +75,33 @@ const audioCount = media.length - videoCount;
 const pad = (value: number) => String(value).padStart(2, '0');
 ---
 
-<Layout title={`Videos — ${site.name}`} description="Short videos and audio clips from the media archive.">
-	<PageHero
-		path="/videos"
-		title="Videos"
-		lede="A small glass shelf of clips and tracks, served straight from the media archive. Players are built on Plyr and skinned to match this site, so you can scrub, mute, change speed, and go fullscreen without leaving the page."
-		eyebrow="MEDIA / VIDEOS"
-		facts={[
-			{ label: 'Video', value: String(videoCount) },
-			{ label: 'Audio', value: String(audioCount) },
-			{ label: 'Source', value: '/assets/videos' },
-		]}
-	/>
-
-	<section class="shelf-section">
-		<div class="container">
-			<div class="shelf-bar">
-				<p class="shelf-bar__label"><span class="shelf-bar__dot" aria-hidden="true"></span>Archive</p>
-				<div class="shelf-filter" role="group" aria-label="Filter media">
+<PageLayout
+	title={`Videos — ${site.name}`}
+	description={description}
+	path="/videos"
+	heroTitle={title}
+	lede={lede}
+	eyebrow={eyebrow}
+	facts={[
+		{ label: labels.video, value: String(videoCount) },
+		{ label: labels.audio, value: String(audioCount) },
+		{ label: labels.source, value: '/assets/videos' },
+	]}
+>
+	<PageSection sectionClass="shelf-section">
+		<div class="shelf-bar">
+				<p class="shelf-bar__label"><span class="shelf-bar__dot" aria-hidden="true"></span>{labels.archive}</p>
+				<div class="shelf-filter" role="group" aria-label={filterLabel}>
 					<button class="shelf-filter__btn is-active" type="button" data-filter="all" aria-pressed="true">
-						All <span>{media.length}</span>
+						{labels.all} <span>{media.length}</span>
 					</button>
 					<button class="shelf-filter__btn" type="button" data-filter="video" aria-pressed="false">
-						Video <span>{videoCount}</span>
+						{labels.video} <span>{videoCount}</span>
 					</button>
 					{
 						audioCount > 0 && (
 							<button class="shelf-filter__btn" type="button" data-filter="audio" aria-pressed="false">
-								Audio <span>{audioCount}</span>
+								{labels.audio} <span>{audioCount}</span>
 							</button>
 						)
 					}
@@ -111,15 +116,14 @@ const pad = (value: number) => String(value).padStart(2, '0');
 						))}
 					</div>
 				) : (
-					<p class="shelf-empty">No media in the archive yet. Drop files into <code>public/assets/videos</code>.</p>
+					<p class="shelf-empty">{empty.before} <code>{empty.code}</code>{empty.after}</p>
 				)
 			}
-		</div>
-	</section>
-</Layout>
+	</PageSection>
+</PageLayout>
 
 <style>
-	.shelf-section {
+	:global(.shelf-section) {
 		padding-block: clamp(26px, 3.4vw, 44px) clamp(40px, 5vw, 70px);
 	}
 

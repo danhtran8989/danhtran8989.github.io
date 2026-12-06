@@ -1,0 +1,26 @@
+---
+category: Machine Learning
+title: An Iris classifier with sliders
+read: 4 min read
+date: October 2024
+excerpt: "A Streamlit front end over a scikit-learn model: four measurements in, a species out. Small enough to explain in one sitting."
+order: 13
+---
+
+The Iris dataset is the hello-world of classification, but a notebook does not show what a model feels like to use. Wrapping it in Streamlit takes an afternoon and turns four numbers into an interface.
+
+## What the app does
+
+Sliders set sepal length, sepal width, petal length, and petal width. The trained model returns one of three species, and the result panel repeats the measurements next to the prediction so the input is always visible.
+
+## The stack
+
+- scikit-learn for the model and the train/test split.
+- pandas for loading and shaping the dataset.
+- Streamlit for the layout, sliders, and the predict button.
+
+## Running it
+
+Activate a virtual environment, install the requirements, then start the app with streamlit run. Everything happens locally, which is the point — the same pattern works for a real model with a real form in front of it.
+
+The lesson that carried over to bigger projects: a UI makes bad inputs obvious. Half the improvements I made came from watching someone move a slider to a value the training data never contained.

@@ -1,0 +1,30 @@
+---
+category: Tooling
+title: GitHub setup and file encryption on Linux
+read: 6 min read
+date: Apr 2025
+excerpt: "The setup I repeat on every fresh machine: git identity, credentials, and git-crypt for the files that should never land in plain text."
+order: 11
+---
+
+Setting up Git on a new Linux box is a five-minute job with a long tail of small decisions. Here is the version I actually reuse, including the part most guides skip: encrypting a subset of files before they reach a remote.
+
+## Install and identify yourself
+
+Start with git, git-lfs, git-crypt, and gnupg. Then set the user name and email so commits are attributed correctly, and pick your default branch name once instead of fixing it later.
+
+- Set name, email, and the initial branch in the global config.
+- Generate a GPG key if you want signed commits, and register it on GitHub.
+- Authenticate with SSH keys or the GitHub CLI rather than a password.
+
+## Encrypt what should stay local
+
+git-crypt lets you keep a file in the repository while storing it encrypted. You add the paths to a filter definition, initialise the repository once, and hand the symmetric key to whoever needs to read them. Without the key, the file is committed as ciphertext.
+
+The important detail: adding a file after encryption is enabled works, but rewriting history to encrypt an old file does not. Decide early, or rotate the key and accept the cleanup.
+
+## A checklist before the first push
+
+- Verify the remote URL and the default branch.
+- Confirm the ignore rules catch environments, data dumps, and credentials.
+- Check that encrypted paths are covered by the filter, not just the ignore file.

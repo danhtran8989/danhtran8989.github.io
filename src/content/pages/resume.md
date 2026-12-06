@@ -1,3 +1,4 @@
+---
 toolbar:
   downloadLabel: Download resume
   cvLabel: View full CV
@@ -23,11 +24,7 @@ document:
           meta: Confidential Company
           dates: Nov 2026 — Present
           bullets:
-              - In challenging production environments.
-          #   - Primary AI engineer for an intelligent chatbot covering RAG, ASR, TTS, and local LLM optimisation.
-          #   - Built a hospital assistant with multi-document retrieval and exact page-level citations, so every answer can be checked against its source.
-          #   - Added multi-level financial report chat with automated dashboard generation for non-specialist readers.
-          #   - Ran R&D on multimodal triage for skin-condition images, routing uncertain cases toward human review.
+            - In challenging production environments.
         - title: AI Engineer
           meta: OSAS Joint Stock Company · via AI MED Technology Co., Ltd.
           dates: Dec 2025 — Nov 2026
@@ -84,11 +81,12 @@ document:
 
     - heading: Certificates & training
       type: text
-      text:
-        - "61 course certificates and skill badges across DataCamp, Kaggle, Microsoft Learn, OpenCV, Cognitive Class, Cisco NetAcad, Anthropic, AWS Skill Builder, and freeCodeCamp — plus 20 public AI and data projects on GitHub."
 
     - heading: Languages
       type: inline
       items:
         - Vietnamese · Native
         - English · Professional
+---
+
+61 course certificates and skill badges across DataCamp, Kaggle, Microsoft Learn, OpenCV, Cognitive Class, Cisco NetAcad, Anthropic, AWS Skill Builder, and freeCodeCamp — plus 20 public AI and data projects on GitHub.

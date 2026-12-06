@@ -1,12 +1,21 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
 import ProjectRow from '../components/ProjectRow.astro';
-import { blogPosts, projectLabels, projects, site } from '../data/site';
-import { aboutConfig, homeConfig } from '../data/config';
+import { projectLabels, projects, site } from '../data/site';
+import { getCollection, getEntry, render } from 'astro:content';
 
-const { hero, about, stats, work, notes, principles: principlesHead } = homeConfig;
-const { principles } = aboutConfig;
+const homeEntry = await getEntry('pages', 'home');
+if (!homeEntry) throw new Error('Missing content entry: pages/home.md');
+
+const { Content: HomeBody } = await render(homeEntry);
+const { hero, about, stats, work, notes, principles: principlesHead } = homeEntry.data as any;
+const principles = principlesHead.items as { index: string; title: string; description: string }[];
+
+const blogPosts = (await getCollection('blog'))
+	.sort((a, b) => a.data.order - b.data.order)
+	.map((entry) => ({ slug: entry.id, ...entry.data }));
 
 const featuredCount = Number(work.limit) > 0 ? Number(work.limit) : 4;
 const featured = projects.slice(0, featuredCount);
@@ -19,10 +28,9 @@ const quoteTail = quoteSplit[1] ?? '';
 const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 ---
 
-<Layout description={hero.lede}>
-	<section class="home-hero">
-		<div class="container home-hero__grid">
-			<div class="home-hero__copy">
+<PageLayout description={hero.lede} hero={false}>
+	<PageSection sectionClass="home-hero" containerClass="container home-hero__grid">
+		<div class="home-hero__copy">
 				<p class="eyebrow">
 					<span class="eyebrow__dot" aria-hidden="true"></span>
 					{hero.eyebrow}
@@ -85,11 +93,9 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 					</dl>
 				</div>
 			</aside>
-		</div>
-	</section>
+	</PageSection>
 
-	<section class="home-stats" aria-label="Profile at a glance">
-		<div class="container">
+	<PageSection sectionClass="home-stats" ariaLabel="Profile at a glance">
 			<div class="stat-strip">
 				{
 					stats.map((stat) => (
@@ -104,11 +110,9 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 					))
 				}
 			</div>
-		</div>
-	</section>
+	</PageSection>
 
-	<section class="home-section home-about">
-		<div class="container home-about__grid">
+	<PageSection sectionClass="home-section home-about" containerClass="container home-about__grid">
 			<div class="home-about__lead">
 				<p class="eyebrow">
 					<span class="eyebrow__dot" aria-hidden="true"></span>
@@ -120,7 +124,7 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 			</div>
 
 			<div class="home-about__copy">
-				<p class="home-body">{about.body}</p>
+				<div class="home-body"><HomeBody /></div>
 
 				<ul class="stack" aria-label="Core stack">
 					{about.stack.map((item) => <li class="chip chip--mint">{item}</li>)}
@@ -131,11 +135,9 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 					<Icon name="right" />
 				</a>
 			</div>
-		</div>
-	</section>
+	</PageSection>
 
-	<section class="home-section home-work">
-		<div class="container">
+	<PageSection sectionClass="home-section home-work">
 			<div class="section-head">
 				<div>
 					<p class="eyebrow">
@@ -157,11 +159,9 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 					))
 				}
 			</ul>
-		</div>
-	</section>
+	</PageSection>
 
-	<section class="home-section home-notes">
-		<div class="container">
+	<PageSection sectionClass="home-section home-notes">
 			<div class="section-head">
 				<div>
 					<p class="eyebrow">
@@ -190,11 +190,9 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 					))
 				}
 			</ul>
-		</div>
-	</section>
+	</PageSection>
 
-	<section class="home-section home-principles">
-		<div class="container">
+	<PageSection sectionClass="home-section home-principles">
 			<div class="section-head">
 				<div>
 					<p class="eyebrow">
@@ -216,14 +214,13 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 					))
 				}
 			</ul>
-		</div>
-	</section>
-</Layout>
+	</PageSection>
+</PageLayout>
 
 <style>
 	/* Hero */
-	.home-hero { padding-block: clamp(48px, 6vw, 88px) clamp(40px, 5vw, 72px); }
-	.home-hero__grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.3fr); gap: clamp(28px, 4vw, 56px); align-items: start; }
+	:global(.home-hero) { padding-block: clamp(48px, 6vw, 88px) clamp(40px, 5vw, 72px); }
+	:global(.home-hero__grid) { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.3fr); gap: clamp(28px, 4vw, 56px); align-items: start; }
 	.home-hero__title { margin-top: clamp(18px, 2.2vw, 28px); max-width: 42ch; font-size: clamp(34px, 6.6vw, 88px); font-weight: 800; line-height: 1.02; letter-spacing: -0.05em; overflow: visible; }
 	.home-hero__accent {
 		position: relative;
@@ -268,11 +265,11 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 	.profile-card__rows dd { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; text-align: right; color: var(--ink); }
 
 	/* Stats strip */
-	.home-stats { background: transparent; }
+	:global(.home-stats) { background: transparent; }
 
 	/* About */
-	.home-about { border-bottom: 1px solid var(--line); }
-	.home-about__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 76px); align-items: start; }
+	:global(.home-about) { border-bottom: 1px solid var(--line); }
+	:global(.home-about__grid) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 76px); align-items: start; }
 	.home-quote { margin-top: 18px; max-width: 16ch; font-size: clamp(34px, 4.2vw, 60px); font-weight: 800; line-height: 1.02; letter-spacing: -0.045em; }
 	.home-quote span { font-style: italic; color: var(--accent-deep); }
 	.home-body { max-width: 54ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.65; color: var(--muted); }
@@ -301,9 +298,9 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 	.home-principle__copy { margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--muted); }
 
 	@media (max-width: 980px) {
-		.home-hero__grid { grid-template-columns: minmax(0, 1fr); }
+		:global(.home-hero__grid) { grid-template-columns: minmax(0, 1fr); }
 		.profile-card { max-width: 520px; }
-		.home-about__grid { grid-template-columns: minmax(0, 1fr); }
+		:global(.home-about__grid) { grid-template-columns: minmax(0, 1fr); }
 	}
 	@media (max-width: 820px) {
 		.home-work__grid { grid-template-columns: minmax(0, 1fr); }

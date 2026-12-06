@@ -1,8 +1,3 @@
-title: Twenty projects, one direction.
-lede: Vietnamese-first AI — language, speech, vision, and the pipelines that move the data.
-
-sectionEyebrow: Open source & personal work
-sectionNote: "20 repositories across computer vision, NLP, audio, and data engineering."
 labels:
   scope: Scope
   stack: Stack
@@ -167,7 +162,3 @@ projects:
     description: "A streaming pipeline that ingests Rio de Janeiro bus GPS data through Kafka and renders live positions on a Flask map."
     meta: Kafka · Flask · Streaming
     href: https://github.com/danhtran2mind/bus-gps-real-time-visualization
-
-cta:
-  title: Have a data problem worth solving?
-  linkLabel: Get in touch

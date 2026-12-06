@@ -1,10 +1,3 @@
-title: Knowledge, assessed.
-lede: The badges and tracks I hold that ended with a graded assessment rather than a completion tick.
-
-section:
-  eyebrow: Assessed credentials
-  note: "No vendor exam certification yet — these are assessed badges and career tracks."
-
 credentials:
   - eyebrow: Skill badge · assessed
     title: Python Essentials 2
@@ -37,10 +30,3 @@ credentials:
     valid: No expiry
     href: https://www.datacamp.com/statement-of-accomplishment/track/06025a9336a74b77eb8d47725c2df0f2b60dd097?raw=1
     panel: true
-
-moreBand:
-  title: Where the practice lives.
-  lines:
-    - Assessed badges prove recall; shipped projects prove judgement. I keep the second list longer.
-  linkPrefix: "For courses and training programs,"
-  linkLabel: explore certificates
