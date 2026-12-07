@@ -4,6 +4,8 @@ lede: Medicine, machine learning, and the work in between.
 
 panel:
   eyebrow: Curriculum vitae
+  name: Tran Pham Cong Danh
+  altName: Cong-Danh Pham Tran
   role: AI Engineer · M.D., M.Eng.
   contact:
     - text: danhtran2mind@gmail.com
@@ -69,14 +71,14 @@ main:
 
     - heading: Education
       entries:
-        - title: Master of Engineering, Computer Science
-          meta: Ho Chi Minh City University of Technology — VNU-HCM
+        - title: Master of Engineering in Computer Science
+          meta: Ho Chi Minh City University of Technology — Vietnam National University Ho Chi Minh City
           dates: 2022 — 2024
           bullets:
             - "GPA 8.08 / 10 · Thesis: classification of blood pressure for patients treated at home."
             - Focused on machine learning systems, retrieval, and speech processing; the thesis connected clinical measurement with a deployable model.
-        - title: Doctor of Medicine, General Medicine
-          meta: University of Health Sciences — VNU-HCM
+        - title: Doctor of Medicine in General Medicine
+          meta: University of Health Sciences — Vietnam National University Ho Chi Minh City
           dates: 2014 — 2020
           bullets:
             - Six-year medical degree, the foundation for the healthcare side of my AI work.
@@ -85,15 +87,15 @@ main:
     - heading: Technical skills
       entries:
         - title: Programming
-          meta: Python (4.5/5), JavaScript (3.5/5), PHP (3/5), C++ (3/5)
+          meta: Python, JavaScript, PHP, C++
         - title: AI frameworks
           meta: PyTorch, TensorFlow, Keras, scikit-learn, Ollama, ONNX
         - title: Data & pipelines
-          meta: SQL (4.5/5), NoSQL, Spark, Kafka, Jupyter, Airflow, DuckDB, MinIO
+          meta: SQL, NoSQL, Spark, Kafka, Jupyter, Airflow, DuckDB, MinIO
         - title: Python tooling
           meta: OpenCV, NumPy, Pandas, Matplotlib, Gradio, Streamlit, LangChain
         - title: Systems
-          meta: Git (4.5/5), Linux, Docker, REST APIs, Selenium
+          meta: Git, Linux, Docker, REST APIs, Selenium
         - title: Web
           meta: HTML, CSS, Flask, FastAPI, Bootstrap
 

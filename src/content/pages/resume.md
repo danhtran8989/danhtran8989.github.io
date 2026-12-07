@@ -6,6 +6,7 @@ toolbar:
 
 document:
   name: Tran Pham Cong Danh
+  altName: Cong-Danh Pham Tran
   role: AI Engineer
   tagline: Vietnamese healthcare AI · retrieval, speech, and vision systems
   contact:
@@ -60,24 +61,24 @@ document:
     - heading: Education
       type: entries
       entries:
-        - title: Master of Engineering, Computer Science
+        - title: Master of Engineering in Computer Science
           meta: HCMUT — VNUHCM · GPA 8.08/10 · thesis on home blood-pressure classification
           dates: 2022 — 2024
-        - title: Doctor of Medicine, General Medicine
-          meta: UHS — VNUHCM · six-year clinical degree
+        - title: Doctor of Medicine in General Medicine
+          meta: UHS — VNUHCM · six-year medical degree
           dates: 2014 — 2020
 
     - heading: Technical skills
       type: skills
       groups:
         - label: Languages
-          value: Python (4.5/5), JavaScript (3.5/5), PHP, C++
+          value: Python, JavaScript, PHP, C++
         - label: ML & AI
           value: PyTorch, TensorFlow, Keras, scikit-learn, LangChain, Ollama, ONNX
         - label: Data
-          value: SQL (4.5/5), Spark, Kafka, Airflow, DuckDB, MinIO, Pandas
+          value: SQL, Spark, Kafka, Airflow, DuckDB, MinIO, Pandas
         - label: Systems
-          value: Git (4.5/5), Linux, Docker, REST APIs, Gradio, Streamlit, FastAPI
+          value: Git, Linux, Docker, REST APIs, Gradio, Streamlit, FastAPI
 
     - heading: Certificates & training
       type: text

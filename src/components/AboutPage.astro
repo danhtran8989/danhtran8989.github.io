@@ -15,92 +15,472 @@ const aboutEntry = await getEntry('pages', 'about');
 if (!aboutEntry) throw new Error('Missing content entry: pages/about.md');
 
 const { Content: AboutBody } = await render(aboutEntry);
-const { title, lede, currently, principles } = aboutEntry.data as any;
+const {
+	title,
+	titleAlt,
+	lede,
+	heroFacts,
+	mission,
+	profile,
+	path: pathData,
+	turn,
+	expertise,
+	skills,
+	work,
+	certificates,
+	philosophy,
+	beyond,
+	contact,
+} = aboutEntry.data as any;
 ---
 
 <PageLayout
 	title={`About — ${site.name}`}
 	description={lede}
 	path={path}
+	bodyClass="page-about"
 	heroTitle={title}
 	lede={lede}
-	eyebrow="ABOUT / PROFILE"
+	eyebrow="BIOGRAPHY / ENCYCLOPEDIA"
+	note={titleAlt ? `Also published as ${titleAlt}` : undefined}
+	variant="article"
+	facts={heroFacts}
 >
-	<PageSection containerClass="container about-grid">
-		<div class="about-copy">
-				<p class="eyebrow">
-					<span class="eyebrow__dot" aria-hidden="true"></span>
-					About
-				</p>
-				<h2 class="about-display">A doctor's training, an engineer's toolkit.</h2>
-				<div class="about-body">
-					<AboutBody />
-				</div>
+	<div slot="hero-actions" class="hero-actions">
+		<a class="btn btn--outline" href="/cv">View CV</a>
+	</div>
+
+<PageSection sectionClass="mission-band" containerClass="container mission-band__inner">
+	<div class="mission-band__head">
+		<p class="eyebrow eyebrow--ink">
+			<span class="eyebrow__dot" aria-hidden="true"></span>
+			{mission.label}
+		</p>
+		<span class="mission-band__stamp">Summary</span>
+	</div>
+
+	<p class="mission-quote">{mission.quote}</p>
+	<p class="mission-body">{mission.body}</p>
+
+	<ul class="pillars" aria-label="Mission pillars">
+		{
+			mission.pillars.map((pillar) => (
+				<li class="pillar">
+					<span class="pillar__index">{pillar.index}</span>
+					<h2 class="pillar__title">{pillar.title}</h2>
+					<p class="pillar__copy">{pillar.description}</p>
+				</li>
+			))
+		}
+	</ul>
+</PageSection>
+
+<PageSection sectionClass="section profile-section" containerClass="container profile-grid">
+	<figure class="portrait surface-card">
+		<div class="portrait__frame">
+			<img src="/resume/avatar.jpg" alt="Portrait of Tran Pham Cong Danh" width="720" height="720" loading="eager" />
+			<div class="portrait__wash" aria-hidden="true"></div>
+		</div>
+		<figcaption class="portrait__caption">
+			<span class="portrait__name">{profile.name}</span>
+			<span class="portrait__meta">{profile.altName}</span>
+		</figcaption>
+		<p class="portrait__summary">{profile.summary}</p>
+	</figure>
+
+	<div class="profile-body">
+		<p class="eyebrow">
+			<span class="eyebrow__dot" aria-hidden="true"></span>
+			Profile
+		</p>
+		<h2 class="profile-title">Biographical details.</h2>
+
+		<dl class="fact-table">
+			{
+				profile.facts.map((fact) => (
+					<div class="fact-table__row">
+						<dt>{fact.label}</dt>
+						<dd>{fact.value}</dd>
+					</div>
+				))
+			}
+		</dl>
+
+		<ul class="profile-links" aria-label="Contact and profiles">
+			{
+				profile.links.map((link) => (
+					<li>
+						<a href={link.href} rel="noopener" title={link.label} aria-label={`${link.label} — ${link.text}`}>
+							<Icon name={link.icon} class="profile-links__icon" />
+							<span class="profile-links__text">{link.text}</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</PageSection>
+
+<PageSection
+	id="path"
+	sectionClass="section path-section"
+	containerClass="container"
+	eyebrow={pathData.eyebrow}
+	note={pathData.note}
+>
+	<h2 class="section-title">{pathData.title}</h2>
+
+	<ol class="timeline">
+		{
+			pathData.entries.map((entry, index) => (
+				<li class="timeline__item">
+					<div class="timeline__rail" aria-hidden="true">
+						<span class="timeline__dot"></span>
+						{index < pathData.entries.length - 1 && <span class="timeline__line"></span>}
+					</div>
+					<div class="timeline__card">
+						<div class="timeline__head">
+							<span class="timeline__period">{entry.period}</span>
+						</div>
+						<h3 class="timeline__degree">{entry.degree}</h3>
+						<p class="timeline__school">{entry.school}</p>
+						<p class="timeline__note">{entry.note}</p>
+					</div>
+				</li>
+			))
+		}
+	</ol>
+
+	<div class="turn">
+		<div class="turn__copy">
+			<p class="eyebrow">
+				<span class="eyebrow__dot" aria-hidden="true"></span>
+				{turn.eyebrow}
+			</p>
+			<h2 class="turn__title">{turn.title}</h2>
+			<div class="turn__body">
+				<p>{turn.body}</p>
 			</div>
+		</div>
+		<div class="turn__letter surface-card">
+			<p class="turn__letter-label">{turn.cardLabel ?? 'Biography'}</p>
+			<div class="turn__letter-body">
+				<AboutBody />
+			</div>
+		</div>
+	</div>
+</PageSection>
 
-			<aside class="currently surface-card" aria-labelledby="currently-title">
-				<div class="currently__head">
-					<span class="currently__chip">Currently</span>
-				</div>
+<PageSection
+	id="expertise"
+	sectionClass="section expertise-section"
+	containerClass="container"
+	eyebrow={expertise.eyebrow}
+	note={expertise.note}
+>
+	<h2 class="section-title">{expertise.title}</h2>
 
-				<p class="currently__title" id="currently-title">{currently.title}</p>
+	<ul class="expertise-grid">
+		{
+			expertise.items.map((item) => (
+				<li class="expertise-card surface-card">
+					<span class="expertise-card__index">{item.index}</span>
+					<h3 class="expertise-card__title">{item.title}</h3>
+					<p class="expertise-card__copy">{item.description}</p>
+					<ul class="expertise-card__tools">
+						{item.tools.map((tool) => <li class="chip">{tool}</li>)}
+					</ul>
+				</li>
+			))
+		}
+	</ul>
+</PageSection>
 
-				<div class="currently__foot">
-					<div class="currently__rule"></div>
-					<a class="currently__link" href="#principles">
-						{currently.link}
+<PageSection
+	id="skills"
+	sectionClass="section skills-section"
+	containerClass="container"
+	eyebrow={skills.eyebrow}
+	note={skills.note}
+>
+	<h2 class="section-title">{skills.title}</h2>
+
+	<ul class="skill-list">
+		{
+			skills.groups.map((group) => (
+				<li class="skill-row">
+					<span class="skill-row__label">{group.label}</span>
+					<span class="skill-row__detail">{group.detail}</span>
+				</li>
+			))
+		}
+	</ul>
+</PageSection>
+
+<PageSection
+	id="work"
+	sectionClass="section work-section"
+	containerClass="container"
+	eyebrow={work.eyebrow}
+	note={work.note}
+>
+	<div class="section-head">
+		<h2 class="section-title">{work.title}</h2>
+		<a class="link-arrow" href="/projects">
+			{work.linkLabel}
+			<Icon name="right" />
+		</a>
+	</div>
+
+	<ul class="work-list">
+		{
+			work.items.map((item, index) => (
+				<li>
+					<a class="work-row" href={item.href} target="_blank" rel="noopener">
+						<span class="work-row__index">{String(index + 1).padStart(2, '0')}</span>
+						<span class="work-row__body">
+							<span class="work-row__category">{item.category}</span>
+							<span class="work-row__title">{item.title}</span>
+							<span class="work-row__copy">{item.description}</span>
+						</span>
+						<span class="work-row__arrow">
+							<Icon name="right" />
+						</span>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</PageSection>
+
+<PageSection
+	id="certificates"
+	sectionClass="section certificates-section"
+	containerClass="container"
+	eyebrow={certificates.eyebrow}
+	note={certificates.note}
+>
+	<div class="section-head">
+		<h2 class="section-title">{certificates.title}</h2>
+		<a class="link-arrow" href="/certificates">
+			{certificates.linkLabel}
+			<Icon name="right" />
+		</a>
+	</div>
+
+	<ul class="cert-list">
+		{
+			certificates.items.map((item) => (
+				<li>
+					<a class="cert-row" href={item.href} target="_blank" rel="noopener">
+						<span class="cert-row__body">
+							<span class="cert-row__title">{item.title}</span>
+							<span class="cert-row__meta">
+								{item.provider} · {item.date}
+							</span>
+						</span>
 						<Icon name="right" />
 					</a>
-				</div>
-			</aside>
-	</PageSection>
+				</li>
+			))
+		}
+	</ul>
+</PageSection>
 
-	<PageSection
-		id="principles"
-		sectionClass="section section--tight"
-		eyebrow="Operating principles"
-		note="How the work gets made"
-	>
-		<ul class="principles">
-				{
-					principles.map((item) => (
-						<li class="principle surface-card">
-							<span class="principle__index">Principle {item.index}</span>
-							<div>
-								<h2 class="principle__title">{item.title}</h2>
-								<p class="principle__copy">{item.description}</p>
-							</div>
-						</li>
-					))
-				}
-			</ul>
-	</PageSection>
+<PageSection sectionClass="philosophy-band" containerClass="container philosophy-band__inner">
+	<p class="eyebrow eyebrow--ink">
+		<span class="eyebrow__dot" aria-hidden="true"></span>
+		Philosophy
+	</p>
+	<p class="philosophy-quote">{philosophy.quote}</p>
+	<p class="philosophy-attr">{philosophy.attribution}</p>
+</PageSection>
+
+<PageSection
+	id="beyond"
+	sectionClass="section beyond-section"
+	containerClass="container"
+	eyebrow={beyond.eyebrow}
+>
+	<h2 class="section-title">{beyond.title}</h2>
+	<ul class="beyond-grid">
+		{
+			beyond.items.map((item) => (
+				<li class="beyond-card">
+					<h3 class="beyond-card__title">{item.title}</h3>
+					<p class="beyond-card__copy">{item.description}</p>
+				</li>
+			))
+		}
+	</ul>
+</PageSection>
+
+<PageSection sectionClass="section contact-section" containerClass="container">
+	<div class="contact-card surface-card">
+		<div class="contact-card__copy">
+			<p class="eyebrow">
+				<span class="eyebrow__dot" aria-hidden="true"></span>
+				{contact.eyebrow}
+			</p>
+			<h2 class="contact-card__title">{contact.title}</h2>
+			<p class="contact-card__body">{contact.body}</p>
+		</div>
+		<div class="contact-card__actions">
+			<a class="btn" href={contact.primaryHref}>
+				{contact.primaryLabel}
+				<Icon name="right" />
+			</a>
+			<a class="btn btn--outline" href={contact.secondaryHref}>{contact.secondaryLabel}</a>
+		</div>
+	</div>
+</PageSection>
 </PageLayout>
 
 <style>
-	:global(.about-grid) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.8fr); gap: clamp(36px, 5vw, 80px); align-items: start; }
-	.about-display { margin-top: 18px; max-width: 16ch; font-size: clamp(34px, 4.4vw, 58px); font-weight: 800; line-height: 1.02; letter-spacing: -0.045em; }
-	.about-body { margin-top: clamp(24px, 3vw, 36px); max-width: 58ch; font-size: clamp(16px, 1.25vw, 17.5px); line-height: 1.7; color: var(--muted); }
-	.about-body :global(p + p) { margin-top: 1.2em; }
+	.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-	.currently { padding: clamp(22px, 2.4vw, 30px); display: flex; flex-direction: column; gap: 18px; }
-	.currently__head { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-	.currently__chip { display: inline-block; padding: 4px 10px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-deep); font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
-	.currently__title { font-family: var(--font-display); font-size: clamp(22px, 2.2vw, 30px); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; }
-	.currently__eyebrow { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-	.currently__rule { height: 1px; margin-bottom: 6px; background: var(--line); }
-	.currently__link { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-deep); transition: gap 140ms ease; }
-	.currently__link:hover { gap: 12px; }
-	.currently__link .arrow { width: 13px; height: 13px; }
+	/* Mission */
+	:global(.mission-band) {
+		padding-block: clamp(44px, 6vw, 76px);
+		background:
+			radial-gradient(120% 140% at 0% 0%, var(--aurora-1), transparent 58%),
+			var(--surface-2);
+		border-block: 1px solid var(--line);
+	}
+	:global(.mission-band__inner) { display: grid; }
+	.mission-band__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+	.mission-band__stamp { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+	.mission-quote { margin-top: clamp(24px, 3vw, 38px); max-width: 30ch; font-family: var(--font-display); font-size: clamp(30px, 4.4vw, 56px); font-weight: 700; font-style: italic; line-height: 1.06; letter-spacing: -0.045em; }
+	.mission-body { margin-top: clamp(20px, 2.4vw, 28px); max-width: 66ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.7; color: var(--muted); }
+	.pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); margin-top: clamp(30px, 4vw, 46px); }
+	.pillar { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line-strong); }
+	.pillar__index { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; color: var(--accent-deep); }
+	.pillar__title { margin-top: 6px; font-size: clamp(18px, 1.7vw, 21px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+	.pillar__copy { font-size: 14px; line-height: 1.6; color: var(--muted); }
 
-	.principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
-	.principle { padding: 20px; display: flex; flex-direction: column; gap: 24px; min-height: 180px; }
-	.principle__index { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-	.principle__title { font-size: clamp(18px, 1.8vw, 22px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
-	.principle__copy { margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+	/* Profile */
+	:global(.profile-grid) { display: grid; grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1.22fr); gap: clamp(28px, 4.4vw, 64px); align-items: start; }
+	.portrait { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+	.portrait__frame { position: relative; overflow: hidden; border-radius: var(--radius-sm); background: var(--surface-3); }
+	.portrait__frame img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
+	.portrait__wash { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 52%, rgba(49, 17, 110, 0.4) 100%); }
+	.portrait__caption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--font-mono); }
+	.portrait__name { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
+	.portrait__meta { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+	.portrait__summary { padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.6; color: var(--muted); }
+
+	.profile-title { margin-top: 14px; max-width: 18ch; font-size: clamp(28px, 3.4vw, 44px); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; }
+	.fact-table { margin-top: 26px; border-top: 1px solid var(--line); }
+	.fact-table__row { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 18px; padding: 11px 0; border-bottom: 1px solid var(--line-subtle); }
+	.fact-table dt { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+	.fact-table dd { font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+	.profile-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
+	.profile-links a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--glass); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--ink); transition: border-color 130ms ease, background-color 130ms ease, color 130ms ease; }
+	.profile-links a:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-deep); }
+	.profile-links :global(.profile-links__icon) { flex: none; width: 14px; height: 14px; color: var(--accent-deep); }
+	.profile-links__text { text-transform: none; letter-spacing: 0.02em; }
+
+	/* Path */
+	:global(.path-section) { border-top: 1px solid var(--line); }
+	.timeline { margin-top: clamp(26px, 3vw, 40px); display: grid; gap: 0; }
+	.timeline__item { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 20px; }
+	.timeline__rail { position: relative; display: flex; flex-direction: column; align-items: center; }
+	.timeline__dot { width: 9px; height: 9px; margin-top: 24px; border-radius: 50%; background: var(--accent); }
+	.timeline__line { flex: 1; width: 1px; margin-block: 6px; background: var(--line); }
+	.timeline__card { margin-bottom: 16px; padding: clamp(18px, 2.2vw, 26px); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+	.timeline__head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+	.timeline__period { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+	.timeline__degree { margin-top: 12px; font-size: clamp(19px, 2vw, 24px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+	.timeline__school { margin-top: 4px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; color: var(--muted); }
+	.timeline__note { margin-top: 10px; max-width: 62ch; font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+
+	.turn { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(26px, 4vw, 56px); margin-top: clamp(38px, 5vw, 64px); align-items: start; }
+	.turn__title { margin-top: 14px; max-width: 20ch; font-size: clamp(26px, 3.2vw, 40px); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; }
+	.turn__body { margin-top: 18px; max-width: 58ch; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.7; color: var(--muted); }
+	.turn__letter { padding: clamp(20px, 2.6vw, 30px); }
+	.turn__letter-label { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-deep); }
+	.turn__letter-body { margin-top: 14px; font-size: clamp(15px, 1.1vw, 16.5px); line-height: 1.7; color: var(--muted); }
+	.turn__letter-body :global(p + p) { margin-top: 1em; }
+
+	/* Expertise */
+	:global(.expertise-section) { background: var(--surface-2); border-block: 1px solid var(--line); }
+	.expertise-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.8vw, 20px); margin-top: clamp(24px, 3vw, 36px); }
+	.expertise-card { padding: 20px; display: flex; flex-direction: column; }
+	.expertise-card__index { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; color: var(--accent-deep); }
+	.expertise-card__title { margin-top: 14px; font-size: clamp(17px, 1.6vw, 20px); font-weight: 700; letter-spacing: -0.02em; }
+	.expertise-card__copy { margin-top: 8px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+	.expertise-card__tools { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 18px; }
+
+	/* Skills */
+	.skill-list { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(24px, 3vw, 36px); border-top: 1px solid var(--line); }
+	.skill-row { display: grid; grid-template-columns: minmax(160px, 220px) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); padding: 13px 0; border-bottom: 1px solid var(--line-subtle); }
+	.skill-row__label { padding-top: 3px; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+	.skill-row__detail { font-size: 14px; line-height: 1.55; color: var(--ink); }
+
+	/* Work */
+	:global(.work-section) { border-top: 1px solid var(--line); }
+	.work-list { margin-top: clamp(22px, 3vw, 32px); border-top: 1px solid var(--line-strong); }
+	.work-list li + li { border-top: 1px solid var(--line); }
+	.work-row { display: grid; grid-template-columns: 54px minmax(0, 1fr) 28px; gap: 18px; align-items: start; padding: clamp(18px, 2.4vw, 26px) 10px; margin-inline: -10px; border-radius: var(--radius-sm); transition: background-color 130ms ease; }
+	.work-row:hover { background: var(--accent-soft); }
+	.work-row__index { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted-2); }
+	.work-row__category { display: block; font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-deep); }
+	.work-row__title { display: block; margin-top: 6px; font-size: clamp(19px, 2vw, 24px); font-weight: 700; line-height: 1.15; letter-spacing: -0.025em; }
+	.work-row__copy { display: block; margin-top: 8px; max-width: 72ch; font-size: 14px; line-height: 1.6; color: var(--muted); }
+	.work-row__arrow { display: flex; justify-content: flex-end; padding-top: 6px; color: var(--muted); transition: color 130ms ease, transform 130ms ease; }
+	.work-row__arrow :global(.arrow) { width: 18px; height: 18px; }
+	.work-row:hover .work-row__arrow { color: var(--accent-deep); transform: translate(2px, -2px); }
+	:global(.work-section .section-head) { align-items: end; }
+
+	/* Certificates */
+	.cert-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); margin-top: clamp(20px, 2.6vw, 30px); border-top: 1px solid var(--line); }
+	.cert-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--line-subtle); transition: color 130ms ease; }
+	.cert-row__title { display: block; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+	.cert-row__meta { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+	.cert-row :global(.arrow) { width: 14px; height: 14px; flex-shrink: 0; color: var(--muted-2); transition: transform 130ms ease, color 130ms ease; }
+	.cert-row:hover { color: var(--accent-deep); }
+	.cert-row:hover :global(.arrow) { transform: translate(2px, -2px); color: var(--accent-deep); }
+
+	/* Philosophy */
+	:global(.philosophy-band) {
+		padding-block: clamp(54px, 7vw, 96px);
+		text-align: center;
+		background:
+			radial-gradient(90% 120% at 50% 0%, var(--aurora-2), transparent 62%),
+			var(--panel);
+		color: var(--on-panel);
+	}
+	:global(.philosophy-band__inner) { display: grid; justify-items: center; }
+	:global(.philosophy-band .eyebrow) { color: var(--panel-muted); }
+	:global(.philosophy-band .eyebrow__dot) { background: var(--panel-accent); }
+	.philosophy-quote { margin-top: 22px; max-width: 22ch; font-size: clamp(28px, 4.2vw, 54px); font-weight: 700; font-style: italic; line-height: 1.1; letter-spacing: -0.04em; color: var(--on-panel); }
+	.philosophy-attr { margin-top: 22px; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--panel-muted); }
+
+	/* Beyond */
+	.beyond-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 40px); margin-top: clamp(22px, 3vw, 32px); }
+	.beyond-card { padding-top: 16px; border-top: 1px solid var(--line-strong); }
+	.beyond-card__title { font-size: clamp(17px, 1.6vw, 20px); font-weight: 700; letter-spacing: -0.02em; }
+	.beyond-card__copy { margin-top: 8px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+
+	/* Contact */
+	:global(.contact-section) { border-top: 1px solid var(--line); }
+	.contact-card { display: flex; align-items: end; justify-content: space-between; gap: clamp(24px, 4vw, 56px); flex-wrap: wrap; padding: clamp(26px, 4vw, 44px); }
+	.contact-card__copy { max-width: 56ch; }
+	.contact-card__title { margin-top: 14px; font-size: clamp(26px, 3.4vw, 42px); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; }
+	.contact-card__body { margin-top: 12px; font-size: 15px; line-height: 1.65; color: var(--muted); }
+	.contact-card__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 	@media (max-width: 900px) {
-		:global(.about-grid) { grid-template-columns: minmax(0, 1fr); }
-		.principles { grid-template-columns: minmax(0, 1fr); }
+		:global(.profile-grid), .turn { grid-template-columns: minmax(0, 1fr); }
+		.expertise-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.pillars, .beyond-grid { grid-template-columns: minmax(0, 1fr); }
+		.skill-list, .cert-list { grid-template-columns: minmax(0, 1fr); }
+	}
+	@media (max-width: 640px) {
+		.expertise-grid { grid-template-columns: minmax(0, 1fr); }
+		.fact-table__row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+		.skill-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+		.work-row { grid-template-columns: 34px minmax(0, 1fr); }
+		.work-row__arrow { display: none; }
 	}
 </style>

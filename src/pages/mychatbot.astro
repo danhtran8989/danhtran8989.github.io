@@ -1,0 +1,1518 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageSection from '../components/PageSection.astro';
+import { site } from '../data/site';
+---
+
+<PageLayout
+	title={`Chatbot — ${site.name}`}
+	description="A dummy ChatGPT-style chat interface: sidebar, composer, file and photo attach, web search, image creation, and deep search, with no model behind it."
+	path="/mychatbot"
+	hero={false}
+>
+	<PageSection sectionClass="gpt-section" containerClass="container">
+		<div class="gpt" data-gpt>
+			<aside class="gpt__sidebar" id="gpt-sidebar" aria-label="Chat history">
+				<div class="gpt__sidebar-head">
+					<button class="gpt-new" type="button" data-chat-reset>
+						<span class="gpt-new__mark" aria-hidden="true">+</span>
+						New chat
+					</button>
+					<button class="gpt-icon gpt__sidebar-close" type="button" data-sidebar-close aria-label="Close sidebar">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+					</button>
+				</div>
+
+				<label class="gpt__search">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
+					<span class="sr-only">Search chats</span>
+					<input type="search" placeholder="Search chats" data-search />
+				</label>
+
+				<nav class="gpt__history" data-history>
+					<p class="gpt__history-label">Today</p>
+					<button class="gpt__history-item is-active" type="button">Dummy model console</button>
+					<button class="gpt__history-item" type="button">Vietnamese retrieval notes</button>
+					<p class="gpt__history-label">Previous 7 days</p>
+					<button class="gpt__history-item" type="button">Speech pipeline questions</button>
+					<button class="gpt__history-item" type="button">Contact and CV</button>
+				</nav>
+
+				<div class="gpt__profile">
+					<span class="gpt__profile-avatar" aria-hidden="true">CD</span>
+					<span class="gpt__profile-name">Tran Pham Cong Danh</span>
+					<span class="gpt__profile-plan">Demo</span>
+				</div>
+			</aside>
+
+			<div class="gpt__main">
+				<header class="gpt__topbar">
+					<button class="gpt-icon gpt__menu" type="button" data-sidebar-toggle aria-label="Open sidebar" aria-expanded="false">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+					</button>
+					<button class="gpt__model" type="button">
+						DummyGPT
+						<span class="gpt__model-sub">dummy-v1</span>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+					</button>
+					<span class="gpt__topbar-note">scripted · no model</span>
+				</header>
+
+				<div
+					class="gpt__log"
+					id="chat-log"
+					role="log"
+					aria-live="polite"
+					aria-label="Chat transcript"
+					data-chat-log
+				>
+					<div class="gpt__welcome" data-welcome>
+						<span class="gpt__welcome-mark" aria-hidden="true">✦</span>
+						<h2 class="gpt__welcome-title">What can I help with?</h2>
+						<p class="gpt__welcome-copy">Ask about education, skills, projects, or contact details. The answers are scripted, not generated.</p>
+					</div>
+				</div>
+
+				<div class="gpt__composer-wrap">
+					<div class="gpt__tools" data-tools hidden></div>
+					<div class="gpt__attachments" data-attachments hidden></div>
+
+					<form class="gpt__composer" data-chat-form>
+						<div class="gpt-attach">
+							<button
+								class="gpt__composer-btn"
+								type="button"
+								title="Add files, search, or create"
+								aria-label="Add files, search, or create"
+								aria-haspopup="menu"
+								aria-expanded="false"
+								data-attach
+							>
+								<span aria-hidden="true">+</span>
+							</button>
+
+							<div class="gpt-menu" role="menu" aria-label="Composer tools" data-menu hidden>
+								<button class="gpt-menu__item" type="button" role="menuitem" data-action="files">
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg>
+									Upload file(s)
+								</button>
+								<button class="gpt-menu__item" type="button" role="menuitem" data-action="photos">
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="m4 18 5-5 4 4 3-3 4 4"></path></svg>
+									Add photo(s)
+								</button>
+								<button class="gpt-menu__item" type="button" role="menuitem" data-action="web">
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.4 2.5 3.6 5.6 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.6-3.6-9S9.6 5.5 12 3"></path></svg>
+									Web search
+								</button>
+								<button class="gpt-menu__item" type="button" role="menuitem" data-action="image">
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"></path><circle cx="12" cy="12" r="3.4"></circle></svg>
+									Create image
+								</button>
+								<button class="gpt-menu__item" type="button" role="menuitem" data-action="deep">
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path><path d="M8 11h6M11 8v6"></path></svg>
+									Deep search
+								</button>
+							</div>
+						</div>
+
+						<input type="file" multiple hidden data-file-input tabindex="-1" />
+						<input type="file" accept="image/*" multiple hidden data-image-input tabindex="-1" />
+
+						<label class="sr-only" for="chat-input">Message</label>
+						<textarea
+							class="gpt__input"
+							id="chat-input"
+							name="message"
+							rows="1"
+							placeholder="Message DummyGPT"
+							autocomplete="off"
+							data-chat-input></textarea>
+
+						<button
+							class="gpt__composer-btn"
+							type="button"
+							title="Voice input"
+							aria-label="Voice input"
+							aria-pressed="false"
+							data-mic
+						>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<rect x="9" y="3" width="6" height="11" rx="3"></rect>
+								<path d="M5 11a7 7 0 0 0 14 0"></path>
+								<path d="M12 18v3"></path>
+								<path d="M8 21h8"></path>
+							</svg>
+						</button>
+
+						<button class="gpt__send" type="submit" aria-label="Send message" data-send>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M12 19V5"></path>
+								<path d="m5 12 7-7 7 7"></path>
+							</svg>
+						</button>
+					</form>
+
+					<div class="gpt__suggest" data-suggest>
+						<button type="button" data-chat-suggest="Where did you study?">Where did you study?</button>
+						<button type="button" data-chat-suggest="What is your tech stack?">Tech stack</button>
+						<button type="button" data-chat-suggest="Show me a project">Show a project</button>
+						<button type="button" data-chat-suggest="How can I contact you?">Contact</button>
+					</div>
+
+					<p class="gpt__disclaimer">
+						DummyGPT is a demo. It is not a model, files are never uploaded, and the
+						microphone does not record.
+						<span class="gpt__state" data-state aria-live="polite"></span>
+					</p>
+				</div>
+			</div>
+		</div>
+	</PageSection>
+</PageLayout>
+
+<style>
+	:global(.gpt-section) {
+		padding-block: clamp(20px, 3vw, 36px) clamp(36px, 4.5vw, 60px);
+	}
+
+	.gpt {
+		display: grid;
+		grid-template-columns: 248px minmax(0, 1fr);
+		height: min(76vh, 700px);
+		min-height: 520px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		overflow: hidden;
+	}
+
+	/* Sidebar */
+	.gpt__sidebar {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		padding: 10px;
+		border-right: 1px solid var(--line);
+		background: var(--surface-2);
+	}
+
+	.gpt__sidebar-head {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.gpt-new {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+		flex: 1;
+		padding: 9px 10px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		background: var(--surface);
+		font-family: var(--font-sans);
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--ink);
+		cursor: pointer;
+		transition: border-color 140ms ease, background-color 140ms ease;
+	}
+
+	.gpt-new:hover {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+
+	.gpt-new__mark {
+		font-size: 16px;
+		line-height: 1;
+		color: var(--accent-deep);
+	}
+
+	.gpt-icon {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 32px;
+		height: 32px;
+		border: 1px solid transparent;
+		border-radius: var(--radius-sm);
+		background: transparent;
+		color: var(--muted);
+		cursor: pointer;
+		transition: background-color 140ms ease, color 140ms ease;
+	}
+
+	.gpt-icon svg {
+		width: 16px;
+		height: 16px;
+	}
+
+	.gpt-icon:hover {
+		background: var(--accent-soft);
+		color: var(--accent-deep);
+	}
+
+	.gpt__sidebar-close {
+		display: none;
+	}
+
+	.gpt__search {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 9px;
+		padding: 0 9px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		background: var(--surface);
+		color: var(--muted-2);
+	}
+
+	.gpt__search svg {
+		width: 14px;
+		height: 14px;
+		flex: none;
+	}
+
+	.gpt__search input {
+		width: 100%;
+		min-width: 0;
+		padding: 8px 0;
+		border: 0;
+		background: transparent;
+		font: inherit;
+		font-size: 13px;
+		color: var(--ink);
+	}
+
+	.gpt__search input:focus {
+		outline: none;
+	}
+
+	.gpt__history {
+		flex: 1;
+		min-height: 0;
+		margin-top: 12px;
+		overflow-y: auto;
+	}
+
+	.gpt__history-label {
+		margin: 12px 4px 4px;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted-2);
+	}
+
+	.gpt__history-item {
+		display: block;
+		width: 100%;
+		padding: 8px 9px;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: transparent;
+		font-family: var(--font-sans);
+		font-size: 13px;
+		text-align: left;
+		color: var(--muted);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		cursor: pointer;
+		transition: background-color 140ms ease, color 140ms ease;
+	}
+
+	.gpt__history-item:hover {
+		background: var(--accent-soft);
+		color: var(--accent-deep);
+	}
+
+	.gpt__history-item.is-active {
+		background: var(--accent-soft);
+		color: var(--accent-deep);
+		font-weight: 600;
+	}
+
+	.gpt__history-item[hidden] {
+		display: none;
+	}
+
+	.gpt__profile {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 6px 2px;
+		border-top: 1px solid var(--line);
+		font-size: 12px;
+		color: var(--ink);
+	}
+
+	.gpt__profile-avatar {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 26px;
+		height: 26px;
+		border-radius: 50%;
+		background: var(--accent);
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 700;
+		color: var(--accent-ink);
+	}
+
+	.gpt__profile-name {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.gpt__profile-plan {
+		margin-left: auto;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--muted-2);
+	}
+
+	/* Main */
+	.gpt__main {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		min-height: 0;
+	}
+
+	.gpt__topbar {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 12px;
+		border-bottom: 1px solid var(--line-subtle);
+	}
+
+	.gpt__menu {
+		display: none;
+	}
+
+	.gpt__model {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 5px 8px;
+		border: 1px solid transparent;
+		border-radius: var(--radius-sm);
+		background: transparent;
+		font-family: var(--font-sans);
+		font-size: 14px;
+		font-weight: 700;
+		color: var(--ink);
+		cursor: default;
+	}
+
+	.gpt__model svg {
+		width: 12px;
+		height: 12px;
+		color: var(--muted-2);
+	}
+
+	.gpt__model-sub {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted-2);
+	}
+
+	.gpt__topbar-note {
+		margin-left: auto;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted-2);
+	}
+
+	.gpt__log {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		padding: clamp(18px, 3vw, 34px) clamp(16px, 4vw, 52px) 12px;
+		scroll-behavior: smooth;
+	}
+
+	.gpt__welcome {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		height: 100%;
+		min-height: 240px;
+		text-align: center;
+	}
+
+	.gpt__welcome[hidden] {
+		display: none;
+	}
+
+	.gpt__welcome-mark {
+		display: grid;
+		place-items: center;
+		width: 42px;
+		height: 42px;
+		border: 1px solid var(--line);
+		border-radius: 50%;
+		background: var(--surface-2);
+		font-size: 18px;
+		color: var(--accent-deep);
+	}
+
+	.gpt__welcome-title {
+		margin-top: 16px;
+		font-size: clamp(24px, 3.4vw, 34px);
+		font-weight: 600;
+		letter-spacing: -0.03em;
+	}
+
+	.gpt__welcome-copy {
+		max-width: 46ch;
+		margin-top: 8px;
+		font-size: 13.5px;
+		line-height: 1.6;
+		color: var(--muted);
+	}
+
+	:global(.gpt-msg) {
+		display: grid;
+		grid-template-columns: 30px minmax(0, 1fr);
+		gap: 12px;
+		width: 100%;
+		max-width: 760px;
+		margin: 0 auto 22px;
+	}
+
+	:global(.gpt-msg--user) {
+		margin-left: auto;
+		grid-template-columns: minmax(0, 1fr) 30px;
+	}
+
+	:global(.gpt-msg--user .gpt-msg__avatar) {
+		grid-column: 2;
+		grid-row: 1;
+	}
+
+	:global(.gpt-msg--user .gpt-msg__body) {
+		grid-column: 1;
+		grid-row: 1;
+		text-align: right;
+	}
+
+	:global(.gpt-msg__avatar) {
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		border: 1px solid var(--line);
+		background: var(--surface-2);
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		color: var(--accent-deep);
+	}
+
+	:global(.gpt-msg--user .gpt-msg__avatar) {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--accent-ink);
+	}
+
+	:global(.gpt-msg__body) {
+		min-width: 0;
+		padding-top: 4px;
+	}
+
+	:global(.gpt-msg__role) {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted-2);
+	}
+
+	:global(.gpt-msg__text) {
+		margin: 4px 0 0;
+		font-size: 14.5px;
+		line-height: 1.65;
+		color: var(--ink);
+		white-space: pre-line;
+	}
+
+	:global(.gpt-msg--user .gpt-msg__text) {
+		display: inline-block;
+		padding: 9px 14px;
+		border-radius: 18px 18px 4px 18px;
+		background: var(--surface-2);
+		border: 1px solid var(--line-subtle);
+		text-align: left;
+	}
+
+	:global(.gpt-msg__files) {
+		display: block;
+		margin-top: 6px;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		color: var(--muted);
+	}
+
+	:global(.gpt-msg--user .gpt-msg__files) {
+		text-align: right;
+	}
+
+	:global(.gpt-msg__thumbs) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-top: 8px;
+	}
+
+	:global(.gpt-msg__thumb) {
+		width: 64px;
+		height: 64px;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--line);
+		object-fit: cover;
+		background: var(--surface-2);
+	}
+
+	:global(.gpt-typing) {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 8px;
+		padding: 8px 10px;
+		border: 1px solid var(--line-subtle);
+		border-radius: 14px;
+		background: var(--surface-2);
+		font-family: var(--font-mono);
+		font-size: 9px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	:global(.gpt-typing span) {
+		width: 5px;
+		height: 5px;
+		border-radius: 50%;
+		background: var(--muted);
+		animation: gpt-blink 1.1s infinite ease-in-out;
+	}
+
+	:global(.gpt-typing span:nth-child(2)) { animation-delay: 0.15s; }
+	:global(.gpt-typing span:nth-child(3)) { animation-delay: 0.3s; }
+
+	@keyframes gpt-blink {
+		0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+		40% { opacity: 1; transform: translateY(-2px); }
+	}
+
+	:global(.gpt-img) {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		width: min(100%, 320px);
+		aspect-ratio: 1;
+		margin-top: 6px;
+		padding: 14px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-md);
+		background:
+			radial-gradient(90% 120% at 18% 12%, var(--aurora-1), transparent 60%),
+			radial-gradient(80% 100% at 88% 82%, var(--accent-soft), transparent 62%),
+			linear-gradient(150deg, var(--surface-2), var(--surface));
+		color: var(--ink);
+	}
+
+	:global(.gpt-img__top),
+	:global(.gpt-img__bottom) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	:global(.gpt-img__glyph) {
+		align-self: center;
+		font-size: 44px;
+		line-height: 1;
+		color: var(--accent-deep);
+	}
+
+	/* Composer */
+	.gpt__composer-wrap {
+		flex: none;
+		padding: 8px clamp(16px, 4vw, 52px) 10px;
+	}
+
+	.gpt__tools,
+	.gpt__attachments {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		max-width: 760px;
+		margin: 0 auto 8px;
+	}
+
+	.gpt__tools[hidden],
+	.gpt__attachments[hidden] {
+		display: none;
+	}
+
+	:global(.gpt-tool) {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 8px;
+		border: 1px solid var(--accent);
+		border-radius: 999px;
+		background: var(--accent-soft);
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--accent-deep);
+	}
+
+	:global(.gpt-tool__remove) {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		font: inherit;
+		line-height: 1;
+		color: inherit;
+		cursor: pointer;
+	}
+
+	:global(.gpt-file) {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		padding: 4px 8px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-xs);
+		background: var(--surface-2);
+		font-family: var(--font-mono);
+		font-size: 10px;
+		color: var(--ink);
+	}
+
+	:global(.gpt-file__thumb) {
+		width: 18px;
+		height: 18px;
+		border-radius: 3px;
+		object-fit: cover;
+		border: 1px solid var(--line);
+	}
+
+	:global(.gpt-file__size) {
+		color: var(--muted-2);
+	}
+
+	:global(.gpt-file__remove) {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		font: inherit;
+		line-height: 1;
+		color: var(--muted);
+		cursor: pointer;
+	}
+
+	:global(.gpt-file__remove:hover) {
+		color: var(--accent-deep);
+	}
+
+	.gpt__composer {
+		display: flex;
+		align-items: flex-end;
+		gap: 6px;
+		max-width: 760px;
+		margin-inline: auto;
+		padding: 8px 8px 8px 10px;
+		border: 1px solid var(--line);
+		border-radius: 24px;
+		background: var(--surface);
+		box-shadow: var(--shadow-sm);
+		transition: border-color 140ms ease;
+	}
+
+	.gpt__composer:focus-within {
+		border-color: var(--accent);
+	}
+
+	.gpt-attach {
+		position: relative;
+		flex: none;
+	}
+
+	.gpt__composer-btn {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 32px;
+		height: 32px;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: var(--ink);
+		font-size: 18px;
+		line-height: 1;
+		cursor: pointer;
+		transition: background-color 140ms ease, color 140ms ease;
+	}
+
+	.gpt__composer-btn svg {
+		width: 17px;
+		height: 17px;
+	}
+
+	.gpt__composer-btn:hover {
+		background: var(--accent-soft);
+		color: var(--accent-deep);
+	}
+
+	.gpt__composer-btn.is-listening {
+		background: var(--accent);
+		color: var(--accent-ink);
+		animation: gpt-pulse 1.2s infinite ease-in-out;
+	}
+
+	@keyframes gpt-pulse {
+		0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); }
+		50% { box-shadow: 0 0 0 6px var(--accent-soft); }
+	}
+
+	/* Plus menu */
+	.gpt-menu {
+		position: absolute;
+		bottom: calc(100% + 8px);
+		left: 0;
+		z-index: 30;
+		min-width: 208px;
+		padding: 5px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		box-shadow: 0 18px 44px rgba(15, 10, 26, 0.18);
+	}
+
+	.gpt-menu[hidden] {
+		display: none;
+	}
+
+	.gpt-menu__item {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		width: 100%;
+		padding: 8px 9px;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: transparent;
+		font-family: var(--font-sans);
+		font-size: 13px;
+		text-align: left;
+		color: var(--ink);
+		cursor: pointer;
+		transition: background-color 140ms ease, color 140ms ease;
+	}
+
+	.gpt-menu__item svg {
+		width: 16px;
+		height: 16px;
+		flex: none;
+		color: var(--muted);
+	}
+
+	.gpt-menu__item:hover {
+		background: var(--accent-soft);
+		color: var(--accent-deep);
+	}
+
+	.gpt-menu__item:hover svg {
+		color: var(--accent-deep);
+	}
+
+	.gpt-menu__item.is-active {
+		background: var(--accent-soft);
+		color: var(--accent-deep);
+		font-weight: 600;
+	}
+
+	.gpt-menu__item.is-active::after {
+		margin-left: auto;
+		content: 'ON';
+		font-family: var(--font-mono);
+		font-size: 8px;
+		letter-spacing: 0.1em;
+		color: var(--accent-deep);
+	}
+
+	.gpt__input {
+		flex: 1;
+		min-width: 0;
+		min-height: 32px;
+		max-height: 140px;
+		padding: 7px 2px;
+		border: 0;
+		background: transparent;
+		font: inherit;
+		font-size: 14px;
+		line-height: 1.45;
+		color: var(--ink);
+		resize: none;
+	}
+
+	.gpt__input::placeholder {
+		color: var(--muted-2);
+	}
+
+	.gpt__input:focus {
+		outline: none;
+	}
+
+	.gpt__send {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 32px;
+		height: 32px;
+		border: 0;
+		border-radius: 50%;
+		background: var(--ink);
+		color: var(--surface);
+		cursor: pointer;
+		transition: opacity 140ms ease, transform 140ms ease;
+	}
+
+	.gpt__send svg {
+		width: 15px;
+		height: 15px;
+	}
+
+	.gpt__send:hover {
+		transform: translateY(-1px);
+	}
+
+	.gpt__send:disabled {
+		opacity: 0.35;
+		cursor: default;
+		transform: none;
+	}
+
+	.gpt__composer-btn:focus-visible,
+	.gpt__send:focus-visible,
+	.gpt-new:focus-visible,
+	.gpt-icon:focus-visible,
+	.gpt-menu__item:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
+
+	.gpt__suggest {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 6px;
+		max-width: 760px;
+		margin: 10px auto 0;
+	}
+
+	.gpt__suggest[hidden] {
+		display: none;
+	}
+
+	.gpt__suggest button {
+		padding: 6px 11px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: transparent;
+		font-family: var(--font-sans);
+		font-size: 12px;
+		color: var(--muted);
+		cursor: pointer;
+		transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+	}
+
+	.gpt__suggest button:hover {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		color: var(--accent-deep);
+	}
+
+	.gpt__disclaimer {
+		max-width: 760px;
+		margin: 8px auto 0;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		line-height: 1.6;
+		letter-spacing: 0.03em;
+		text-align: center;
+		color: var(--muted-2);
+	}
+
+	.gpt__state {
+		color: var(--accent-deep);
+	}
+
+	@media (max-width: 760px) {
+		.gpt {
+			grid-template-columns: minmax(0, 1fr);
+			height: min(78vh, 640px);
+		}
+
+		.gpt__sidebar {
+			position: absolute;
+			z-index: 20;
+			inset-block: 0;
+			inset-inline-start: 0;
+			width: min(84vw, 280px);
+			transform: translateX(-102%);
+			transition: transform 180ms ease;
+			box-shadow: 0 18px 60px rgba(15, 10, 26, 0.18);
+		}
+
+		.gpt.is-sidebar-open .gpt__sidebar {
+			transform: translateX(0);
+		}
+
+		.gpt__sidebar-close,
+		.gpt__menu {
+			display: grid;
+		}
+
+		.gpt__topbar-note {
+			display: none;
+		}
+
+		.gpt__log {
+			padding-inline: 16px;
+		}
+
+		.gpt__composer-wrap {
+			padding-inline: 12px;
+		}
+	}
+</style>
+
+<script>
+	const shell = document.querySelector<HTMLElement>('[data-gpt]');
+	const log = document.querySelector<HTMLElement>('[data-chat-log]');
+	const form = document.querySelector<HTMLFormElement>('[data-chat-form]');
+	const input = document.querySelector<HTMLTextAreaElement>('[data-chat-input]');
+	const reset = document.querySelector<HTMLButtonElement>('[data-chat-reset]');
+	const attach = document.querySelector<HTMLButtonElement>('[data-attach]');
+	const fileInput = document.querySelector<HTMLInputElement>('[data-file-input]');
+	const imageInput = document.querySelector<HTMLInputElement>('[data-image-input]');
+	const attachmentsBar = document.querySelector<HTMLElement>('[data-attachments]');
+	const toolsBar = document.querySelector<HTMLElement>('[data-tools]');
+	const menu = document.querySelector<HTMLElement>('[data-menu]');
+	const mic = document.querySelector<HTMLButtonElement>('[data-mic]');
+	const state = document.querySelector<HTMLElement>('[data-state]');
+	const welcome = document.querySelector<HTMLElement>('[data-welcome]');
+	const suggest = document.querySelector<HTMLElement>('[data-suggest]');
+	const sendButton = document.querySelector<HTMLButtonElement>('[data-send]');
+	const history = document.querySelectorAll<HTMLButtonElement>('.gpt__history-item');
+	const search = document.querySelector<HTMLInputElement>('[data-search]');
+	const sidebarToggle = document.querySelector<HTMLButtonElement>('[data-sidebar-toggle]');
+	const sidebarClose = document.querySelector<HTMLButtonElement>('[data-sidebar-close]');
+
+	const tools = { web: false, image: false, deep: false };
+	const toolLabels: Record<keyof typeof tools, string> = {
+		web: 'Web search',
+		image: 'Create image',
+		deep: 'Deep search',
+	};
+
+	let files: File[] = [];
+	let listening = false;
+	let generating = false;
+
+	const opening =
+		'Hello. I am DummyGPT, a demo assistant on this site. No model runs behind me: my replies are a short script. Ask about education, skills, projects, or contact details, or use the + menu to stage files, photos, web search, image creation, or deep search.';
+
+	const replies: Array<{ match: RegExp; text: string }> = [
+		{
+			match: /study|studied|education|school|university|degree|hcmut|uhs|master|medical degree/i,
+			text: 'Two degrees from Vietnam National University Ho Chi Minh City:\n\n• 2022–2024 — Master of Engineering in Computer Science, Ho Chi Minh City University of Technology\n• 2014–2020 — Doctor of Medicine in General Medicine, University of Health Sciences\n\nBoth are listed in full on the About page.',
+		},
+		{
+			match: /stack|skill|tech|tool|language|framework/i,
+			text: 'The working stack is Python first, with PyTorch and Hugging Face Transformers for models, FastAPI for services, and Docker for deployment. JavaScript, C++, and PHP appear in older work. Full groupings are on the About page — without proficiency ratings.',
+		},
+		{
+			match: /project|work|portfolio|github|repo/i,
+			text: 'A few public projects:\n\n• Vietnamese Health Chat LoRA — a Vietnamese health assistant with citations\n• Vietnamese F5-TTS — text-to-speech fine-tuned on Vietnamese data\n• BTCUSDT ML ETL Pipeline — Airflow, MinIO, Spark, DuckDB, and an LSTM forecaster\n\nThe projects page has the full catalogue.',
+		},
+		{
+			match: /contact|email|hire|reach|touch|linkedin/i,
+			text: 'Email is the most direct route: danhtran2mind@gmail.com. Profiles are on GitHub, GitLab, Hugging Face, LinkedIn, X, and Facebook, all under the handle danhtran2mind.',
+		},
+		{
+			match: /medicine|doctor|medical|clinic|health/i,
+			text: 'He trained in medicine before moving into computer science. The medical background is a past chapter; the current work is AI engineering, mostly for Vietnamese-language and healthcare systems.',
+		},
+		{
+			match: /who|name|about you|yourself|danh/i,
+			text: 'Tran Pham Cong Danh (Cong-Danh Pham Tran) is a Vietnamese AI engineer with a medical degree, based in Ho Chi Minh City. This chat is a dummy interface on his site.',
+		},
+		{
+			match: /file|attach|upload|document|pdf|photo|image/i,
+			text: 'Files and photos attached here stay in your browser. Nothing is uploaded and no model reads them — the interface only echoes their names back into the transcript.',
+		},
+		{
+			match: /voice|mic|speech|listen/i,
+			text: 'The microphone button is decorative. It shows a listening state for a moment, then types a canned sentence into the input. No audio is captured.',
+		},
+		{
+			match: /web search|search the web|browse|internet/i,
+			text: 'Web search is a toggle in the + menu. When it is on, replies get a dummy "Searched the web" header and a list of placeholder sources. No request leaves the page.',
+		},
+		{
+			match: /deep search|deep research|research/i,
+			text: 'Deep search is a toggle in the + menu. It only changes the waiting label and prefixes the answer with a dummy pass count; the answer itself comes from the same script.',
+		},
+		{
+			match: /create image|generate image|draw|picture/i,
+			text: 'Create image is a toggle in the + menu. When it is on, the reply is a placeholder card labelled DUMMY IMAGE instead of text. Nothing is rendered.',
+		},
+		{
+			match: /model|gpt|llama|gguf|context|token/i,
+			text: 'The console claims to run dummy-v1, but no inference happens. Replies are matched from a small script by keyword.',
+		},
+		{
+			match: /ai|engineer|role|job|chatbot/i,
+			text: 'The current role is AI engineering: retrieval-augmented generation, speech recognition and synthesis, computer vision, and the data pipelines behind them. This particular chatbot is not one of those models — it is a scripted demo.',
+		},
+		{
+			match: /hello|hi\b|hey|good (morning|afternoon|evening)/i,
+			text: 'Hello. Ask about education, skills, projects, or contact details and I will answer from the script.',
+		},
+	];
+
+	const fallback =
+		'I only know a handful of things in this demo. Try asking about education, skills, projects, or contact details.';
+
+	const transcripts = [
+		'What projects have you built?',
+		'Where did you study?',
+		'How can I contact you?',
+	];
+
+	function addMessage(
+		text: string,
+		from: 'bot' | 'user',
+		options: { fileNames?: string[]; thumbs?: string[]; image?: boolean } = {},
+	) {
+		if (!log) return;
+
+		const row = document.createElement('div');
+		row.className = `gpt-msg gpt-msg--${from}`;
+
+		const avatar = document.createElement('span');
+		avatar.className = 'gpt-msg__avatar';
+		avatar.setAttribute('aria-hidden', 'true');
+		avatar.textContent = from === 'bot' ? '✦' : 'You';
+
+		const body = document.createElement('div');
+		body.className = 'gpt-msg__body';
+
+		const role = document.createElement('span');
+		role.className = 'gpt-msg__role';
+		role.textContent = from === 'bot' ? 'DummyGPT' : 'You';
+
+		const paragraph = document.createElement('p');
+		paragraph.className = 'gpt-msg__text';
+		paragraph.textContent = text;
+
+		body.append(role, paragraph);
+
+		if (options.image) {
+			const card = document.createElement('div');
+			card.className = 'gpt-img';
+			card.setAttribute('role', 'img');
+			card.setAttribute('aria-label', 'Dummy image placeholder, 1024 by 1024');
+			card.innerHTML =
+				'<div class="gpt-img__top"><span>Dummy image</span><span>1024 × 1024</span></div>' +
+				'<span class="gpt-img__glyph" aria-hidden="true">✦</span>' +
+				'<div class="gpt-img__bottom"><span>Not generated</span><span>placeholder</span></div>';
+			body.append(card);
+		}
+
+		if (options.fileNames?.length) {
+			const fileNote = document.createElement('span');
+			fileNote.className = 'gpt-msg__files';
+			fileNote.textContent = options.fileNames.map((name) => `+ ${name}`).join('  ');
+			body.append(fileNote);
+		}
+
+		if (options.thumbs?.length) {
+			const thumbs = document.createElement('div');
+			thumbs.className = 'gpt-msg__thumbs';
+			for (const src of options.thumbs) {
+				const image = document.createElement('img');
+				image.className = 'gpt-msg__thumb';
+				image.src = src;
+				image.alt = '';
+				thumbs.append(image);
+			}
+			body.append(thumbs);
+		}
+
+		row.append(avatar, body);
+		log.append(row);
+		log.scrollTop = log.scrollHeight;
+	}
+
+	function addTyping(label: string) {
+		if (!log) return null;
+		const row = document.createElement('div');
+		row.className = 'gpt-msg gpt-msg--bot';
+		row.dataset.typing = 'true';
+
+		const avatar = document.createElement('span');
+		avatar.className = 'gpt-msg__avatar';
+		avatar.setAttribute('aria-hidden', 'true');
+		avatar.textContent = '✦';
+
+		const body = document.createElement('div');
+		body.className = 'gpt-msg__body';
+
+		const role = document.createElement('span');
+		role.className = 'gpt-msg__role';
+		role.textContent = 'DummyGPT';
+
+		const bubble = document.createElement('span');
+		bubble.className = 'gpt-typing';
+		bubble.setAttribute('aria-label', label);
+		bubble.innerHTML = `<span></span><span></span><span></span>${label}`;
+
+		body.append(role, bubble);
+		row.append(avatar, body);
+		log.append(row);
+		log.scrollTop = log.scrollHeight;
+		return row;
+	}
+
+	function respond(question: string) {
+		const entry = replies.find((reply) => reply.match.test(question));
+		return entry ? entry.text : fallback;
+	}
+
+	function hideWelcome() {
+		welcome?.setAttribute('hidden', '');
+		suggest?.setAttribute('hidden', '');
+	}
+
+	function send(question: string) {
+		const trimmed = question.trim();
+		if (generating || (!trimmed && files.length === 0)) return;
+
+		hideWelcome();
+		const fileNames = files.map((file) => file.name);
+		const thumbs = files
+			.filter((file) => file.type.startsWith('image/'))
+			.map((file) => URL.createObjectURL(file));
+		addMessage(trimmed || '(no text)', 'user', { fileNames, thumbs });
+		files = [];
+		renderAttachments();
+
+		const useImage = tools.image;
+		const useDeep = tools.deep;
+		const useWeb = tools.web;
+
+		generating = true;
+		if (sendButton) sendButton.disabled = true;
+		const typing = addTyping(useDeep ? 'Researching (dummy)…' : 'Generating…');
+
+		window.setTimeout(() => {
+			typing?.remove();
+
+			if (useImage) {
+				addMessage('Here is a placeholder image. Nothing was generated.', 'bot', { image: true });
+			} else {
+				let text = trimmed ? respond(trimmed) : 'No file contents were read. Attach a file with some text and ask about it.';
+
+				if (useWeb) {
+					text =
+						'Searched the web (dummy) · 3 results\n\n' +
+						text +
+						'\n\nSources (dummy): en.wikipedia.org · huggingface.co · arxiv.org';
+				}
+
+				if (useDeep) {
+					text = 'Deep research (dummy) · 3 passes\n\n' + text;
+				}
+
+				addMessage(text, 'bot');
+			}
+
+			generating = false;
+			if (sendButton) sendButton.disabled = false;
+		}, useDeep ? 1500 : useWeb ? 1000 : 700);
+	}
+
+	function renderAttachments() {
+		if (!attachmentsBar) return;
+		attachmentsBar.replaceChildren();
+		attachmentsBar.hidden = files.length === 0;
+
+		files.forEach((file, index) => {
+			const chip = document.createElement('span');
+			chip.className = 'gpt-file';
+
+			if (file.type.startsWith('image/')) {
+				const thumb = document.createElement('img');
+				thumb.className = 'gpt-file__thumb';
+				thumb.src = URL.createObjectURL(file);
+				thumb.alt = '';
+				chip.append(thumb);
+			}
+
+			const name = document.createElement('span');
+			name.textContent = file.name;
+
+			const size = document.createElement('span');
+			size.className = 'gpt-file__size';
+			size.textContent = `${Math.max(1, Math.round(file.size / 1024))} KB`;
+
+			const remove = document.createElement('button');
+			remove.className = 'gpt-file__remove';
+			remove.type = 'button';
+			remove.setAttribute('aria-label', `Remove ${file.name}`);
+			remove.textContent = '×';
+			remove.addEventListener('click', () => {
+				files.splice(index, 1);
+				renderAttachments();
+			});
+
+			chip.append(name, size, remove);
+			attachmentsBar.append(chip);
+		});
+	}
+
+	function renderTools() {
+		if (!toolsBar) return;
+		toolsBar.replaceChildren();
+		const active = (Object.keys(tools) as Array<keyof typeof tools>).filter((key) => tools[key]);
+		toolsBar.hidden = active.length === 0;
+
+		for (const key of active) {
+			const chip = document.createElement('span');
+			chip.className = 'gpt-tool';
+
+			const label = document.createElement('span');
+			label.textContent = toolLabels[key];
+
+			const remove = document.createElement('button');
+			remove.className = 'gpt-tool__remove';
+			remove.type = 'button';
+			remove.setAttribute('aria-label', `Turn off ${toolLabels[key]}`);
+			remove.textContent = '×';
+			remove.addEventListener('click', () => {
+				tools[key] = false;
+				renderTools();
+				syncMenu();
+			});
+
+			chip.append(label, remove);
+			toolsBar.append(chip);
+		}
+	}
+
+	function syncMenu() {
+		for (const item of document.querySelectorAll<HTMLButtonElement>('[data-action]')) {
+			const action = item.dataset.action;
+			const on = action === 'web' || action === 'image' || action === 'deep' ? tools[action] : false;
+			item.classList.toggle('is-active', on);
+			item.setAttribute('aria-pressed', String(on));
+		}
+	}
+
+	function openMenu(open: boolean) {
+		if (!menu || !attach) return;
+		menu.hidden = !open;
+		attach.setAttribute('aria-expanded', String(open));
+	}
+
+	function setState(text: string) {
+		if (state) state.textContent = text;
+	}
+
+	function resizeInput() {
+		if (!input) return;
+		input.style.height = 'auto';
+		input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
+	}
+
+	function closeSidebar() {
+		shell?.classList.remove('is-sidebar-open');
+		sidebarToggle?.setAttribute('aria-expanded', 'false');
+	}
+
+	form?.addEventListener('submit', (event) => {
+		event.preventDefault();
+		if (!input) return;
+		send(input.value);
+		input.value = '';
+		resizeInput();
+		input.focus();
+	});
+
+	input?.addEventListener('keydown', (event) => {
+		if (event.key === 'Enter' && !event.shiftKey) {
+			event.preventDefault();
+			form?.requestSubmit();
+		}
+	});
+
+	input?.addEventListener('input', resizeInput);
+
+	attach?.addEventListener('click', () => {
+		openMenu(menu?.hidden ?? true);
+	});
+
+	menu?.addEventListener('click', (event) => {
+		const item = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-action]');
+		if (!item) return;
+		const action = item.dataset.action;
+
+		if (action === 'files') {
+			fileInput?.click();
+		} else if (action === 'photos') {
+			imageInput?.click();
+		} else if (action === 'web' || action === 'image' || action === 'deep') {
+			tools[action] = !tools[action];
+			renderTools();
+			syncMenu();
+		}
+
+		openMenu(false);
+	});
+
+	document.addEventListener('click', (event) => {
+		if (!menu || menu.hidden) return;
+		const target = event.target as Node;
+		if (menu.contains(target) || attach?.contains(target)) return;
+		openMenu(false);
+	});
+
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && menu && !menu.hidden) {
+			openMenu(false);
+			attach?.focus();
+		}
+	});
+
+	fileInput?.addEventListener('change', () => {
+		files = [...files, ...Array.from(fileInput.files ?? [])];
+		fileInput.value = '';
+		renderAttachments();
+		setState(files.length ? `${files.length} file(s) staged locally` : '');
+	});
+
+	imageInput?.addEventListener('change', () => {
+		files = [...files, ...Array.from(imageInput.files ?? [])];
+		imageInput.value = '';
+		renderAttachments();
+		setState(files.length ? `${files.length} file(s) staged locally` : '');
+	});
+
+	mic?.addEventListener('click', () => {
+		if (listening) {
+			listening = false;
+			mic.classList.remove('is-listening');
+			mic.setAttribute('aria-pressed', 'false');
+			setState('');
+			return;
+		}
+
+		listening = true;
+		mic.classList.add('is-listening');
+		mic.setAttribute('aria-pressed', 'true');
+		setState('Listening… (dummy)');
+
+		window.setTimeout(() => {
+			if (!listening) return;
+			listening = false;
+			mic.classList.remove('is-listening');
+			mic.setAttribute('aria-pressed', 'false');
+			setState('Transcribed (dummy)');
+			if (input) {
+				input.value = transcripts[Math.floor(Math.random() * transcripts.length)];
+				resizeInput();
+				input.focus();
+			}
+		}, 1600);
+	});
+
+	reset?.addEventListener('click', () => {
+		if (!log) return;
+		log.replaceChildren();
+		addMessage(opening, 'bot');
+		hideWelcome();
+		files = [];
+		renderAttachments();
+		tools.web = false;
+		tools.image = false;
+		tools.deep = false;
+		renderTools();
+		syncMenu();
+		setState('');
+		history.forEach((item, index) => item.classList.toggle('is-active', index === 0));
+		closeSidebar();
+		input?.focus();
+	});
+
+	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-chat-suggest]')) {
+		button.addEventListener('click', () => {
+			send(button.dataset.chatSuggest ?? button.textContent ?? '');
+		});
+	}
+
+	for (const item of history) {
+		item.addEventListener('click', () => {
+			history.forEach((candidate) => candidate.classList.toggle('is-active', candidate === item));
+			closeSidebar();
+		});
+	}
+
+	search?.addEventListener('input', () => {
+		const query = search.value.trim().toLowerCase();
+		for (const item of history) {
+			item.hidden = query.length > 0 && !(item.textContent ?? '').toLowerCase().includes(query);
+		}
+	});
+
+	sidebarToggle?.addEventListener('click', () => {
+		const open = shell?.classList.toggle('is-sidebar-open') ?? false;
+		sidebarToggle.setAttribute('aria-expanded', String(open));
+	});
+
+	sidebarClose?.addEventListener('click', closeSidebar);
+</script>

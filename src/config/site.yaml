@@ -5,7 +5,7 @@ email: danhtran2mind@gmail.com
 
 nav:
   - label: About
-    href: /
+    href: /about
   - label: Blog
     href: /blog
   - label: CV & Resume
@@ -63,6 +63,6 @@ socials:
 
 footer:
   eyebrow: Get in touch
-  note: An AI engineer working where medicine, machine learning, and Vietnamese language meet.
+  note: An AI engineer building trustworthy systems for Vietnamese language and healthcare.
   linksLabel: Elsewhere
   contactLabel: Contact

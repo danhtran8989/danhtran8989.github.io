@@ -21,10 +21,6 @@ const featuredCount = Number(work.limit) > 0 ? Number(work.limit) : 4;
 const featured = projects.slice(0, featuredCount);
 const recentPosts = blogPosts.slice(0, 3);
 
-const quoteSplit = about.title.split('AI taught me scale.');
-const quoteLead = quoteSplit[0];
-const quoteTail = quoteSplit[1] ?? '';
-
 const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 ---
 
@@ -119,7 +115,7 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 					About
 				</p>
 				<h2 class="home-quote">
-					{quoteLead}<span>AI taught me scale.{quoteTail}</span>
+					{about.title} <span>{about.titleAccent}</span>
 				</h2>
 			</div>
 

@@ -11,40 +11,32 @@ const contacts = [
 	{ label: 'X', value: 'x.com/danhtran2mind', href: 'https://x.com/danhtran2mind' },
 	{ label: 'Facebook', value: 'facebook.com/danhtran2mind', href: 'https://facebook.com/danhtran2mind' },
 	{ label: 'LinkedIn', value: 'linkedin.com/in/danhtran2mind', href: 'https://www.linkedin.com/in/danhtran2mind' },
-];
+] as const;
 ---
 
 <footer class="site-footer">
-	<div class="container footer-panel">
-		<div class="footer-top">
-			<div class="footer-intro">
-				<p class="footer-label">{site.footer.eyebrow}</p>
-				<a class="footer-brand" href="/">{site.name}</a>
-				<p class="footer-note">{site.footer.note}</p>
-			</div>
-
-			<p class="footer-status">
-				<span class="footer-status__dot" aria-hidden="true"></span>
-				Open to AI engineering roles · HCMC, Vietnam
-			</p>
+	<div class="container footer-inner">
+		<div class="footer-intro">
+			<a class="footer-brand" href="/">{site.name}</a>
+			<p class="footer-note">{site.footer.note}</p>
 		</div>
 
-		<nav class="footer-contact" aria-label={site.footer.contactLabel}>
+		<nav class="footer-links" aria-label={site.footer.contactLabel}>
 			{
 				contacts.map((item) => (
 					<a
 						href={item.href}
+						title={item.value}
 						target={item.href.startsWith('mailto:') ? undefined : '_blank'}
 						rel={item.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
 					>
-						<span class="footer-contact__label">{item.label}</span>
-						<span class="footer-contact__value">{item.value}</span>
+						{item.label}
 					</a>
 				))
 			}
 		</nav>
 
-		<div class="footer-bottom">
+		<div class="footer-meta">
 			<p>© {year} {site.name}. All rights reserved.</p>
 			<p>Precision engineering · Medical AI</p>
 		</div>
