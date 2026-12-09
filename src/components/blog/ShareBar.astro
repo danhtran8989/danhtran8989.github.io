@@ -43,6 +43,8 @@ const links = [
 				rel="noopener noreferrer"
 				aria-label={`Share on ${link.name}`}
 				title={link.name}
+				data-share-zalo={link.name === 'Zalo' ? 'true' : undefined}
+				data-share-url={link.name === 'Zalo' ? url : undefined}
 			>
 				<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 					<Fragment set:html={link.icon} />
@@ -161,5 +163,35 @@ const links = [
 				}, 1800);
 			}
 		});
+	}
+
+	// Zalo: on mobile, `https://zalo.me/share` redirects to the App Store / Google
+	// Play. Open the installed Zalo app directly through its URL scheme instead
+	// (Android) / custom scheme (iOS). Desktop keeps the normal web share link.
+	const zalo = document.querySelector<HTMLAnchorElement>('[data-share-zalo]');
+	if (zalo) {
+		const ua = navigator.userAgent;
+		const isAndroid = /Android/i.test(ua);
+		const isIOS =
+			/iPad|iPhone|iPod/.test(ua) ||
+			(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+		if (isAndroid || isIOS) {
+			// Avoid the new-tab app-store redirect; the click opens the app.
+			zalo.removeAttribute('target');
+			zalo.addEventListener('click', (event) => {
+				event.preventDefault();
+				const encoded = encodeURIComponent(zalo.dataset.shareUrl ?? '');
+
+				if (isAndroid) {
+					// Android intent opens com.zing.zalo when installed. No
+					// browser_fallback_url, so the Play Store is never launched.
+					window.location.href = `intent://share?url=${encoded}#Intent;scheme=zalo;package=com.zing.zalo;end`;
+				} else {
+					// iOS custom scheme opens the Zalo app directly.
+					window.location.href = `zalo://share?url=${encoded}`;
+				}
+			});
+		}
 	}
 </script>
