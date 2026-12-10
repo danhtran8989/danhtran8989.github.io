@@ -34,30 +34,33 @@ const maxHist = Math.max(...hist);
 	<div class="cl-chart__canvas">
 		<div class="cl-chart__hist-grid">
 			<div class="cl-chart__hist-cell">
-				<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Histogram">
-					{hist.map((v, i) => {
-						const bw = plotW / hist.length;
-						const h = (v / maxHist) * plotH;
-						return (
-							<rect
-								x={pad.left + i * bw + 1}
-								y={pad.top + plotH - h}
-								width={bw - 2}
-								height={h}
-								fill="var(--cl-blue)"
-								opacity="0.75"
-								class="cl-chart__hist-bar"
-								data-hist
-								data-label={labels[i]}
-								data-value={v}
-							/>
-						);
-					})}
-					<line x1={pad.left} x2={W - pad.right} y1={pad.top + plotH} y2={pad.top + plotH} class="cl-chart__grid is-base" />
-				</svg>
+				<div class="cl-chart__plot">
+					<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Histogram">
+						{hist.map((v, i) => {
+							const bw = plotW / hist.length;
+							const h = (v / maxHist) * plotH;
+							return (
+								<rect
+									x={pad.left + i * bw + 1}
+									y={pad.top + plotH - h}
+									width={bw - 2}
+									height={h}
+									fill="var(--cl-blue)"
+									opacity="0.75"
+									class="cl-chart__hist-bar"
+									data-hist
+									data-label={labels[i]}
+									data-value={v}
+								/>
+							);
+						})}
+						<line x1={pad.left} x2={W - pad.right} y1={pad.top + plotH} y2={pad.top + plotH} class="cl-chart__grid is-base" />
+					</svg>
+				</div>
 				<p class="cl-chart__pie-caption">Histogram</p>
 			</div>
 			<div class="cl-chart__hist-cell">
+				<div class="cl-chart__plot">
 				<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Box plot">
 					{/* whisker */}
 					<line x1={pad.left + ((min - 0) / 80) * plotW} x2={pad.left + ((max - 0) / 80) * plotW} y1={pad.top + plotH / 2} y2={pad.top + plotH / 2} stroke="var(--cl-ink)" stroke-width="1" />
@@ -94,6 +97,7 @@ const maxHist = Math.max(...hist);
 					<text x={pad.left + ((q3 - 0) / 80) * plotW} y={pad.top + plotH / 2 - 28} text-anchor="middle" class="cl-chart__axis">Q3 {q3}</text>
 					<text x={pad.left + ((max - 0) / 80) * plotW} y={pad.top + plotH / 2 + 36} text-anchor="middle" class="cl-chart__axis">max {max}</text>
 				</svg>
+				</div>
 				<p class="cl-chart__pie-caption">Box plot</p>
 			</div>
 		</div>

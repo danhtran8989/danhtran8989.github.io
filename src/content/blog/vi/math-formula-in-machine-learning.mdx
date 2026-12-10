@@ -1,0 +1,100 @@
+---
+category: Học máy
+title: Công thức toán trong học máy, viết dưới dạng code
+read: 10 phút đọc
+date: Tháng 11, 2026
+excerpt: "Một field note về cách đọc công thức ML giống như đọc code: chuẩn hóa đầu vào, chiếu chúng, attend trên chúng, rồi gộp các head thành một điểm. Mỗi phương trình trở thành một hàm nhỏ mà bạn có thể chạy từng bước."
+order: 7
+theme: command-line
+---
+
+import DataTable from '../../../components/blog/DataTable.astro';
+import FormulaBlock from '../../../components/blog/FormulaBlock.astro';
+import Note from '../../../components/blog/Note.astro';
+
+Các bài báo học máy trình bày mô hình dưới dạng chuỗi phương trình, rồi nhảy thẳng sang một biểu đồ. Phần thú vị nằm ở khoảng giữa: một chuỗi thao tác ngắn biến đầu vào thô thành một dự đoán. Khi bạn viết chuỗi đó dưới dạng code, ký hiệu toán không còn là trang trí nữa mà trở thành thứ bạn có thể chạy từng bước, debug và kiểm thử.
+
+Ghi chú này đi qua những công thức xuất hiện trong gần như mọi mô hình, theo đúng thứ tự chúng chạy. Mỗi công thức được trình bày dưới dạng một panel bốn dòng: biểu thức, một lời giải thích bằng ngôn ngữ thường, và một ghi chú ngắn về điều gì hỏng trong production.
+
+## Hồi quy tuyến tính
+
+Mô hình đơn giản nhất là một tổng có trọng số. Mỗi đặc trưng đóng góp một trọng số, và một bias dịch kết quả. Đọc nó như code, đó là một phép nhân ma trận–vector duy nhất, theo sau là một phép cộng broadcast.
+
+<FormulaBlock title={"HỒI QUY TUYẾN TÍNH / DỰ ĐOÁN"} kicker={"REG.01"} lines={[{"expr":"ŷ = Xw + b","latex":"\\hat{y} = Xw + b","note":"tích ma trận–vector cộng bias","tone":"blue"},{"expr":"X ∈ R^(n×d), w ∈ R^d, b ∈ R","latex":"X \\in \\mathbb{R}^{n \\times d},\\; w \\in \\mathbb{R}^d,\\; b \\in \\mathbb{R}","note":"n mẫu, d đặc trưng","tone":"blue"},{"expr":"ŷ_i = Σ_j x_ij w_j + b","latex":"\\hat{y}_i = \\sum_j x_{ij} w_j + b","note":"một dự đoán cho mỗi hàng","tone":"orange"},{"expr":"loss = (1/n) Σ_i (y_i − ŷ_i)^2","latex":"\\mathcal{L} = \\frac{1}{n}\\sum_i (y_i - \\hat{y}_i)^2","note":"sai số bình phương trung bình","tone":"green"}]} terms={[{"label":"ŷ","latex":"\\hat{y}","name":"dự đoán","description":"giá trị mô hình xuất ra cho mỗi mẫu"},{"label":"X","name":"ma trận thiết kế","description":"các đặc trưng đầu vào, với n hàng (mẫu) và d cột (đặc trưng)"},{"label":"w","name":"trọng số","description":"hệ số học được cho mỗi đặc trưng"},{"label":"b","name":"bias","description":"độ lệch học được, dùng chung cho mọi mẫu"},{"label":"y","name":"giá trị đích","description":"giá trị thật để so sánh với dự đoán"},{"label":"n, d","latex":"n,\\; d","name":"số chiều","description":"n mẫu và d đặc trưng trong batch"},{"label":"i, j","latex":"i,\\; j","name":"chỉ số","description":"i đánh chỉ số mẫu, j đánh chỉ số đặc trưng"},{"label":"L","latex":"\\mathcal{L}","name":"hàm mất mát","description":"sai số bình phương trung bình trên batch"}]} caption={"Mô hình tuyến tính theo các tham số, chứ không nhất thiết tuyến tính theo đầu vào. Thêm các đặc trưng đa thức và công thức trên vẫn đúng."} />
+
+```python filename="linear.py" caption="Hai dòng tương tự trong NumPy. Toán tử @ là phép nhân ma trận."
+import numpy as np
+
+def predict(X, w, b):
+    # X: [n, d], w: [d], b: scalar
+    return X @ w + b
+
+def mse(y, y_hat):
+    return np.mean((y - y_hat) ** 2)
+```
+
+## Gradient descent
+
+Huấn luyện nghĩa là dịch các trọng số theo hướng làm giảm hàm mất mát. Gradient cho bạn biết hướng đó là hướng nào, và tốc độ học cho bạn biết bước đi xa bao nhiêu. Quy tắc cập nhật là như nhau cho mọi tham số.
+
+<FormulaBlock title={"GRADIENT DESCENT / CẬP NHẬT THAM SỐ"} kicker={"OPT.02"} lines={[{"expr":"w := w − η ∇_w L(w, b)","latex":"w := w - \\eta \\nabla_w L(w,b)","note":"bước ngược hướng gradient","tone":"blue"},{"expr":"b := b − η ∇_b L(w, b)","latex":"b := b - \\eta \\nabla_b L(w,b)","note":"bias được cập nhật theo cùng cách","tone":"blue"},{"expr":"∇_w L = (2/n) X^T (Xw + b − y)","latex":"\\nabla_w L = \\frac{2}{n} X^\\top (Xw + b - y)","note":"dạng đóng cho hồi quy tuyến tính","tone":"orange"},{"expr":"η ∈ (0, 1)  (usually 1e-3 to 1e-1)","latex":"\\eta \\in (0,1)\\ \\text{(usually }10^{-3}\\text{ to }10^{-1}\\text{)}","note":"tốc độ học, núm chỉnh nhiều nhất","tone":"green"}]} terms={[{"label":"w, b","latex":"w,\\; b","name":"tham số","description":"trọng số và bias được cập nhật ở mỗi bước"},{"label":"η","latex":"\\eta","name":"tốc độ học","description":"kích thước bước cho mỗi lần cập nhật"},{"label":"∇wL","latex":"\\nabla_w L","name":"gradient theo trọng số","description":"hướng làm tăng hàm mất mát nhiều nhất theo trọng số"},{"label":"∇bL","latex":"\\nabla_b L","name":"gradient theo bias","description":"cùng độ dốc đó, đo cho bias"},{"label":"X","name":"đầu vào","description":"ma trận đặc trưng dùng để tính hàm mất mát"},{"label":"y","name":"giá trị đích","description":"các giá trị thật của batch"},{"label":"n","name":"kích thước batch","description":"số mẫu đóng góp vào gradient"},{"label":"L","latex":"\\mathcal{L}","name":"hàm mất mát","description":"mục tiêu mà bước cập nhật cố gắng giảm"}]} caption={"η là siêu tham số duy nhất ở đây, và cũng là thứ dễ bị đặt sai nhất. Quá lớn thì hàm mất mát phân kỳ; quá nhỏ thì huấn luyện không bao giờ xong."} />
+
+<Note label={"Ghi chú thực tế"} text={"Trong production, gần như không ai dùng gradient descent thuần. Adam, với tốc độ học thích ứng theo từng tham số, là mặc định. Nhưng quy tắc cập nhật ở trên chính là thứ Adam đang xấp xỉ."} tone={"blue"} />
+
+## Hồi quy logistic và hàm sigmoid
+
+Với phân loại, dự đoán phải là một xác suất. Hàm sigmoid nén mọi số thực vào khoảng (0, 1). Kết hợp với mô hình tuyến tính, nó cho ta hồi quy logistic.
+
+<FormulaBlock title={"HỒI QUY LOGISTIC / XÁC SUẤT"} kicker={"CLS.03"} lines={[{"expr":"σ(x) = 1 / (1 + e^(−x))","latex":"\\sigma(x) = \\frac{1}{1+e^{-x}}","note":"nén R vào (0, 1)","tone":"blue"},{"expr":"p = σ(Xw + b)","latex":"p = \\sigma(Xw + b)","note":"xác suất của lớp dương","tone":"blue"},{"expr":"ŷ = 1 if p ≥ 0.5 else 0","latex":"\\hat{y} = \\mathbb{1}[p \\ge 0.5]","note":"ngưỡng tại 0.5","tone":"orange"},{"expr":"L = −[y log p + (1−y) log(1−p)]","latex":"\\mathcal{L} = -[y\\log p + (1-y)\\log(1-p)]","note":"cross-entropy nhị phân","tone":"green"}]} terms={[{"label":"σ","latex":"\\sigma","name":"hàm sigmoid","description":"nén mọi số thực vào khoảng (0, 1)"},{"label":"x","name":"logit","description":"điểm tuyến tính thô được đưa vào sigmoid"},{"label":"X, w, b","latex":"X,\\; w,\\; b","name":"mô hình tuyến tính","description":"đặc trưng, trọng số và bias tạo ra logit"},{"label":"p","name":"xác suất","description":"xác suất gán cho lớp dương"},{"label":"y","name":"nhãn","description":"lớp thật, được mã hóa thành 0 hoặc 1"},{"label":"ŷ","latex":"\\hat{y}","name":"dự đoán","description":"quyết định lớp sau khi áp ngưỡng, 0 hoặc 1"},{"label":"L","latex":"\\mathcal{L}","name":"hàm mất mát","description":"cross-entropy nhị phân cho một mẫu"}]} caption={"Ngưỡng 0.5 tự nó là một quyết định sản phẩm, không phải thuộc tính của mô hình. Xem ghi chú về cutoff để có phiên bản tổng quát."} />
+
+## Softmax và cross-entropy
+
+Với nhiều hơn hai lớp, sigmoid tổng quát hóa thành softmax: nó biến một vector logit thành một phân phối xác suất. Cross-entropy sau đó đo phân phối ấy cách nhãn one-hot thật bao xa.
+
+<FormulaBlock title={"SOFTMAX / XÁC SUẤT ĐA LỚP"} kicker={"MULTI.04"} lines={[{"expr":"softmax(z)_i = exp(z_i) / Σ_j exp(z_j)","latex":"\\operatorname{softmax}(z)_i = \\frac{e^{z_i}}{\\sum_j e^{z_j}}","note":"các xác suất cộng lại bằng 1","tone":"blue"},{"expr":"ŷ = argmax_i softmax(z)_i","latex":"\\hat{y} = \\arg\\max_i \\operatorname{softmax}(z)_i","note":"lớp được dự đoán","tone":"blue"},{"expr":"L = −Σ_i y_i log(ŷ_i)","latex":"\\mathcal{L} = -\\sum_i y_i \\log \\hat{y}_i","note":"cross-entropy phân loại","tone":"orange"},{"expr":"gradient = ŷ − y","latex":"\\nabla = \\hat{y} - y","note":"đơn giản đến bất ngờ","tone":"green"}]} terms={[{"label":"z","name":"logit","description":"điểm chưa chuẩn hóa cho mỗi lớp"},{"label":"i, j","latex":"i,\\; j","name":"chỉ số lớp","description":"i là lớp đích, j chạy qua toàn bộ các lớp"},{"label":"softmax(z)i","latex":"\\operatorname{softmax}(z)_i","name":"xác suất","description":"xác suất đã chuẩn hóa cho lớp i"},{"label":"ŷ","latex":"\\hat{y}","name":"dự đoán","description":"lớp có xác suất cao nhất"},{"label":"y_i","latex":"y_i","name":"giá trị đích","description":"nhãn thật, thường được mã hóa one-hot"},{"label":"L","latex":"\\mathcal{L}","name":"hàm mất mát","description":"cross-entropy phân loại trên các lớp"},{"label":"∇","latex":"\\nabla","name":"gradient","description":"hiệu giữa dự đoán và nhãn"}]} caption={"Softmax và cross-entropy thường được gộp trong các thư viện, vì phiên bản ngây thơ bị tràn số với logit lớn. Phiên bản đã gộp thì ổn định về mặt số học."} />
+
+## Attention
+
+Attention là cơ chế cho phép mô hình cân nhắc các phần khác nhau của đầu vào theo cách khác nhau cho mỗi đầu ra. Nó là ba phép nhân ma trận và một softmax, nhưng công thức này đáng để đọc chậm.
+
+<FormulaBlock title={"ATTENTION TÍCH VÔ HƯỚNG CÓ CHIA TỈ LỆ"} kicker={"ATTN.05"} lines={[{"expr":"Q = XW_Q,  K = XW_K,  V = XW_V","latex":"Q = XW_Q,\\; K = XW_K,\\; V = XW_V","note":"ba phép chiếu của đầu vào","tone":"blue"},{"expr":"scores = QK^T / √d_k","latex":"\\text{scores} = QK^\\top / \\sqrt{d_k}","note":"tích vô hướng có chia tỉ lệ","tone":"blue"},{"expr":"weights = softmax(scores)","latex":"\\text{weights} = \\operatorname{softmax}(\\text{scores})","note":"theo từng hàng, trên các key","tone":"orange"},{"expr":"out = weights · V","latex":"\\text{out} = \\text{weights}\\cdot V","note":"tổng có trọng số của các value","tone":"green"}]} terms={[{"label":"X","name":"đầu vào","description":"chuỗi biểu diễn token, mỗi token một hàng"},{"label":"WQ, WK, WV","latex":"W_Q,\\; W_K,\\; W_V","name":"các phép chiếu","description":"các ma trận học được, ánh xạ đầu vào thành query, key và value"},{"label":"Q, K, V","latex":"Q,\\; K,\\; V","name":"query, key, value","description":"ba góc nhìn của đầu vào, dùng để chấm điểm và trộn các token"},{"label":"d_k","latex":"d_k","name":"số chiều của key","description":"độ dài của mỗi vector key, dùng để chia tỉ lệ điểm"},{"label":"scores","latex":"\\text{scores}","name":"điểm attention","description":"độ tương đồng từng cặp giữa mọi query và key"},{"label":"weights","latex":"\\text{weights}","name":"trọng số attention","description":"softmax theo từng hàng trên các điểm"},{"label":"out","latex":"\\text{out}","name":"đầu ra","description":"tổng có trọng số của các vector value"}]} caption={"Việc chia tỉ lệ cho √d_k giữ softmax ra khỏi vùng bão hòa, nơi gradient biến mất."} />
+
+## Attention tiền tố nhân quả
+
+Trong decoder, một token chỉ được phép attend tới các token trước đó. Mask là một ma trận tam giác trên chứa các âm vô cực, được cộng vào trước softmax. Vẫn công thức đó, thêm một số hạng.
+
+<FormulaBlock title={"ATTENTION TIỀN TỐ NHÂN QUẢ"} kicker={"CAUSAL.06"} lines={[{"expr":"α_t,i,h = softmax_i(q_h · f_i + γ(t − i))","latex":"\\alpha_{t,i,h} = \\operatorname{softmax}_i(q_h \\cdot f_i + \\gamma(t-i))","note":"attention với thiên lệch về độ gần","tone":"blue"},{"expr":"mask: i ≤ t,  else −∞","latex":"\\text{mask: } i \\le t,\\ \\text{else } -\\infty","note":"tính nhân quả được áp ở đây","tone":"orange"},{"expr":"z_t = b + Σ_h Σ_i α_t,i,h (v_h · f_i)","latex":"z_t = b + \\sum_h \\sum_i \\alpha_{t,i,h}(v_h \\cdot f_i)","note":"logit tiền tố","tone":"orange"},{"expr":"s_trajectory = max_{1≤t≤T} z_t","latex":"s_{\\text{trajectory}} = \\max_{1 \\le t \\le T} z_t","note":"điểm quỹ đạo","tone":"green"}]} terms={[{"label":"αt,i,h","latex":"\\alpha_{t,i,h}","name":"trọng số attention","description":"token t vay từ token i bao nhiêu trong head h"},{"label":"t","name":"vị trí hiện tại","description":"token đang được chấm điểm biểu diễn"},{"label":"i","name":"vị trí nguồn","description":"một token phía trước, với i ≤ t sau khi mask"},{"label":"h","name":"head","description":"một trong các attention head song song"},{"label":"q_h","latex":"q_h","name":"vector query","description":"vector học được, chấm điểm từng token phía trước cho head h"},{"label":"f_i","latex":"f_i","name":"đặc trưng token","description":"biểu diễn đã chiếu của token i"},{"label":"γ","latex":"\\gamma","name":"độ suy giảm theo độ gần","description":"giá trị lớn hơn thì quên các token cũ nhanh hơn"},{"label":"z_t","latex":"z_t","name":"logit tiền tố","description":"điểm thô tại tiền tố kết thúc ở token t"},{"label":"b","name":"bias","description":"độ lệch học được, cộng vào logit"},{"label":"v_h","latex":"v_h","name":"vector value","description":"vector học được, cung cấp nội dung từ mỗi token"},{"label":"T","name":"độ dài quỹ đạo","description":"số token được ghi lại trong tương tác"},{"label":"s_trajectory","latex":"s_{\\text{trajectory}}","name":"điểm quỹ đạo","description":"logit tiền tố lớn nhất trên toàn bộ lần chạy"}]} caption={"Số hạng độ gần γ điều khiển việc attention quên các vị trí cũ nhanh đến đâu. Đây là một siêu tham số thay đổi cái gì được tính là ngữ cảnh."} />
+
+```python filename="attention.py" caption="Bốn dòng tương tự trong PyTorch. Mask được cộng vào trước softmax, và đó là nơi tính nhân quả nằm."
+import torch
+from torch import nn
+import math
+
+def attention(Q, K, V, mask=None):
+    d_k = Q.size(-1)
+    scores = Q @ K.transpose(-2, -1) / math.sqrt(d_k)
+    if mask is not None:
+        scores = scores.masked_fill(mask == 0, float('-inf'))
+    weights = torch.softmax(scores, dim=-1)
+    return weights @ V
+```
+
+## Các hàm activation phổ biến
+
+Activation quyết định một neuron có kích hoạt hay không. Chúng là những phi tuyến duy nhất trong hầu hết các mạng, và việc chọn activation thay đổi động lực huấn luyện nhiều hơn người ta tưởng.
+
+<DataTable head={["Tên","Công thức","Miền giá trị","Dùng trong"]} rows={[["ReLU","max(0, x)","[0, ∞)","Lớp ẩn (mặc định)"],["Sigmoid","1 / (1 + e^−x)","(0, 1)","Đầu ra nhị phân"],["Tanh","(e^x − e^−x) / (e^x + e^−x)","(−1, 1)","RNN, các mạng cũ hơn"],["GELU","x · Φ(x)","R","Transformer"],["Softplus","log(1 + e^x)","(0, ∞)","ReLU mượt"]]} caption={"ReLU là mặc định cho lớp ẩn vì nó rẻ và gradient của nó bằng 1 với đầu vào dương. GELU phổ biến trong transformer."} label={"Bảng 01 / Hàm activation"} align={"center"} />
+
+## Đọc một công thức như đọc code
+
+- Xác định đầu vào và shape của chúng trước. Một nửa sự khó hiểu là về số chiều.
+- Áp các thao tác theo đúng thứ tự được viết; cách lồng nhau cho bạn biết luồng dữ liệu.
+- Coi softmax, LayerNorm và ReLU là những hàm có tên, không phải toán học.
+- Hỏi xem công thức được phép nhìn thấy gì: chỉ các token trong quá khứ, hay toàn bộ chuỗi.
+- Kiểm tra gradient. Nếu nó đơn giản, công thức được thiết kế để huấn luyện được.
+
+> Một công thức là một hàm. Hãy đọc nó như bạn đọc chữ ký của một hàm: đầu vào, thao tác, đầu ra.
+
+Những công thức trên rất gọn, nhưng không công thức nào là sản phẩm. Sản phẩm là quyết định về việc khi nào huấn luyện, giữ lại phần nào, và ai bị gọi khi hàm mất mát thay đổi. Viết toán dưới dạng code khiến quyết định đó dễ thấy hơn, và khó trì hoãn hơn.
+
+<Note label={"Ghi chú đánh giá"} text={"Hãy báo cáo chỉ số bạn thực sự quan tâm, không phải chỉ số mà công thức tối ưu. Một mô hình tối thiểu hóa cross-entropy không nhất thiết là một mô hình đúng."} tone={"green"} />

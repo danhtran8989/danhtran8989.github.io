@@ -4,11 +4,18 @@ import path from 'node:path';
 import PageLayout from '../layouts/PageLayout.astro';
 import PageSection from '../components/PageSection.astro';
 import MediaPlayer from '../components/media/MediaPlayer.astro';
-import { site } from '../data/site';
-import { getEntry } from 'astro:content';
+import { getSite } from '../data/site';
+import { getPageEntry } from '../i18n/content';
+import { defaultLocale, type Locale } from '../i18n/config';
 
-const videoPage = await getEntry('pages', 'videos');
-if (!videoPage) throw new Error('Missing content entry: pages/videos.md');
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? defaultLocale;
+const site = getSite(locale);
+
+const videoPage = await getPageEntry('videos', locale);
 
 const { title, lede, description, eyebrow, labels, filterLabel, empty } = videoPage.data as any;
 
@@ -82,6 +89,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
 	heroTitle={title}
 	lede={lede}
 	eyebrow={eyebrow}
+	locale={locale}
 	facts={[
 		{ label: labels.video, value: String(videoCount) },
 		{ label: labels.audio, value: String(audioCount) },

@@ -96,6 +96,9 @@
 	--gutter: clamp(18px, 3.6vw, 44px);
 	--section-y: clamp(56px, 7vw, 96px);
 	--header-height: 64px;
+	/* Full footprint of the sticky header (bar + its padding), so sticky
+	   sub-headers can pin directly beneath it without overlap. */
+	--header-offset: calc(var(--header-height) + 24px);
 
 	color-scheme: light;
 }
@@ -1571,6 +1574,14 @@ html.search-open body {
 	color: var(--ink);
 }
 
+/* Keep blockquote children on the quote's own text color (fixes the dark
+   terminal pull quote in light theme, where .prose p forces --cl-ink). */
+.prose blockquote p,
+.prose blockquote strong,
+.prose blockquote em {
+	color: inherit;
+}
+
 .prose--journal {
 	max-width: 680px;
 	font-size: clamp(19px, 1.3vw, 20px);
@@ -2385,6 +2396,14 @@ html.search-open body {
 .cl-chart__canvas {
 	position: relative;
 	padding: 12px 12px 0;
+	overflow: hidden;
+}
+
+/* Zoomable plot viewport: clips the scaled/translated SVG so it can never
+   paint over the legend or caption that sits below it. */
+.cl-chart__plot {
+	position: relative;
+	width: 100%;
 	overflow: hidden;
 }
 

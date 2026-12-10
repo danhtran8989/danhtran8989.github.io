@@ -3,22 +3,32 @@ import PageLayout from '../layouts/PageLayout.astro';
 import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { projectLabels, projects, site } from '../data/site';
-import { getEntry } from 'astro:content';
+import { getProjectLabels, getProjects, getSite } from '../data/site';
+import { getPageEntry } from '../i18n/content';
+import { defaultLocale, localePath, type Locale } from '../i18n/config';
 
-const projectPage = await getEntry('pages', 'projects');
-if (!projectPage) throw new Error('Missing content entry: pages/projects.md');
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? defaultLocale;
+const site = getSite(locale);
+const projects = getProjects(locale);
+const projectLabels = getProjectLabels(locale);
+
+const projectPage = await getPageEntry('projects', locale);
 
 const { title, lede, eyebrow, sectionEyebrow, sectionNote, cta } = projectPage.data as any;
 ---
 
 <PageLayout
-	title={`Projects — ${site.name}`}
+	title={`${locale === 'vi' ? 'Dự án' : 'Projects'} — ${site.name}`}
 	description={lede}
 	path="/projects"
 	heroTitle={title}
 	lede={lede}
 	eyebrow={eyebrow}
+	locale={locale}
 >
 	<PageSection sectionClass="section projects-section" eyebrow={sectionEyebrow} note={sectionNote}>
 		<ul class="project-grid">

@@ -3,19 +3,32 @@ import PageLayout from '../layouts/PageLayout.astro';
 import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
 import ProjectRow from '../components/ProjectRow.astro';
-import { projectLabels, projects, site } from '../data/site';
-import { getCollection, getEntry, render } from 'astro:content';
+import { getProjectLabels, getProjects, getSite } from '../data/site';
+import { getBlogEntries, blogSlug, getPageEntry } from '../i18n/content';
+import { defaultLocale, localePath, type Locale } from '../i18n/config';
+import { t } from '../i18n/ui';
+import { render } from 'astro:content';
 
-const homeEntry = await getEntry('pages', 'home');
-if (!homeEntry) throw new Error('Missing content entry: pages/home.md');
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? defaultLocale;
+const site = getSite(locale);
+const projects = getProjects(locale);
+const projectLabels = getProjectLabels(locale);
+const lp = (path: string) => localePath(locale, path);
+
+const homeEntry = await getPageEntry('home', locale);
 
 const { Content: HomeBody } = await render(homeEntry);
 const { hero, about, stats, work, notes, principles: principlesHead } = homeEntry.data as any;
 const principles = principlesHead.items as { index: string; title: string; description: string }[];
 
-const blogPosts = (await getCollection('blog'))
-	.sort((a, b) => a.data.order - b.data.order)
-	.map((entry) => ({ slug: entry.id, ...entry.data }));
+const blogPosts = (await getBlogEntries(locale)).map((entry) => ({
+	slug: blogSlug(entry.id),
+	...entry.data,
+}));
 
 const featuredCount = Number(work.limit) > 0 ? Number(work.limit) : 4;
 const featured = projects.slice(0, featuredCount);
@@ -24,7 +37,7 @@ const recentPosts = blogPosts.slice(0, 3);
 const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 ---
 
-<PageLayout description={hero.lede} hero={false}>
+<PageLayout description={hero.lede} hero={false} locale={locale}>
 	<PageSection sectionClass="home-hero" containerClass="container home-hero__grid">
 		<div class="home-hero__copy">
 				<p class="eyebrow">
@@ -40,11 +53,11 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 				<p class="home-hero__lede">{hero.lede}</p>
 
 				<div class="home-hero__actions">
-					<a class="btn" href="/projects">
+					<a class="btn" href={lp('/projects')}>
 						{hero.primaryLabel}
 						<Icon name="right" />
 					</a>
-					<a class="btn btn--outline" href="/about">{hero.secondaryLabel}</a>
+					<a class="btn btn--outline" href={lp('/about')}>{hero.secondaryLabel}</a>
 				</div>
 
 				<dl class="home-hero__meta">
@@ -59,7 +72,7 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 				</dl>
 			</div>
 
-			<aside class="profile-card" aria-label="Engineer profile">
+			<aside class="profile-card" aria-label={t(locale, 'homeProfileAria')}>
 				<div class="profile-card__bar">
 					<span>{hero.terminal.label}</span>
 					<span class="profile-card__status">{hero.terminal.status}</span>
@@ -91,7 +104,7 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 			</aside>
 	</PageSection>
 
-	<PageSection sectionClass="home-stats" ariaLabel="Profile at a glance">
+	<PageSection sectionClass="home-stats" ariaLabel={t(locale, 'homeStatsAria')}>
 			<div class="stat-strip">
 				{
 					stats.map((stat) => (
@@ -112,7 +125,7 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 			<div class="home-about__lead">
 				<p class="eyebrow">
 					<span class="eyebrow__dot" aria-hidden="true"></span>
-					About
+					{t(locale, 'homeAbout')}
 				</p>
 				<h2 class="home-quote">
 					{about.title} <span>{about.titleAccent}</span>
@@ -122,11 +135,11 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 			<div class="home-about__copy">
 				<div class="home-body"><HomeBody /></div>
 
-				<ul class="stack" aria-label="Core stack">
+				<ul class="stack" aria-label={t(locale, 'homeCoreStackAria')}>
 					{about.stack.map((item) => <li class="chip chip--mint">{item}</li>)}
 				</ul>
 
-				<a class="btn btn--outline" href="/about">
+				<a class="btn btn--outline" href={lp('/about')}>
 					{about.linkLabel}
 					<Icon name="right" />
 				</a>
@@ -138,11 +151,11 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 				<div>
 					<p class="eyebrow">
 						<span class="eyebrow__dot" aria-hidden="true"></span>
-						Selected work
+						{t(locale, 'homeSelectedWork')}
 					</p>
 					<h2 class="home-heading">{work.title}</h2>
 				</div>
-				<a class="link-arrow" href="/projects">
+				<a class="link-arrow" href={lp('/projects')}>
 					{work.linkLabel}
 					<Icon name="right" />
 				</a>
@@ -162,11 +175,11 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 				<div>
 					<p class="eyebrow">
 						<span class="eyebrow__dot" aria-hidden="true"></span>
-						Writing
+						{t(locale, 'homeWriting')}
 					</p>
 					<h2 class="home-heading">{notes.title}</h2>
 				</div>
-				<a class="link-arrow" href="/blog">
+				<a class="link-arrow" href={lp('/blog')}>
 					{notes.linkLabel}
 					<Icon name="right" />
 				</a>
@@ -176,7 +189,7 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 				{
 					recentPosts.map((post) => (
 						<li>
-							<a class="home-note" href={`/blog/${post.slug}`}>
+							<a class="home-note" href={lp(`/blog/${post.slug}`)}>
 								<span class="home-note__date">{post.date}</span>
 								<span class="home-note__title">{post.title}</span>
 								<span class="home-note__tag">{post.category}</span>
@@ -193,7 +206,7 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 				<div>
 					<p class="eyebrow">
 						<span class="eyebrow__dot" aria-hidden="true"></span>
-						Operating principles
+						{t(locale, 'homePrinciples')}
 					</p>
 					<h2 class="home-heading">{principlesHead.title}</h2>
 				</div>
@@ -203,7 +216,7 @@ const bars = Array.from({ length: 26 }, (_, index) => 22 + ((index * 37) % 68));
 				{
 					principles.map((item) => (
 						<li class="surface-card home-principle">
-							<span class="home-principle__index">PRINCIPLE {item.index}</span>
+							<span class="home-principle__index">{t(locale, 'homePrincipleLabel')} {item.index}</span>
 							<h3 class="home-principle__title">{item.title}</h3>
 							<p class="home-principle__copy">{item.description}</p>
 						</li>

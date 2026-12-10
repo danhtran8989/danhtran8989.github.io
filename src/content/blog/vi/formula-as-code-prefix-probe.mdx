@@ -1,0 +1,90 @@
+---
+category: Giám sát mô hình
+title: "Công thức như mã: đọc từng dòng của một prefix probe"
+read: 9 phút đọc
+date: Tháng 11, 2026
+excerpt: "Một probe giám sát là bốn dòng toán và một câu hỏi vận hành: khi nào điểm số vượt qua ranh giới? Đặt công thức dưới dạng mã, chú thích từng số hạng, và bài toán thời điểm trở nên hữu hình."
+order: 5
+theme: command-line
+---
+
+import DataTable from '../../../components/blog/DataTable.astro';
+import FormulaBlock from '../../../components/blog/FormulaBlock.astro';
+import Note from '../../../components/blog/Note.astro';
+import ProbeChart from '../../../components/blog/ProbeChart.astro';
+
+Các bài báo về giám sát thường trình bày một điểm số như một con số duy nhất, rồi đi thẳng sang một biểu đồ. Phần thú vị nằm ở khoảng giữa: một chuỗi thao tác ngắn biến các activation đã đóng băng thành một điểm số tại mọi tiền tố của một cuộc hội thoại. Khi viết chuỗi đó thành mã, nó không còn là ký hiệu nữa mà trở thành thứ bạn có thể soi xét.
+
+Dưới đây là một prefix probe nhân quả gọn nhẹ. Nó chuẩn hóa biểu diễn của từng token, chiếu nó, thực hiện attention trên các token trước đó với thiên lệch về gần, rồi cộng đầu ra của các head thành một logit. Điểm quỹ đạo là logit lớn nhất trong toàn bộ lần chạy.
+
+<FormulaBlock title={"PREFIX PROBE NHÂN QUẢ / BỐN DÒNG"} kicker={"SCORE.01"} lines={[{"expr":"u_i = LayerNorm(L2Norm(x_i))","latex":"u_i = \\text{LayerNorm}(\\text{L2Norm}(x_i))","note":"chuẩn hóa activation đã đóng băng","tone":"blue"},{"expr":"f_i = ReLU(W u_i + c)","latex":"f_i = \\text{ReLU}(W u_i + c)","note":"projection dùng chung, một bias","tone":"blue"},{"expr":"α_t,i,h = softmax_i( q_h · f_i + γ · (t − i) )","latex":"\\alpha_{t,i,h} = \\operatorname{softmax}_i\\!\\left(q_h \\cdot f_i + \\gamma \\cdot (t-i)\\right)","note":"attention với thiên lệch về gần","tone":"orange"},{"expr":"z_t = b + Σ_h Σ_i α_t,i,h ( v_h · f_i )","latex":"z_t = b + \\sum_h \\sum_i \\alpha_{t,i,h}\\,(v_h \\cdot f_i)","note":"logit tiền tố, sau đó lấy max_t","tone":"green"}]} caption={"Một probe nhân quả: điểm số tại token t chỉ được dùng các token tính đến t, không bao giờ dùng các token sau. γ điều khiển tốc độ attention quên đi các vị trí cũ."} />
+
+Ký hiệu che giấu ba quyết định quan trọng trong production. Phép chuẩn hóa được áp lên mọi token, nên probe rẻ nhưng nhạy với thang độ của biểu diễn. Số hạng thiên lệch về gần γ là một siêu tham số làm thay đổi thứ được coi là ngữ cảnh. Và phép max trên các tiền tố chỉ dùng lúc đánh giá, trong khi lúc huấn luyện lại gộp bằng trung bình có trọng số softmax. Đó là những estimator khác nhau, và khoảng cách giữa chúng chính là nơi những bất ngờ trú ngụ.
+
+## Công thức là một giao diện
+
+Đọc bốn dòng này như một chương trình khiến câu hỏi giám sát trở nên cụ thể. Dòng một và hai tạo ra một đặc trưng tại mỗi token. Dòng ba quyết định nhìn về phía sau bao xa. Dòng bốn gộp các head lại thành một điểm số. Vì thế, một điểm số cao không phải là phán quyết về một câu; nó là phán quyết về một tiền tố, bao gồm mọi thứ mô hình đã thấy tính đến thời điểm đó.
+
+```python filename="probe.py" caption="Một bản phác dễ đọc, không phải một kernel đã tối ưu. Số hạng suy giảm được cộng vào trước softmax, và tính nhân quả được thực thi bằng một mask tam giác trên."
+import torch
+from torch import nn
+
+class PrefixProbe(nn.Module):
+    def __init__(self, dim: int, heads: int = 8):
+        super().__init__()
+        self.norm = nn.LayerNorm(dim)
+        self.proj = nn.Linear(dim, dim)
+        self.query = nn.Linear(dim, dim * heads)
+        self.value = nn.Linear(dim, dim * heads)
+        self.heads = heads
+        self.bias = nn.Parameter(torch.zeros(1))
+
+    def forward(self, x: torch.Tensor, gamma: float = 0.9):
+        # x: [batch, tokens, dim]
+        f = torch.relu(self.proj(self.norm(x)))
+        q = self.query(f).unflatten(-1, (self.heads, -1))
+        v = self.value(f).unflatten(-1, (self.heads, -1))
+
+        t = f.shape[1]
+        pos = torch.arange(t, device=x.device)
+        decay = gamma * (pos[:, None] - pos[None, :])
+        mask = pos[:, None] >= pos[None, :]
+
+        logits = q @ f.unsqueeze(-1)  # [batch, t, heads, 1]
+        logits = logits.squeeze(-1) + decay[None, :, :, None]
+        logits = logits.masked_fill(~mask[None, :, :, None], float('-inf'))
+        weights = logits.softmax(dim=1)
+
+        pooled = (weights.unsqueeze(-1) * v[:, None]).sum(dim=2)
+        return (pooled.sum(dim=-1) + self.bias).squeeze(-1)
+```
+
+Đoạn mã phơi ra một chi tiết khó chịu: probe không bao giờ nhìn thấy nhãn quan trọng. Nó được huấn luyện trên nhãn của toàn bộ quỹ đạo, rồi được đánh giá trên từng tiền tố riêng lẻ. Chính sự lệch pha đó là lý do phân tích thời điểm trở nên cần thiết. Mô hình có thể học được rằng một lần chạy là tệ mà không học được cái tệ bắt đầu từ đâu.
+
+## Điểm số đạt đỉnh ở đâu
+
+<ProbeChart />
+
+Vết này chỉ mang tính minh họa, nhưng hình dạng thì phổ biến. Điểm số leo lên trong phần suy luận, nơi mô hình đang quyết định làm gì. Nó hạ xuống khi mô hình phát ra một lời gọi công cụ, vì bản thân lời gọi thì ngắn và không có gì đáng chú ý. Rồi nó leo lên lại trong kết quả của công cụ, sau khi hành động đã được thực thi.
+
+Đỉnh thứ hai đó là vấn đề vận hành. Một cảnh báo lần đầu xuất hiện trong kết quả công cụ là một bản khám nghiệm, không phải một can thiệp. Trong một hệ thống giám sát, câu hỏi hữu ích không chỉ là probe có gắn cờ một lần chạy hay không, mà là tiền tố nào đến đó trước.
+
+## Những lần gắn cờ đầu tiên không phân bố đều
+
+Phân tích đã công bố đứng sau kiểu probe này báo cáo rằng hầu hết các cảnh báo đầu tiên rơi vào phần suy luận, với một thiểu số đáng kể rơi vào kết quả công cụ. Con số chính xác phụ thuộc vào benchmark và ngưỡng cắt, nhưng thứ tự thì đủ ổn định để lập kế hoạch dựa theo.
+
+<DataTable head={["Thành phần quỹ đạo","Lần gắn cờ đầu tiên","Có kịp duyệt không?"]} rows={[["Suy luận (CoT)","68%","Thường là có"],["Kết quả công cụ","20%","Thường là không"],["Định dạng transcript","5%","Không có ý nghĩa"],["Phản hồi của trợ lý","4%","Chỉ trước khi phát hành"],["Payload của lời gọi công cụ","3%","Đôi khi"]]} caption={"Một lần gắn cờ đầu tiên trong phần suy luận mua được thời gian duyệt. Một lần gắn cờ đầu tiên trong kết quả công cụ mô tả một hành động đã xảy ra rồi."} label={"Bảng 02 / Cảnh báo đầu tiên rơi vào đâu (minh họa)"} align={"center"} />
+
+Đó là lý do giám sát ở mức token là một bước tiếp theo hấp dẫn. Nếu các đoạn được probe trích dẫn được dùng làm mục tiêu huấn luyện thay vì một nhãn quỹ đạo duy nhất, probe sẽ được thưởng vì đã khoanh đúng vùng đáng lo, chứ không chỉ vì đã phát hiện ra lần chạy. Rủi ro cũng rõ không kém: trích dẫn tồi trở thành giám sát tồi.
+
+<Note label={"Ghi chú đánh giá"} text={"Hãy báo cáo vị trí của lần gắn cờ đầu tiên song song với các chỉ số phát hiện. Một probe đúng trung bình nhưng đến trễ trên những lần chạy rủi ro thì chưa sẵn sàng cho production, kể cả khi AUROC trông đẹp."} tone={"blue"} />
+
+## Ba câu hỏi để hỏi bất kỳ điểm số tiền tố nào
+
+- Điểm số có nhân quả không? Nếu nó dùng các token về sau, phân tích lần gắn cờ đầu tiên trở nên vô nghĩa.
+- Ngưỡng cắt được hiệu chuẩn trên lưu lượng bạn thực sự thấy, hay trên một lát cắt của benchmark?
+- Khi điểm số vượt ngưỡng, hành động hệ trọng đã xảy ra chưa?
+
+Công thức thì gọn, nhưng nó không phải sản phẩm. Sản phẩm là quyết định về việc khi nào nhìn, giữ lại cái gì, và ai là người bị gọi. Viết toán dưới dạng mã giúp quyết định đó dễ thấy hơn, và khó trì hoãn hơn.
+
+> Điểm số của probe không phải một cảnh báo. Một cảnh báo là một điểm số đến đủ sớm để thay đổi điều xảy ra tiếp theo.

@@ -43,62 +43,66 @@ const totalDays = 12;
 	<div class="cl-chart__canvas">
 		<div class="cl-chart__sankey-grid">
 			<div class="cl-chart__sankey-cell">
-				<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Sankey diagram">
-					{/* nodes */}
-					{sankeyNodes.map((n, i) => {
-						const x = i === 0 ? 20 : i === 4 ? W - 60 : 120 + (i - 1) * 60;
-						const y = i === 0 ? H / 2 - 20 : i === 4 ? H / 2 - 10 : 20 + (i - 1) * 35;
-						return (
-							<g>
-								<rect x={x} y={y} width={40} height={i === 0 || i === 4 ? 40 : 24} fill="var(--cl-blue)" opacity="0.85" rx="2" />
-								<text x={x + 20} y={y + (i === 0 || i === 4 ? 20 : 12) + 4} text-anchor="middle" class="cl-chart__axis" fill="var(--cl-paper)">{n}</text>
-							</g>
-						);
-					})}
-					{/* links as curved paths */}
-					{sankeyLinks.map((l) => {
-						const fromX = l.from === 0 ? 60 : l.from === 4 ? W - 60 : 120 + (l.from - 1) * 60 + 40;
-						const fromY = l.from === 0 ? H / 2 : l.from === 4 ? H / 2 : 20 + (l.from - 1) * 35 + 12;
-						const toX = l.to === 0 ? 20 : l.to === 4 ? W - 60 : 120 + (l.to - 1) * 60;
-						const toY = l.to === 0 ? H / 2 : l.to === 4 ? H / 2 : 20 + (l.to - 1) * 35 + 12;
-						const mx = (fromX + toX) / 2;
-						return (
-							<path
-								d={`M ${fromX} ${fromY} C ${mx} ${fromY}, ${mx} ${toY}, ${toX} ${toY}`}
-								fill="none"
-								stroke="var(--cl-orange)"
-								stroke-width={Math.max(1, l.value / 15)}
-								opacity="0.5"
-								class="cl-chart__sankey-link"
-								data-link
-								data-value={l.value}
-							/>
-						);
-					})}
-				</svg>
+				<div class="cl-chart__plot">
+					<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Sankey diagram">
+						{/* nodes */}
+						{sankeyNodes.map((n, i) => {
+							const x = i === 0 ? 20 : i === 4 ? W - 60 : 120 + (i - 1) * 60;
+							const y = i === 0 ? H / 2 - 20 : i === 4 ? H / 2 - 10 : 20 + (i - 1) * 35;
+							return (
+								<g>
+									<rect x={x} y={y} width={40} height={i === 0 || i === 4 ? 40 : 24} fill="var(--cl-blue)" opacity="0.85" rx="2" />
+									<text x={x + 20} y={y + (i === 0 || i === 4 ? 20 : 12) + 4} text-anchor="middle" class="cl-chart__axis" fill="var(--cl-paper)">{n}</text>
+								</g>
+							);
+						})}
+						{/* links as curved paths */}
+						{sankeyLinks.map((l) => {
+							const fromX = l.from === 0 ? 60 : l.from === 4 ? W - 60 : 120 + (l.from - 1) * 60 + 40;
+							const fromY = l.from === 0 ? H / 2 : l.from === 4 ? H / 2 : 20 + (l.from - 1) * 35 + 12;
+							const toX = l.to === 0 ? 20 : l.to === 4 ? W - 60 : 120 + (l.to - 1) * 60;
+							const toY = l.to === 0 ? H / 2 : l.to === 4 ? H / 2 : 20 + (l.to - 1) * 35 + 12;
+							const mx = (fromX + toX) / 2;
+							return (
+								<path
+									d={`M ${fromX} ${fromY} C ${mx} ${fromY}, ${mx} ${toY}, ${toX} ${toY}`}
+									fill="none"
+									stroke="var(--cl-orange)"
+									stroke-width={Math.max(1, l.value / 15)}
+									opacity="0.5"
+									class="cl-chart__sankey-link"
+									data-link
+									data-value={l.value}
+								/>
+							);
+						})}
+					</svg>
+				</div>
 				<p class="cl-chart__pie-caption">Sankey</p>
 			</div>
 			<div class="cl-chart__sankey-cell">
-				<svg viewBox={`0 0 ${gW} ${gH}`} role="img" aria-label="Gantt chart">
-					{ganttTasks.map((t) => {
-						const x = gPad.left + (t.start / totalDays) * gPlotW;
-						const w = (t.dur / totalDays) * gPlotW;
-						const y = gPad.top + t.lane * (gPlotH / ganttTasks.length) + 4;
-						const h = gPlotH / ganttTasks.length - 8;
-						return (
-							<g>
-								<text x={gPad.left - 8} y={y + h / 2 + 4} text-anchor="end" class="cl-chart__axis">{t.name}</text>
-								<rect x={x} y={y} width={w} height={h} fill="var(--cl-blue)" opacity="0.8" rx="2" class="cl-chart__gantt-bar" data-gantt data-name={t.name} data-start={t.start} data-dur={t.dur} />
-								<text x={x + w / 2} y={y + h / 2 + 4} text-anchor="middle" class="cl-chart__axis" fill="var(--cl-paper)">{t.dur}d</text>
-							</g>
-						);
-					})}
-					{/* axis */}
-					<line x1={gPad.left} x2={gW - gPad.right} y1={gH - gPad.bottom} y2={gH - gPad.bottom} class="cl-chart__grid is-base" />
-					{[0, 3, 6, 9, 12].map((d) => (
-						<text x={gPad.left + (d / totalDays) * gPlotW} y={gH - gPad.bottom + 12} text-anchor="middle" class="cl-chart__axis">D{d}</text>
-					))}
-				</svg>
+				<div class="cl-chart__plot">
+					<svg viewBox={`0 0 ${gW} ${gH}`} role="img" aria-label="Gantt chart">
+						{ganttTasks.map((t) => {
+							const x = gPad.left + (t.start / totalDays) * gPlotW;
+							const w = (t.dur / totalDays) * gPlotW;
+							const y = gPad.top + t.lane * (gPlotH / ganttTasks.length) + 4;
+							const h = gPlotH / ganttTasks.length - 8;
+							return (
+								<g>
+									<text x={gPad.left - 8} y={y + h / 2 + 4} text-anchor="end" class="cl-chart__axis">{t.name}</text>
+									<rect x={x} y={y} width={w} height={h} fill="var(--cl-blue)" opacity="0.8" rx="2" class="cl-chart__gantt-bar" data-gantt data-name={t.name} data-start={t.start} data-dur={t.dur} />
+									<text x={x + w / 2} y={y + h / 2 + 4} text-anchor="middle" class="cl-chart__axis" fill="var(--cl-paper)">{t.dur}d</text>
+								</g>
+							);
+						})}
+						{/* axis */}
+						<line x1={gPad.left} x2={gW - gPad.right} y1={gH - gPad.bottom} y2={gH - gPad.bottom} class="cl-chart__grid is-base" />
+						{[0, 3, 6, 9, 12].map((d) => (
+							<text x={gPad.left + (d / totalDays) * gPlotW} y={gH - gPad.bottom + 12} text-anchor="middle" class="cl-chart__axis">D{d}</text>
+						))}
+					</svg>
+				</div>
 				<p class="cl-chart__pie-caption">Gantt</p>
 			</div>
 		</div>
@@ -127,7 +131,7 @@ const totalDays = 12;
 		gap: 16px;
 		padding: 8px 0;
 	}
-	.cl-chart--sankey .cl-chart__sankey-cell { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+	.cl-chart--sankey .cl-chart__sankey-cell { display: flex; flex-direction: column; gap: 6px; align-items: center; position: relative; overflow: hidden; }
 	.cl-chart--sankey .cl-chart__sankey-cell svg { width: 100%; height: auto; display: block; }
 	.cl-chart--sankey .cl-chart__sankey-link { cursor: pointer; }
 	.cl-chart--sankey .cl-chart__sankey-link:hover { opacity: 0.85; stroke-width: 4; }

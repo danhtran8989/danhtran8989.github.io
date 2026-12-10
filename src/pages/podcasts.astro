@@ -4,11 +4,18 @@ import path from 'node:path';
 import PageLayout from '../layouts/PageLayout.astro';
 import PageSection from '../components/PageSection.astro';
 import MediaPlayer from '../components/media/MediaPlayer.astro';
-import { site } from '../data/site';
-import { getEntry } from 'astro:content';
+import { getSite } from '../data/site';
+import { getPageEntry } from '../i18n/content';
+import { defaultLocale, type Locale } from '../i18n/config';
 
-const podcastPage = await getEntry('pages', 'podcasts');
-if (!podcastPage) throw new Error('Missing content entry: pages/podcasts.md');
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? defaultLocale;
+const site = getSite(locale);
+
+const podcastPage = await getPageEntry('podcasts', locale);
 
 const { title, lede, description, eyebrow, labels, bar, empty } = podcastPage.data as any;
 
@@ -53,7 +60,7 @@ episodes.sort((a, b) => b.modified - a.modified);
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const newest = episodes[0]
-	? new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' }).format(episodes[0].modified)
+	? new Intl.DateTimeFormat(locale === 'vi' ? 'vi' : 'en', { month: 'short', year: 'numeric' }).format(episodes[0].modified)
 	: '—';
 ---
 
@@ -64,6 +71,7 @@ const newest = episodes[0]
 	heroTitle={title}
 	lede={lede}
 	eyebrow={eyebrow}
+	locale={locale}
 	facts={[
 		{ label: labels.episodes, value: String(episodes.length) },
 		{ label: labels.newest, value: newest },

@@ -1,0 +1,270 @@
+groups:
+  - provider: DataCamp
+    note: 22 chứng chỉ · 2024-2025
+    items:
+      - title: Python Programming Fundamentals
+        date: 15 tháng 9, 2025
+        description: Kiến thức cơ bản về Python để tạo ứng dụng đăng ký.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/68a44c9ffec2dd287e2e12c0e1a17550280eb571?raw=1
+      - title: Python Programming Toolbox
+        date: 15 tháng 9, 2025
+        description: Cơ bản về ngày tháng, regex và thuật toán trong Python.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/0893a8f7d5b5ec8402ef8787dd8aae6f3cb68fe3?raw=1
+      - title: Git Fundamentals
+        date: 15 tháng 9, 2025
+        description: Thành thạo Git từ cơ bản đến quy trình làm việc nâng cao.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/c669f4ef3f466b5a578493b11a9e4ae5393bd1ca?raw=1
+      - title: Building APIs in Python
+        date: 15 tháng 9, 2025
+        description: Xây dựng API Python bất đồng bộ, nhanh với FastAPI.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/8746c526e80689df81cfe2f20f9c9e731596f7ab?raw=1
+      - title: Python Developer
+        date: 14 tháng 9, 2025
+        description: "Phát triển Python chuyên nghiệp: kiểm thử, Git, scraping, OOP."
+        href: https://www.datacamp.com/statement-of-accomplishment/track/aeb14daa0ffcaf568d9c83a187d83fbe9c2d6314?raw=1
+      - title: Associate Python Developer
+        date: 13 tháng 9, 2025
+        description: Học Python, xây dựng dự án, khởi đầu sự nghiệp lập trình.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/4ec91fb990b6a0a23e5e36a77211ab76f983c631?raw=1
+      - title: Machine Learning Scientist in Python
+        date: 11 tháng 9, 2025
+        description: Lộ trình machine learning bằng Python cho nhà khoa học sẵn sàng đi làm.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/d045dc25b5435e35d450bed77603af273beb7882?raw=1
+      - title: Python Programming
+        date: 10 tháng 9, 2025
+        description: "Python nâng cao: kiểm thử, OOP, thực hành tốt nhất."
+        href: https://www.datacamp.com/statement-of-accomplishment/track/e62fdaae835f1c6ceca5221686eddcc89d0443fc?raw=1
+      - title: Developing Applications with LangChain
+        date: 10 tháng 9, 2025
+        description: "Ứng dụng LLM với LangChain: chatbot, RAG, agent."
+        href: https://www.datacamp.com/statement-of-accomplishment/track/e62fdaae835f1c6ceca5221686eddcc89d0443fc?raw=1
+      - title: Reinforcement Learning in Python
+        date: 29 tháng 8, 2025
+        description: Thành thạo RL từ cơ bản đến các mô hình học từ phản hồi con người nâng cao.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/700f81ea70aa729582132592ace66c82914cfc26?raw=1
+      - title: Llama Fundamentals
+        date: 29 tháng 8, 2025
+        description: Triển khai Llama 3 cho suy luận và tinh chỉnh.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/3b38d13f1c8bb52ca82eaae4433451c483a1116e?raw=1
+      - title: Big Data with PySpark
+        date: 04 tháng 12, 2024
+        description: "NLP với Python: phiên âm âm thanh, phân tích cảm xúc."
+        href: https://www.datacamp.com/statement-of-accomplishment/track/76b5579dea577af5bc04c7065d04a8fa8df719f2?raw=1
+      - title: Deep Learning in Python
+        date: 29 tháng 11, 2024
+        description: Học deep learning, xây dựng mô hình với PyTorch.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/20ce71782442f1aa537d98c7ef37739124d64cb1?raw=1
+      - title: Developing Large Language Models
+        date: 29 tháng 11, 2024
+        description: Xây dựng LLM với PyTorch và transformers.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/7535c53246f1013fe3c625462939a18fcb342e65?raw=1
+      - title: Natural Language Processing in Python
+        date: 29 tháng 11, 2024
+        description: "NLP với Python: phiên âm âm thanh và phân tích cảm xúc."
+        href: https://www.datacamp.com/statement-of-accomplishment/track/cbbebe7949a9faa86b32e2789f7354133fe52fd9?raw=1
+      - title: Machine Learning Fundamentals in Python
+        date: 28 tháng 11, 2024
+        description: Học machine learning với Python một cách toàn diện.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/83554b9fdffc9aef27dd906aafba730673c4ee20?raw=1
+      - title: Keras Fundamentals
+        date: 25 tháng 11, 2024
+        description: Thành thạo Keras, mạng nơ-ron, deep learning.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/d1152665979387f0abffc6b138f9df14f2ed7000?raw=1
+      - title: Machine Learning Engineer
+        date: 24 tháng 11, 2024
+        description: Thành thạo MLOps, triển khai mô hình, nâng cao chuyên môn.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/06025a9336a74b77eb8d47725c2df0f2b60dd097?raw=1
+      - title: Machine Learning in Production in Python
+        date: 24 tháng 11, 2024
+        description: Triển khai, giám sát mô hình ML Python với MLOps.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/3dbb239ab99db948c01f2f3972fb2d2b783a5bc4?raw=1
+      - title: Associate AI Engineer for Data Scientists
+        date: 22 tháng 11, 2024
+        description: "Kỹ sư AI: xây dựng, triển khai giải pháp AI."
+        href: https://www.datacamp.com/statement-of-accomplishment/track/bfd759655c5217bb1c6ef410e8952f3460894b0e?raw=1
+      - title: OpenAI Fundamentals
+        date: 22 tháng 11, 2024
+        description: Xây dựng ứng dụng AI với OpenAI API.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/55a6617dab4407e4807d6c5438fa6ef28378a726?raw=1
+      - title: Associate AI Engineer for Developers
+        date: 19 tháng 11, 2024
+        description: Thành thạo kỹ thuật AI, xây dựng ứng dụng có tác động.
+        href: https://www.datacamp.com/statement-of-accomplishment/track/9be5c32bd0d1bc752cf39f631c4f35bd824e1f79?raw=1
+  - provider: Kaggle
+    note: 12 chứng chỉ · 2024
+    items:
+      - title: Feature Engineering
+        date: 04 tháng 10, 2024
+        description: Cải thiện mô hình với đặc trưng dữ liệu tốt hơn.
+        href: https://www.kaggle.com/learn/certification/danhtran8mind/feature-engineering
+      - title: Time Series
+        date: 04 tháng 10, 2024
+        description: ML cho dự báo thực tiễn.
+        href: https://www.kaggle.com/learn/certification/danhtran8mind/time-series
+      - title: Machine Learning Explainability
+        date: 04 tháng 10, 2024
+        description: Tạo ra hiểu biết về mô hình dễ hiểu.
+        href: https://www.kaggle.com/learn/certification/danhtran8mind/machine-learning-explainability
+      - title: Intro to Machine Learning
+        date: 29 tháng 9, 2024
+        description: Dữ liệu, mô hình, huấn luyện, đánh giá, regularization.
+        href: https://www.kaggle.com/learn/certification/danhtran8mind/intro-to-machine-learning
+      - title: Pandas
+        date: 29 tháng 9, 2024
+        description: Luyện nhanh các thao tác dữ liệu.
+        href: https://www.kaggle.com/learn/certification/danhtran8mind/pandas
+      - title: Intermediate Machine Learning
+        date: 29 tháng 9, 2024
+        description: "Tiền xử lý: giá trị thiếu, phi số, giảm thiểu rò rỉ dữ liệu."
+        href: https://www.kaggle.com/learn/certification/danhtran8mind/intermediate-machine-learning
+      - title: Intro to Deep Learning
+        date: 29 tháng 9, 2024
+        description: Mạng nơ-ron cho dữ liệu có cấu trúc với TensorFlow/Keras.
+        href: https://www.kaggle.com/learn/certification/danhtran8mind/intro-to-deep-learning
+      - title: Computer Vision
+        date: 29 tháng 9, 2024
+        description: Xếp lớp conv-pool-dense; biên dịch, huấn luyện, đánh giá.
+        href: https://www.kaggle.com/learn/certification/danhtran8mind/computer-vision
+      - title: Data Cleaning
+        date: 29 tháng 9, 2024
+        description: Làm sạch dữ liệu lộn xộn một cách hiệu quả.
+        href: https://www.kaggle.com/learn/certification/danhtran8mind/data-cleaning
+      - title: Intro to Programming
+        date: 28 tháng 9, 2024
+        description: Cơ bản Python cho người mới hoàn toàn.
+        href: https://www.kaggle.com/learn/certification/danhtran8mind/intro-to-programming
+      - title: Python
+        date: 28 tháng 9, 2024
+        description: "Python: ngôn ngữ then chốt cho khoa học dữ liệu."
+        href: https://www.kaggle.com/learn/certification/danhtran8mind/python
+      - title: Intro to AI Ethics
+        date: 28 tháng 9, 2024
+        description: Khung đánh giá, đánh giá, tài liệu, workshop, kiểm toán.
+        href: https://www.kaggle.com/learn/certification/danhtran8mind/intro-to-ai-ethics
+  - provider: Microsoft Learn
+    note: 8 chứng chỉ · 2024
+    items:
+      - title: Create machine learning models
+        date: 20 tháng 9, 2024
+        description: Cơ bản ML tương tác đến chuẩn bị cho deep learning.
+        href: https://learn.microsoft.com/api/achievements/share/en-us/danhtran2mind/9XHVWYEU
+      - title: Develop your own custom copilots with Azure AI Studio
+        date: 20 tháng 9, 2024
+        description: Xây dựng ứng dụng AI tạo sinh trên Azure.
+        href: https://learn.microsoft.com/api/achievements/share/en-us/danhtran2mind/DCSNSEFJ
+      - title: "Microsoft Azure AI Fundamentals: Document Intelligence and Knowledge Mining"
+        date: 20 tháng 9, 2024
+        description: Cơ bản AI, Azure AI; cần cổng Azure.
+        href: https://learn.microsoft.com/api/achievements/share/en-us/danhtran2mind/DCSWPP2J
+      - title: Copilot Foundations
+        date: 20 tháng 9, 2024
+        description: Copilot AI trên Azure.
+        href: https://learn.microsoft.com/api/achievements/share/en-us/danhtran2mind/VDEGACJM
+      - title: "Microsoft Azure AI Fundamentals: Natural Language Processing"
+        date: 20 tháng 9, 2024
+        description: Cơ bản Azure AI.
+        href: https://learn.microsoft.com/api/achievements/share/en-us/danhtran2mind/HANQ6568
+      - title: "Microsoft Azure AI Fundamentals: Generative AI"
+        date: 20 tháng 9, 2024
+        description: Cơ bản AI với các dịch vụ Azure.
+        href: https://learn.microsoft.com/api/achievements/share/en-us/danhtran2mind/QT4CACVE
+      - title: "Microsoft Azure AI Fundamentals: Computer Vision"
+        date: 20 tháng 9, 2024
+        description: Cơ bản Azure AI.
+        href: https://learn.microsoft.com/api/achievements/share/en-us/danhtran2mind/4LD3ZCUK
+      - title: "Microsoft Azure AI Fundamentals: AI Overview"
+        date: 20 tháng 9, 2024
+        description: Cơ bản Azure AI.
+        href: https://learn.microsoft.com/api/achievements/share/en-us/danhtran2mind/DCSWVZ7J
+  - provider: OpenCV
+    note: 5 chứng chỉ · 2024-2025
+    items:
+      - title: Vision Language Model Bootcamp
+        date: 17 tháng 9, 2025
+        description: "Khóa VLM miễn phí: CLIP & Qwen2.5-VL."
+        href: https://courses.opencv.org/certificates/722b6f87c7f2480da0d390d1f57121e5
+      - title: PyTorch Bootcamp
+        date: 17 tháng 9, 2025
+        description: "Bootcamp PyTorch miễn phí: từ tensor đến phân đoạn ảnh."
+        href: https://courses.opencv.org/certificates/a01b381eaae9471bafef979ad7197a2e
+      - title: FREE TensorFlow Keras Bootcamp
+        date: 4 tháng 3, 2025
+        description: Học CNN, huấn luyện mô hình ảnh tùy chỉnh.
+        href: https://courses.opencv.org/certificates/8036870dc30e40309db2321117120def
+      - title: OpenCV Bootcamp
+        date: 29 tháng 9, 2024
+        description: "Thành thạo OpenCV: ảnh, video, phát hiện đối tượng."
+        href: https://courses.opencv.org/certificates/7e56e37fe25a44709b0d39dee24764ef
+      - title: Python for Beginners
+        date: 29 tháng 9, 2024
+        description: Nền tảng Python cho sự nghiệp AI.
+        href: https://courses.opencv.org/certificates/722b6f87c7f2480da0d390d1f57121e5
+  - provider: Cognitive Class
+    note: 5 chứng chỉ · 2024
+    items:
+      - title: Spark Fundamentals II
+        date: 07 tháng 10, 2024
+        description: Khóa Spark RDD nâng cao.
+        href: https://courses.cognitiveclass.ai/certificates/4ff85ac4e4414a69b6741e87c3ba562c
+      - title: Deep Learning with TensorFlow
+        date: 04 tháng 10, 2024
+        description: Cơ bản deep learning với TensorFlow.
+        href: https://courses.cognitiveclass.ai/certificates/a6f8f3d1579d42dcbce416007e6313d8
+      - title: Deep Learning Fundamentals
+        date: 04 tháng 10, 2024
+        description: Giới thiệu miễn phí về deep learning và CNN.
+        href: https://courses.cognitiveclass.ai/certificates/c1ce87dee63645ed83b4972a6c12e847
+      - title: Machine Learning with Apache SystemML
+        date: 03 tháng 10, 2024
+        description: ML tự động mở rộng với cú pháp kiểu R/Python.
+        href: https://courses.cognitiveclass.ai/certificates/5e6790f5b8b844b693a2dfc8dfecee7b
+      - title: Simplifying data pipelines with Apache Kafka
+        date: 03 tháng 10, 2024
+        description: Cơ bản Kafka và bài lab thực hành.
+        href: https://courses.cognitiveclass.ai/certificates/92e6840bb6ed4d518ffa737ec8efc162
+  - provider: NetAcad
+    note: 4 chứng chỉ · 2024
+    items:
+      - title: Data Analytics Essentials
+        date: 30 tháng 10, 2024
+        description: Khóa phân tích dữ liệu với Excel, SQL, Tableau.
+        href: https://www.credly.com/badges/7fed13a3-a269-4a20-a177-57194ac41ad3
+      - title: JavaScript Essentials 1
+        date: 16 tháng 10, 2024
+        description: Cơ bản JavaScript, chứng chỉ, thúc đẩy sự nghiệp.
+        href: https://www.credly.com/badges/e740f914-00b7-4ecf-bbd9-ae31aedc09f3
+      - title: Python Essentials 2
+        date: 29 tháng 9, 2024
+        description: Python OOP nâng cao và ôn thi PCAP.
+        href: https://www.credly.com/badges/d589eb5b-d2f5-4c77-9c2e-67c9921896e1
+      - title: Python Essentials 1
+        date: 26 tháng 9, 2024
+        description: Cơ bản Python, ôn thi PCEP, sự nghiệp công nghệ.
+        href: https://www.credly.com/badges/1c9274cf-d6b4-4f57-9647-60eeb5525415
+  - provider: Anthropic
+    note: 2 chứng chỉ · 2025
+    items:
+      - title: Introduction to Model Context Protocol
+        date: 19 tháng 9, 2025
+        description: Thành thạo tích hợp MCP cho các dịch vụ Claude.
+        href: https://verify.skilljar.com/c/ydfdh6p4t453
+      - title: "Model Context Protocol: Advanced Topics"
+        date: 19 tháng 9, 2025
+        description: Thành thạo tích hợp MCP cho các dịch vụ Claude.
+        href: https://verify.skilljar.com/c/ydfdh6p4t453
+  - provider: AWS Skill Builder
+    note: 2 chứng chỉ · 2024
+    items:
+      - title: Fundamentals of Analytics on AWS - Part 1
+        date: 01 tháng 10, 2024
+        description: Cơ bản phân tích dữ liệu, 5 chữ V, ánh xạ AWS.
+      - title: Building Language Models on AWS
+        date: 01 tháng 10, 2024
+        description: Huấn luyện và triển khai LLM trên SageMaker.
+  - provider: freeCodeCamp
+    note: 1 chứng chỉ · 2024
+    items:
+      - title: Machine Learning with Python
+        date: 30 tháng 9, 2024
+        description: "TensorFlow: mạng nơ-ron, NLP, học tăng cường."
+        href: https://www.freecodecamp.org/certification/danhtran2mind/machine-learning-with-python-v7

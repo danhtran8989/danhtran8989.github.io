@@ -1,0 +1,24 @@
+---
+category: Python
+title: In cây thư mục mà không cần thư viện phụ thuộc
+read: 5 phút đọc
+date: Tháng 5, 2025
+excerpt: Một hàm đệ quy ngắn liệt kê thư mục trước tệp, ẩn các tệp bắt đầu bằng dấu chấm, và vẽ các đường nối gọn gàng — cùng với phiên bản seedir khi bạn muốn emoji.
+order: 10
+---
+
+Tôi liên tục cần một cái nhìn nhanh về hình dạng của một dự án: những thư mục nào tồn tại, bên trong chúng có gì, và đâu là thứ gây nhiễu. Một cây thư mục dễ đọc nhanh hơn việc nhấp chuột qua một trình duyệt tệp.
+
+## Ý tưởng cốt lõi
+
+Liệt kê các mục, tách thư mục khỏi tệp, bỏ đi mọi thứ bắt đầu bằng dấu chấm, sắp xếp cả hai nhóm, rồi đệ quy vào từng thư mục trong khi mang theo một tiền tố thụt lề. Mục cuối cùng trong một danh sách nhận một đường nối góc thay vì đường nối chữ T để bản vẽ khép lại gọn gàng.
+
+- Thư mục trước, rồi đến tệp — chính thứ tự đó làm cho kết quả dễ đọc.
+- Mặc định bỏ qua các mục ẩn; chúng hiếm khi là thứ bạn đang tìm.
+- Đệ quy với một tiền tố khớp với đường nối bạn vừa in.
+
+## Khi bạn muốn nó đẹp hơn
+
+Gói seedir làm cùng công việc đó với các biểu tượng emoji, giới hạn số mục, và một dấu hiệu "vượt quá" cho những thư mục dài. Tôi cài nó khi kết quả sẽ được đưa vào một README thay vì một terminal.
+
+> Một cây thư mục là tài liệu bạn tạo ra thay vì phải duy trì.

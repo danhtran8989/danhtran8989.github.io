@@ -2,6 +2,13 @@
 import PageLayout from '../layouts/PageLayout.astro';
 import PageSection from '../components/PageSection.astro';
 import { site } from '../data/site';
+
+interface Props {
+	/** Initial language for the in-page EN/VI toggle. */
+	lang?: 'en' | 'vi';
+}
+
+const { lang: initialLang = 'en' } = Astro.props;
 ---
 
 <PageLayout
@@ -11,7 +18,7 @@ import { site } from '../data/site';
 	hero={false}
 >
 	<PageSection sectionClass="gpt-section" containerClass="container">
-		<div class="gpt" data-gpt>
+		<div class="gpt" data-gpt data-initial-lang={initialLang}>
 			<aside class="gpt__sidebar" id="gpt-sidebar" aria-label="Chat history">
 				<div class="gpt__sidebar-head">
 					<button class="gpt-new" type="button" data-chat-reset>
@@ -103,83 +110,90 @@ import { site } from '../data/site';
 				</div>
 
 				<div class="gpt__composer-wrap">
-					<div class="gpt__tools" data-tools hidden></div>
-					<div class="gpt__attachments" data-attachments hidden></div>
-
 					<form class="gpt__composer" data-chat-form>
-						<div class="gpt-attach">
+						<div class="gpt__field">
+							<div class="gpt__attachments" data-attachments hidden></div>
+
+							<label class="sr-only" for="chat-input">Message</label>
+							<textarea
+								class="gpt__input"
+								id="chat-input"
+								name="message"
+								rows="1"
+								placeholder="Message DummyGPT"
+								data-i18n-placeholder="messagePlaceholder"
+								autocomplete="off"
+								data-chat-input></textarea>
+						</div>
+
+						<div class="gpt__bar">
+							<div class="gpt-attach">
+								<button
+									class="gpt__composer-btn"
+									type="button"
+									title="Add files, search, or create"
+									aria-label="Add files, search, or create"
+									aria-haspopup="menu"
+									aria-expanded="false"
+									data-attach
+								>
+									<span aria-hidden="true">+</span>
+								</button>
+
+								<div class="gpt-menu" role="menu" aria-label="Composer tools" data-menu hidden>
+									<button class="gpt-menu__item" type="button" role="menuitem" data-action="files">
+										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg>
+										<span data-i18n="uploadFiles">Upload file(s)</span>
+									</button>
+									<button class="gpt-menu__item" type="button" role="menuitem" data-action="photos">
+										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="m4 18 5-5 4 4 3-3 4 4"></path></svg>
+										<span data-i18n="addPhotos">Add photo(s)</span>
+									</button>
+									<button class="gpt-menu__item" type="button" role="menuitem" data-action="web">
+										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.4 2.5 3.6 5.6 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.6-3.6-9S9.6 5.5 12 3"></path></svg>
+										<span data-i18n="webSearch">Web search</span>
+									</button>
+									<button class="gpt-menu__item" type="button" role="menuitem" data-action="image">
+										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"></path><circle cx="12" cy="12" r="3.4"></circle></svg>
+										<span data-i18n="createImage">Create image</span>
+									</button>
+									<button class="gpt-menu__item" type="button" role="menuitem" data-action="deep">
+										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path><path d="M8 11h6M11 8v6"></path></svg>
+										<span data-i18n="deepSearch">Deep search</span>
+									</button>
+								</div>
+							</div>
+
+							<div class="gpt__tools" data-tools hidden></div>
+
+							<span class="gpt__spacer" aria-hidden="true"></span>
+
 							<button
 								class="gpt__composer-btn"
 								type="button"
-								title="Add files, search, or create"
-								aria-label="Add files, search, or create"
-								aria-haspopup="menu"
-								aria-expanded="false"
-								data-attach
+								title="Voice input"
+								aria-label="Voice input"
+								aria-pressed="false"
+								data-mic
 							>
-								<span aria-hidden="true">+</span>
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<rect x="9" y="3" width="6" height="11" rx="3"></rect>
+									<path d="M5 11a7 7 0 0 0 14 0"></path>
+									<path d="M12 18v3"></path>
+									<path d="M8 21h8"></path>
+								</svg>
 							</button>
 
-							<div class="gpt-menu" role="menu" aria-label="Composer tools" data-menu hidden>
-								<button class="gpt-menu__item" type="button" role="menuitem" data-action="files">
-									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg>
-									<span data-i18n="uploadFiles">Upload file(s)</span>
-								</button>
-								<button class="gpt-menu__item" type="button" role="menuitem" data-action="photos">
-									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="m4 18 5-5 4 4 3-3 4 4"></path></svg>
-									<span data-i18n="addPhotos">Add photo(s)</span>
-								</button>
-								<button class="gpt-menu__item" type="button" role="menuitem" data-action="web">
-									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.4 2.5 3.6 5.6 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.6-3.6-9S9.6 5.5 12 3"></path></svg>
-									<span data-i18n="webSearch">Web search</span>
-								</button>
-								<button class="gpt-menu__item" type="button" role="menuitem" data-action="image">
-									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"></path><circle cx="12" cy="12" r="3.4"></circle></svg>
-									<span data-i18n="createImage">Create image</span>
-								</button>
-								<button class="gpt-menu__item" type="button" role="menuitem" data-action="deep">
-									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path><path d="M8 11h6M11 8v6"></path></svg>
-									<span data-i18n="deepSearch">Deep search</span>
-								</button>
-							</div>
+							<button class="gpt__send" type="submit" aria-label="Send message" data-send>
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M12 19V5"></path>
+									<path d="m5 12 7-7 7 7"></path>
+								</svg>
+							</button>
 						</div>
 
 						<input type="file" multiple hidden data-file-input tabindex="-1" />
 						<input type="file" accept="image/*" multiple hidden data-image-input tabindex="-1" />
-
-						<label class="sr-only" for="chat-input">Message</label>
-						<textarea
-							class="gpt__input"
-							id="chat-input"
-							name="message"
-							rows="1"
-							placeholder="Message DummyGPT"
-							data-i18n-placeholder="messagePlaceholder"
-							autocomplete="off"
-							data-chat-input></textarea>
-
-						<button
-							class="gpt__composer-btn"
-							type="button"
-							title="Voice input"
-							aria-label="Voice input"
-							aria-pressed="false"
-							data-mic
-						>
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-								<rect x="9" y="3" width="6" height="11" rx="3"></rect>
-								<path d="M5 11a7 7 0 0 0 14 0"></path>
-								<path d="M12 18v3"></path>
-								<path d="M8 21h8"></path>
-							</svg>
-						</button>
-
-						<button class="gpt__send" type="submit" aria-label="Send message" data-send>
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-								<path d="M12 19V5"></path>
-								<path d="m5 12 7-7 7 7"></path>
-							</svg>
-						</button>
 					</form>
 
 					<div class="gpt__suggest" data-suggest>
@@ -547,34 +561,38 @@ import { site } from '../data/site';
 
 	.gpt-lang {
 		display: inline-flex;
+		align-items: center;
 		gap: 2px;
-		padding: 2px;
+		padding: 3px;
 		border: 1px solid var(--line);
 		border-radius: 999px;
 		background: var(--surface-2);
 	}
 
 	.gpt-lang button {
-		padding: 3px 8px;
+		min-width: 30px;
+		padding: 4px 9px;
 		border: 0;
 		border-radius: 999px;
 		background: transparent;
 		font-family: var(--font-mono);
-		font-size: 9px;
+		font-size: 10px;
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		color: var(--muted);
 		cursor: pointer;
-		transition: background-color 140ms ease, color 140ms ease;
+		transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 	}
 
 	.gpt-lang button:hover {
 		color: var(--accent-deep);
+		background: var(--accent-soft);
 	}
 
 	.gpt-lang button.is-active {
 		background: var(--accent);
 		color: var(--accent-ink);
+		box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 34%, transparent);
 	}
 
 	.gpt__log {
@@ -805,13 +823,30 @@ import { site } from '../data/site';
 		padding: 8px clamp(16px, 4vw, 52px) 10px;
 	}
 
+	.gpt__field {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+	}
+
+	.gpt__bar {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		min-width: 0;
+	}
+
+	.gpt__spacer {
+		flex: 1;
+	}
+
 	.gpt__tools,
 	.gpt__attachments {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
-		max-width: 760px;
-		margin: 0 auto 8px;
+		align-items: center;
+		gap: 5px;
 	}
 
 	.gpt__tools[hidden],
@@ -823,26 +858,27 @@ import { site } from '../data/site';
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		padding: 4px 8px;
-		border: 1px solid var(--accent);
-		border-radius: 999px;
+		padding: 4px 7px;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		font-family: var(--font-sans);
+		font-size: 12.5px;
+		font-weight: 600;
+		color: var(--accent);
+		cursor: pointer;
+		transition: background-color 140ms ease, color 140ms ease;
+	}
+
+	:global(.gpt-tool:hover) {
 		background: var(--accent-soft);
-		font-family: var(--font-mono);
-		font-size: 9px;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
 		color: var(--accent-deep);
 	}
 
-	:global(.gpt-tool__remove) {
-		padding: 0;
-		border: 0;
-		background: transparent;
-		font: inherit;
-		line-height: 1;
-		color: inherit;
-		cursor: pointer;
+	:global(.gpt-tool svg) {
+		width: 14px;
+		height: 14px;
+		flex: none;
 	}
 
 	:global(.gpt-file) {
@@ -886,13 +922,13 @@ import { site } from '../data/site';
 
 	.gpt__composer {
 		display: flex;
-		align-items: flex-end;
-		gap: 6px;
+		flex-direction: column;
+		gap: 2px;
 		max-width: 760px;
 		margin-inline: auto;
-		padding: 8px 8px 8px 10px;
+		padding: 14px 12px 10px 14px;
 		border: 1px solid var(--line);
-		border-radius: 24px;
+		border-radius: 26px;
 		background: var(--surface);
 		box-shadow: var(--shadow-sm);
 		transition: border-color 140ms ease;
@@ -1011,18 +1047,23 @@ import { site } from '../data/site';
 	}
 
 	.gpt__input {
-		flex: 1;
+		width: 100%;
 		min-width: 0;
-		min-height: 32px;
+		min-height: 34px;
 		max-height: 140px;
-		padding: 7px 2px;
+		padding: 6px 4px;
 		border: 0;
 		background: transparent;
 		font: inherit;
-		font-size: 14px;
-		line-height: 1.45;
+		font-size: 15px;
+		line-height: 1.5;
 		color: var(--ink);
 		resize: none;
+		transition: min-height 180ms ease;
+	}
+
+	.gpt__composer.is-extended .gpt__input {
+		min-height: 82px;
 	}
 
 	.gpt__input::placeholder {
@@ -1185,11 +1226,34 @@ import { site } from '../data/site';
 	const modelItems = document.querySelectorAll<HTMLButtonElement>('[data-model]');
 
 	const tools = { web: false, image: false, deep: false };
-	const toolLabels: Record<keyof typeof tools, string> = {
-		web: 'Web search',
-		image: 'Create image',
-		deep: 'Deep search',
+	const toolLabels: Record<keyof typeof tools, { en: string; vi: string }> = {
+		web: { en: 'Web search', vi: 'Tìm trên web' },
+		image: { en: 'Create image', vi: 'Tạo ảnh' },
+		deep: { en: 'Deep search', vi: 'Tìm kiếm sâu' },
 	};
+	const toolIcons: Record<keyof typeof tools, string> = {
+		web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.4 2.5 3.6 5.6 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.6-3.6-9S9.6 5.5 12 3"></path></svg>',
+		image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"></path><circle cx="12" cy="12" r="3.4"></circle></svg>',
+		deep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path><path d="M8 11h6M11 8v6"></path></svg>',
+	};
+	const toolPlaceholders: Record<keyof typeof tools, { en: string; vi: string }> = {
+		web: { en: 'Search the web', vi: 'Tìm trên web' },
+		image: { en: 'Describe the image', vi: 'Mô tả ảnh' },
+		deep: { en: 'Ask a deep research question', vi: 'Hỏi câu hỏi nghiên cứu sâu' },
+	};
+
+	/** Grow the input box while an extended option is active, shrink it back to normal. */
+	function syncComposer() {
+		const activeTool = (Object.keys(tools) as Array<keyof typeof tools>).find((key) => tools[key]);
+		const extended = Boolean(activeTool) || files.length > 0;
+		form?.classList.toggle('is-extended', extended);
+
+		if (input) {
+			input.placeholder = activeTool
+				? toolPlaceholders[activeTool][lang]
+				: strings.messagePlaceholder[lang];
+		}
+	}
 
 	let files: File[] = [];
 	let listening = false;
@@ -1197,7 +1261,8 @@ import { site } from '../data/site';
 	let currentModel = 'DummyGPT';
 
 	type Lang = 'en' | 'vi';
-	let lang: Lang = 'en';
+	let lang: Lang =
+		document.querySelector<HTMLElement>('[data-gpt]')?.dataset.initialLang === 'vi' ? 'vi' : 'en';
 
 	const strings: Record<string, { en: string; vi: string }> = {
 		newChat: { en: 'New chat', vi: 'Cuộc trò chuyện mới' },
@@ -1246,6 +1311,8 @@ import { site } from '../data/site';
 		}
 
 		log?.setAttribute('lang', lang);
+		renderTools();
+		syncComposer();
 	}
 
 	const replies: Array<{ match: RegExp; text: string }> = [
@@ -1427,15 +1494,18 @@ import { site } from '../data/site';
 		const body = document.createElement('div');
 		body.className = 'gpt-msg__body';
 
-		const role = document.createElement('span');
-		role.className = 'gpt-msg__role';
-		role.textContent = from === 'bot' ? currentModel : 'You';
+		if (from === 'bot') {
+			const role = document.createElement('span');
+			role.className = 'gpt-msg__role';
+			role.textContent = currentModel;
+			body.append(role);
+		}
 
 		const paragraph = document.createElement('p');
 		paragraph.className = 'gpt-msg__text';
 		paragraph.textContent = text;
 
-		body.append(role, paragraph);
+		body.append(paragraph);
 
 		if (options.image) {
 			const cardLang = options.lang ?? lang;
@@ -1641,6 +1711,8 @@ import { site } from '../data/site';
 			chip.append(name, size, remove);
 			attachmentsBar.append(chip);
 		});
+
+		syncComposer();
 	}
 
 	function renderTools() {
@@ -1650,26 +1722,27 @@ import { site } from '../data/site';
 		toolsBar.hidden = active.length === 0;
 
 		for (const key of active) {
-			const chip = document.createElement('span');
+			const label = toolLabels[key][lang];
+			const chip = document.createElement('button');
+			chip.type = 'button';
 			chip.className = 'gpt-tool';
-
-			const label = document.createElement('span');
-			label.textContent = toolLabels[key];
-
-			const remove = document.createElement('button');
-			remove.className = 'gpt-tool__remove';
-			remove.type = 'button';
-			remove.setAttribute('aria-label', `Turn off ${toolLabels[key]}`);
-			remove.textContent = '×';
-			remove.addEventListener('click', () => {
+			chip.setAttribute('aria-pressed', 'true');
+			chip.setAttribute(
+				'aria-label',
+				`${label} · ${lang === 'vi' ? 'tắt' : 'turn off'}`,
+			);
+			chip.title = label;
+			chip.innerHTML = `${toolIcons[key]}<span>${label}</span>`;
+			chip.addEventListener('click', () => {
 				tools[key] = false;
 				renderTools();
 				syncMenu();
 			});
 
-			chip.append(label, remove);
 			toolsBar.append(chip);
 		}
+
+		syncComposer();
 	}
 
 	function syncMenu() {
@@ -1767,6 +1840,7 @@ import { site } from '../data/site';
 		}
 
 		openMenu(false);
+		input?.focus();
 	});
 
 	document.addEventListener('click', (event) => {

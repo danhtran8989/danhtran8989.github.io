@@ -2,35 +2,48 @@
 import PageLayout from '../layouts/PageLayout.astro';
 import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
-import { site } from '../data/site';
-import { getEntry } from 'astro:content';
+import { getSite } from '../data/site';
+import { getPageEntry } from '../i18n/content';
+import { defaultLocale, localePath, type Locale } from '../i18n/config';
+import { t } from '../i18n/ui';
 
-const notfoundEntry = await getEntry('pages', 'notfound');
-if (!notfoundEntry) throw new Error('Missing content entry: pages/notfound.md');
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? defaultLocale;
+const site = getSite(locale);
+
+const notfoundEntry = await getPageEntry('notfound', locale);
 
 const { title, lede, buttonLabel, links } = notfoundEntry.data as any;
 ---
 
-<PageLayout title={`Page not found — ${site.name}`} description={lede} hero={false}>
+<PageLayout
+	title={`${locale === 'vi' ? 'Không tìm thấy trang' : 'Page not found'} — ${site.name}`}
+	description={lede}
+	hero={false}
+	locale={locale}
+>
 	<PageSection sectionClass="notfound" containerClass="container notfound__grid">
 		<div class="notfound__copy">
 				<p class="eyebrow">
 					<span class="eyebrow__dot" aria-hidden="true"></span>
-					Error / Page not found
+					{t(locale, 'notfoundError')} / {t(locale, 'notfoundPage')}
 				</p>
 				<p class="notfound__code">404</p>
 				<h1 class="notfound__title">{title}</h1>
 				<p class="notfound__lede">{lede}</p>
 				<div class="notfound__actions">
-					<a class="btn" href="/">
+					<a class="btn" href={localePath(locale, '/')}>
 						{buttonLabel}
 						<Icon name="right" />
 					</a>
-					<a class="btn btn--outline" href="/projects">Browse projects</a>
+					<a class="btn btn--outline" href={localePath(locale, '/projects')}>{t(locale, 'projectsBrowse')}</a>
 				</div>
 				<div class="notfound__links">
 					{links.map((link) => (
-						<a class="link-arrow" href={link.href}>
+						<a class="link-arrow" href={localePath(locale, link.href)}>
 							{link.label}
 							<Icon name="right" />
 						</a>

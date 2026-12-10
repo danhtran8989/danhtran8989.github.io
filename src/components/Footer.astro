@@ -1,12 +1,25 @@
 ---
-import { site } from '../data/site';
+import { getSite } from '../data/site';
+import { getLocaleFromPath, localePath, type Locale } from '../i18n/config';
+import { t } from '../i18n/ui';
+
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? getLocaleFromPath(Astro.url.pathname);
+const site = getSite(locale);
 
 const year = new Date().getFullYear();
 
 const contacts = [
 	{ label: 'Email', value: 'danhtran2mind@gmail.com', href: 'mailto:danhtran2mind@gmail.com' },
 	{ label: 'GitHub', value: 'github.com/danhtran2mind', href: 'https://github.com/danhtran2mind' },
-	{ label: 'Website', value: 'danhtran2mind.github.io', href: 'https://danhtran2mind.github.io' },
+	{
+		label: locale === 'vi' ? 'Trang web' : 'Website',
+		value: 'danhtran2mind.github.io',
+		href: 'https://danhtran2mind.github.io',
+	},
 	{ label: 'Hugging Face', value: 'huggingface.co/danhtran2mind', href: 'https://huggingface.co/danhtran2mind' },
 	{ label: 'X', value: 'x.com/danhtran2mind', href: 'https://x.com/danhtran2mind' },
 	{ label: 'Facebook', value: 'facebook.com/danhtran2mind', href: 'https://facebook.com/danhtran2mind' },
@@ -17,7 +30,7 @@ const contacts = [
 <footer class="site-footer">
 	<div class="container footer-inner">
 		<div class="footer-intro">
-			<a class="footer-brand" href="/">{site.name}</a>
+			<a class="footer-brand" href={localePath(locale, '/')}>{site.name}</a>
 			<p class="footer-note">{site.footer.note}</p>
 		</div>
 
@@ -37,8 +50,8 @@ const contacts = [
 		</nav>
 
 		<div class="footer-meta">
-			<p>© {year} {site.name}. All rights reserved.</p>
-			<p>Precision engineering · Medical AI</p>
+			<p>© {year} {site.name}. {t(locale, 'footerRights')}</p>
+			<p>{t(locale, 'footerTagline')}</p>
 		</div>
 	</div>
 </footer>

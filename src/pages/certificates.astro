@@ -2,11 +2,21 @@
 import PageLayout from '../layouts/PageLayout.astro';
 import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
-import { certificateGroups, site } from '../data/site';
-import { getEntry } from 'astro:content';
+import { getCertificateGroups, getSite } from '../data/site';
+import { getPageEntry } from '../i18n/content';
+import { defaultLocale, localePath, type Locale } from '../i18n/config';
+import { t } from '../i18n/ui';
 
-const certificatePage = await getEntry('pages', 'certificates');
-if (!certificatePage) throw new Error('Missing content entry: pages/certificates.md');
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? defaultLocale;
+const site = getSite(locale);
+const certificateGroups = getCertificateGroups(locale);
+const lp = (path: string) => localePath(locale, path);
+
+const certificatePage = await getPageEntry('certificates', locale);
 
 const { title, lede, description, eyebrow, sectionEyebrow, sectionNote, labels, learningBand } =
 	certificatePage.data as any;
@@ -15,12 +25,13 @@ const total = certificateGroups.reduce((sum, group) => sum + group.items.length,
 const providers = certificateGroups.map((g) => g.provider);
 ---
 <PageLayout
-	title={`Certificates — ${site.name}`}
+	title={`${locale === 'vi' ? 'Chứng chỉ khóa học' : 'Certificates'} — ${site.name}`}
 	description={description}
 	path="/certificates"
 	heroTitle={title}
 	lede={lede}
 	eyebrow={eyebrow}
+	locale={locale}
 	facts={[
 		{ label: labels.credentials, value: `${total}` },
 		{ label: labels.providers, value: `${certificateGroups.length}` },
@@ -79,7 +90,7 @@ const providers = certificateGroups.map((g) => g.provider);
 				<p class="eyebrow eyebrow--ink">{learningBand.title}</p>
 				<p class="learning-band__q">{learningBand.question}</p>
 			</div>
-			<a class="btn btn--mint" href="/certifications">
+			<a class="btn btn--mint" href={lp('/certifications')}>
 				{learningBand.linkLabel}
 				<Icon name="right" />
 			</a>
@@ -89,7 +100,7 @@ const providers = certificateGroups.map((g) => g.provider);
 	<div class="cert-lightbox" id="cert-lightbox" aria-hidden="true">
 	<div class="cert-lightbox__backdrop"></div>
 	<div class="cert-lightbox__panel" role="dialog" aria-modal="true" aria-labelledby="cert-lightbox-title">
-		<button class="cert-lightbox__close" type="button" aria-label="Close">
+		<button class="cert-lightbox__close" type="button" aria-label={t(locale, 'certificatesClose')}>
 			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
 		</button>
 		<div class="cert-lightbox__cover" id="cert-lightbox-cover"></div>

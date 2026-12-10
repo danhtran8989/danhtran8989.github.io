@@ -1,0 +1,30 @@
+---
+category: Công cụ
+title: Thiết lập GitHub và mã hóa file trên Linux
+read: 6 phút đọc
+date: Tháng 4, 2025
+excerpt: "Bộ thiết lập tôi lặp lại trên mọi máy mới: danh tính git, thông tin xác thực, và git-crypt cho những file không bao giờ nên nằm dưới dạng văn bản thuần."
+order: 11
+---
+
+Thiết lập Git trên một máy Linux mới là việc năm phút với một chuỗi dài những quyết định nhỏ. Đây là phiên bản tôi thực sự dùng lại, gồm cả phần mà hầu hết hướng dẫn bỏ qua: mã hóa một tập file trước khi chúng tới remote.
+
+## Cài đặt và khai báo danh tính
+
+Bắt đầu với git, git-lfs, git-crypt và gnupg. Sau đó đặt tên người dùng và email để commit được gán đúng người, và chọn tên nhánh mặc định một lần thay vì sửa sau.
+
+- Đặt tên, email và nhánh khởi tạo trong config toàn cục.
+- Tạo một khóa GPG nếu bạn muốn commit có chữ ký, và đăng ký nó trên GitHub.
+- Xác thực bằng khóa SSH hoặc GitHub CLI thay vì mật khẩu.
+
+## Mã hóa những gì nên ở lại cục bộ
+
+git-crypt cho phép bạn giữ một file trong repository trong khi lưu nó ở dạng đã mã hóa. Bạn thêm các đường dẫn vào một định nghĩa filter, khởi tạo repository một lần, và trao khóa đối xứng cho người cần đọc chúng. Không có khóa, file được commit dưới dạng bản mã.
+
+Chi tiết quan trọng: thêm một file sau khi đã bật mã hóa thì được, nhưng viết lại history để mã hóa một file cũ thì không. Hãy quyết định sớm, hoặc xoay khóa và chấp nhận việc dọn dẹp.
+
+## Danh sách kiểm tra trước lần push đầu tiên
+
+- Kiểm tra URL remote và nhánh mặc định.
+- Xác nhận các quy tắc ignore bắt được environment, bản dump dữ liệu và thông tin xác thực.
+- Kiểm tra rằng các đường dẫn được mã hóa nằm trong filter, chứ không chỉ trong file ignore.

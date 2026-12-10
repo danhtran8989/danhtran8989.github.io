@@ -1,0 +1,126 @@
+---
+category: Lập trình
+title: Một ý tưởng, bảy ngôn ngữ
+read: 10 phút đọc
+date: Tháng 12, 2026
+excerpt: Cùng một chương trình tí hon — đọc một cái tên, tạo một lời chào, in ra — được viết bằng Java, JavaScript, C#, C++, Go, Rust và Python. Phần khác biệt mới là phần thú vị.
+order: 3
+theme: command-line
+---
+
+import DataTable from '../../../components/blog/DataTable.astro';
+import Note from '../../../components/blog/Note.astro';
+
+Một ngôn ngữ dễ hiểu nhất khi chương trình quá nhỏ để có thể nấp sau một framework. Đây là một ý tưởng — nhận một cái tên, trả về một lời chào — được viết bảy lần. Cùng hành vi, bảy bộ thói quen khác nhau.
+
+## Ý tưởng
+
+Mỗi đoạn mã đọc một cái tên từ một danh sách nhỏ, dựng chuỗi `Hello, {name}`, rồi in nó ra. Không framework I/O, không hệ thống build, không mẹo khôn ngoan nào. Chỉ có cú pháp, kiểu dữ liệu và hình dạng mà ngôn ngữ yêu cầu bạn dùng.
+
+## Java
+
+```java filename="Greet.java"
+public class Greet {
+    public static String greet(String name) {
+        return "Hello, " + name;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(greet("Ada"));
+    }
+}
+```
+
+## JavaScript
+
+```javascript filename="greet.js"
+function greet(name) {
+  return `Hello, ${name}`;
+}
+
+console.log(greet("Ada"));
+```
+
+## C#
+
+```csharp filename="Greet.cs"
+using System;
+
+class Greet {
+    static string Greet(string name) => $"Hello, {name}";
+
+    static void Main() {
+        Console.WriteLine(Greet("Ada"));
+    }
+}
+```
+
+## C++
+
+```cpp filename="greet.cpp"
+#include <iostream>
+#include <string>
+
+std::string greet(const std::string& name) {
+    return "Hello, " + name;
+}
+
+int main() {
+    std::cout << greet("Ada") << std::endl;
+    return 0;
+}
+```
+
+## Go
+
+```go filename="main.go"
+package main
+
+import "fmt"
+
+func greet(name string) string {
+    return fmt.Sprintf("Hello, %s", name)
+}
+
+func main() {
+    fmt.Println(greet("Ada"))
+}
+```
+
+## Rust
+
+```rust filename="main.rs"
+fn greet(name: &str) -> String {
+    format!("Hello, {name}")
+}
+
+fn main() {
+    println!("{}", greet("Ada"));
+}
+```
+
+## Python
+
+```python filename="greet.py"
+def greet(name):
+    return f"Hello, {name}"
+
+print(greet("Ada"))
+```
+
+## Điều gì thay đổi
+
+Chương trình không đổi, nhưng phần nghi thức xung quanh thì đổi. Java và C# đòi một class và một điểm vào static. C++ đòi bạn include những mảnh mình dùng. Go đòi một package và một lời gọi định dạng tường minh. Rust đòi một chuỗi mượn và trả về một `String`. Python và JavaScript để hàm tự đứng một mình.
+
+<DataTable head={["Ngôn ngữ","Mô hình chạy","Kiểu dữ liệu","Hello trong một dòng"]} rows={[["Java","Bytecode JVM","Tĩnh","\"Hello, \" + name"],["JavaScript","Runtime","Động","`Hello, ${name}`"],["C#","CLR / IL","Tĩnh","$\"Hello, {name}\""],["C++","Nhị phân native","Tĩnh","\"Hello, \" + name"],["Go","Nhị phân native","Tĩnh","fmt.Sprintf(\"Hello, %s\", name)"],["Rust","Nhị phân native","Tĩnh","format!(\"Hello, {name}\")"],["Python","Trình thông dịch","Động","f\"Hello, {name}\""]]} caption={"Bảy cách để nói cùng một điều."} />
+
+## Điều gì giữ nguyên
+
+- Một hàm có tên, nhận một giá trị và trả về một giá trị.
+- Một chuỗi mẫu với đúng một phép thay thế.
+- Một lời gọi xuất dữ liệu in ra kết quả.
+- Một đơn vị nhỏ, kiểm thử được, không có trạng thái ẩn.
+
+<Note label={"Ghi chú khi đọc"} text={"Cú pháp chỉ là bề mặt. Ý tưởng bền vững — một hàm thuần từ cái tên đến lời chào — là giống hệt nhau ở cả bảy ngôn ngữ."} />
+
+> Học ý tưởng một lần. Học giọng của từng ngôn ngữ riêng.

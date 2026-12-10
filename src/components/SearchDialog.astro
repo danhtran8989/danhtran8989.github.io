@@ -1,57 +1,71 @@
 ---
-import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
-import { postSearchItems, searchGroups, searchItems } from '../data/search';
+import { postSearchItems, searchGroups, getSearchItems } from '../data/search';
+import { getBlogEntries, blogSlug } from '../i18n/content';
+import { getLocaleFromPath, type Locale } from '../i18n/config';
+import { t } from '../i18n/ui';
 
-const blogEntries = (await getCollection('blog')).sort((a, b) => a.data.order - b.data.order);
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? getLocaleFromPath(Astro.url.pathname);
+
+const blogEntries = await getBlogEntries(locale);
 const postItems = postSearchItems(
-	blogEntries.map((entry) => ({ slug: entry.id, ...entry.data, body: entry.body ?? '' })),
+	blogEntries.map((entry) => ({
+		slug: blogSlug(entry.id),
+		...entry.data,
+		body: entry.body ?? '',
+	})),
+	locale,
 );
-const indexItems = [...searchItems, ...postItems];
+const indexItems = [...getSearchItems(locale), ...postItems];
+const groups = searchGroups[locale];
 ---
 
 <div class="search-dialog" data-search-dialog hidden>
 	<div class="search-dialog__backdrop" data-search-close></div>
 
 	<div class="search-dialog__panel" data-search-panel role="dialog" aria-modal="true" aria-labelledby="search-dialog-title">
-		<h2 class="sr-only" id="search-dialog-title">Search this site</h2>
+		<h2 class="sr-only" id="search-dialog-title">{t(locale, 'searchTitle')}</h2>
 
 		<div class="search-dialog__bar">
 			<Icon name="search" class="search-dialog__icon" />
 			<input
 				class="search-dialog__input"
 				type="search"
-				placeholder="Type to start searching"
+				placeholder={t(locale, 'searchPlaceholder')}
 				autocomplete="off"
 				spellcheck="false"
 				role="combobox"
 				aria-expanded="true"
 				aria-controls="search-results"
 				aria-autocomplete="list"
-				aria-label="Search this site"
+				aria-label={t(locale, 'searchTitle')}
 				data-search-input
 			/>
-			<button class="search-dialog__close" type="button" data-search-close aria-label="Close search">
+			<button class="search-dialog__close" type="button" data-search-close aria-label={t(locale, 'searchClose')}>
 				<kbd>esc</kbd>
 			</button>
 		</div>
 
 		<div class="search-dialog__body">
-			<div class="search-results" id="search-results" role="listbox" aria-label="Search results" data-search-results></div>
+			<div class="search-results" id="search-results" role="listbox" aria-label={t(locale, 'searchResults')} data-search-results></div>
 			<p class="search-empty" data-search-empty hidden>
-				No results for “<span data-search-query></span>”. Try a page name, a topic, or a skill.
+				{t(locale, 'searchEmptyBefore')}<span data-search-query></span>{t(locale, 'searchEmptyAfter')}
 			</p>
 		</div>
 
 		<div class="search-dialog__foot">
-			<span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span>
-			<span><kbd>↵</kbd> to select</span>
-			<span><kbd>esc</kbd> to close</span>
+			<span><kbd>↑</kbd><kbd>↓</kbd> {t(locale, 'searchNavigate')}</span>
+			<span><kbd>↵</kbd> {t(locale, 'searchSelect')}</span>
+			<span><kbd>esc</kbd> {t(locale, 'searchCloseHint')}</span>
 		</div>
 	</div>
 </div>
 
-<script define:vars={{ searchItems: indexItems, searchGroups }}>
+<script define:vars={{ searchItems: indexItems, searchGroups: groups }}>
 	const dialog = document.querySelector('[data-search-dialog]');
 	const input = document.querySelector('[data-search-input]');
 	const list = document.querySelector('[data-search-results]');

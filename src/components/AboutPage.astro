@@ -2,17 +2,23 @@
 import PageLayout from '../layouts/PageLayout.astro';
 import PageSection from './PageSection.astro';
 import Icon from './Icon.astro';
-import { site } from '../data/site';
-import { getEntry, render } from 'astro:content';
+import { getSite } from '../data/site';
+import { getPageEntry } from '../i18n/content';
+import { defaultLocale, localePath, type Locale } from '../i18n/config';
+import { t, tf } from '../i18n/ui';
+import { render } from 'astro:content';
 
 interface Props {
 	path?: string;
+	locale?: Locale;
 }
 
-const { path = '/about' } = Astro.props;
+const { path = '/about', locale: localeProp } = Astro.props;
+const locale = localeProp ?? defaultLocale;
+const site = getSite(locale);
+const lp = (href: string) => (href.startsWith('/') ? localePath(locale, href) : href);
 
-const aboutEntry = await getEntry('pages', 'about');
-if (!aboutEntry) throw new Error('Missing content entry: pages/about.md');
+const aboutEntry = await getPageEntry('about', locale);
 
 const { Content: AboutBody } = await render(aboutEntry);
 const {
@@ -35,19 +41,20 @@ const {
 ---
 
 <PageLayout
-	title={`About — ${site.name}`}
+	title={`${locale === 'vi' ? 'Giới thiệu' : 'About'} — ${site.name}`}
 	description={lede}
 	path={path}
 	bodyClass="page-about"
 	heroTitle={title}
 	lede={lede}
-	eyebrow="BIOGRAPHY / ENCYCLOPEDIA"
-	note={titleAlt ? `Also published as ${titleAlt}` : undefined}
+	eyebrow={t(locale, 'aboutEyebrow')}
+	note={titleAlt ? tf(locale, 'aboutAlsoPublished', { name: titleAlt }) : undefined}
 	variant="article"
 	facts={heroFacts}
+	locale={locale}
 >
 	<div slot="hero-actions" class="hero-actions">
-		<a class="btn btn--outline" href="/cv">View CV</a>
+		<a class="btn btn--outline" href={lp('/cv')}>{t(locale, 'aboutViewCv')}</a>
 	</div>
 
 <PageSection sectionClass="mission-band" containerClass="container mission-band__inner">
@@ -56,13 +63,13 @@ const {
 			<span class="eyebrow__dot" aria-hidden="true"></span>
 			{mission.label}
 		</p>
-		<span class="mission-band__stamp">Summary</span>
+		<span class="mission-band__stamp">{t(locale, 'aboutSummary')}</span>
 	</div>
 
 	<p class="mission-quote">{mission.quote}</p>
 	<p class="mission-body">{mission.body}</p>
 
-	<ul class="pillars" aria-label="Mission pillars">
+	<ul class="pillars" aria-label={t(locale, 'aboutMissionPillarsAria')}>
 		{
 			mission.pillars.map((pillar) => (
 				<li class="pillar">
@@ -78,7 +85,7 @@ const {
 <PageSection sectionClass="section profile-section" containerClass="container profile-grid">
 	<figure class="portrait surface-card">
 		<div class="portrait__frame">
-			<img src="/resume/avatar.jpg" alt="Portrait of Tran Pham Cong Danh" width="720" height="720" loading="eager" />
+			<img src="/resume/avatar.jpg" alt={locale === 'vi' ? 'Chân dung của Tran Pham Cong Danh' : 'Portrait of Tran Pham Cong Danh'} width="720" height="720" loading="eager" />
 			<div class="portrait__wash" aria-hidden="true"></div>
 		</div>
 		<figcaption class="portrait__caption">
@@ -91,9 +98,9 @@ const {
 	<div class="profile-body">
 		<p class="eyebrow">
 			<span class="eyebrow__dot" aria-hidden="true"></span>
-			Profile
+			{t(locale, 'aboutProfile')}
 		</p>
-		<h2 class="profile-title">Biographical details.</h2>
+		<h2 class="profile-title">{t(locale, 'aboutBioTitle')}</h2>
 
 		<dl class="fact-table">
 			{
@@ -106,7 +113,7 @@ const {
 			}
 		</dl>
 
-		<ul class="profile-links" aria-label="Contact and profiles">
+		<ul class="profile-links" aria-label={t(locale, 'aboutContactProfilesAria')}>
 			{
 				profile.links.map((link) => (
 					<li>
@@ -163,7 +170,7 @@ const {
 			</div>
 		</div>
 		<div class="turn__letter surface-card">
-			<p class="turn__letter-label">{turn.cardLabel ?? 'Biography'}</p>
+			<p class="turn__letter-label">{turn.cardLabel ?? (locale === 'vi' ? 'Tiểu sử' : 'Biography')}</p>
 			<div class="turn__letter-body">
 				<AboutBody />
 			</div>
@@ -226,7 +233,7 @@ const {
 >
 	<div class="section-head">
 		<h2 class="section-title">{work.title}</h2>
-		<a class="link-arrow" href="/projects">
+		<a class="link-arrow" href={lp('/projects')}>
 			{work.linkLabel}
 			<Icon name="right" />
 		</a>
@@ -262,7 +269,7 @@ const {
 >
 	<div class="section-head">
 		<h2 class="section-title">{certificates.title}</h2>
-		<a class="link-arrow" href="/certificates">
+		<a class="link-arrow" href={lp('/certificates')}>
 			{certificates.linkLabel}
 			<Icon name="right" />
 		</a>
@@ -290,7 +297,7 @@ const {
 <PageSection sectionClass="philosophy-band" containerClass="container philosophy-band__inner">
 	<p class="eyebrow eyebrow--ink">
 		<span class="eyebrow__dot" aria-hidden="true"></span>
-		Philosophy
+		{t(locale, 'aboutPhilosophy')}
 	</p>
 	<p class="philosophy-quote">{philosophy.quote}</p>
 	<p class="philosophy-attr">{philosophy.attribution}</p>
@@ -326,11 +333,11 @@ const {
 			<p class="contact-card__body">{contact.body}</p>
 		</div>
 		<div class="contact-card__actions">
-			<a class="btn" href={contact.primaryHref}>
+			<a class="btn" href={lp(contact.primaryHref)}>
 				{contact.primaryLabel}
 				<Icon name="right" />
 			</a>
-			<a class="btn btn--outline" href={contact.secondaryHref}>{contact.secondaryLabel}</a>
+			<a class="btn btn--outline" href={lp(contact.secondaryHref)}>{contact.secondaryLabel}</a>
 		</div>
 	</div>
 </PageSection>

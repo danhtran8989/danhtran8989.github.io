@@ -2,25 +2,34 @@
 import PageLayout from '../layouts/PageLayout.astro';
 import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
-import { site } from '../data/site';
-import { certificationsConfig } from '../data/config';
-import { getEntry } from 'astro:content';
+import { getCredentials, getSite } from '../data/site';
+import { getPageEntry } from '../i18n/content';
+import { defaultLocale, localePath, type Locale } from '../i18n/config';
+import { t } from '../i18n/ui';
 
-const certPage = await getEntry('pages', 'certifications');
-if (!certPage) throw new Error('Missing content entry: pages/certifications.md');
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? defaultLocale;
+const site = getSite(locale);
+const lp = (path: string) => localePath(locale, path);
+
+const certPage = await getPageEntry('certifications', locale);
 
 const { title, lede, eyebrow, section, labels, moreBand } = certPage.data as any;
-const { credentials } = certificationsConfig;
+const credentials = getCredentials(locale);
 ---
 
 <PageLayout
-	title={`Certifications — ${site.name}`}
+	title={`${locale === 'vi' ? 'Chứng nhận' : 'Certifications'} — ${site.name}`}
 	description={lede}
 	path="/certifications"
 	heroTitle={title}
 	lede={lede}
 	eyebrow={eyebrow}
 	note={section.note}
+	locale={locale}
 >
 	<PageSection eyebrow={section.eyebrow} note={section.note}>
 		<ul class="cred-grid">
@@ -63,17 +72,17 @@ const { credentials } = certificationsConfig;
 				<p class="more-band__copy">{moreBand.lines.join(' ')}</p>
 				<p class="more-band__prefix">{moreBand.linkPrefix}</p>
 			</div>
-			<a class="btn btn--mint" href="/certificates">
+			<a class="btn btn--mint" href={lp('/certificates')}>
 				{moreBand.linkLabel}
 				<Icon name="right" />
 			</a>
 		</div>
 	</PageSection>
 
-	<div class="cred-lightbox" id="cred-lightbox" aria-hidden="true">
+	<div class="cred-lightbox" id="cred-lightbox" aria-hidden="true" data-issued-label={t(locale, 'certificationsIssued')}>
 	<div class="cred-lightbox__backdrop"></div>
 	<div class="cred-lightbox__panel" role="dialog" aria-modal="true" aria-labelledby="cred-lightbox-title">
-		<button class="cred-lightbox__close" type="button" aria-label="Close">
+		<button class="cred-lightbox__close" type="button" aria-label={t(locale, 'certificatesClose')}>
 			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
 		</button>
 		<div class="cred-lightbox__cover" id="cred-lightbox-cover"></div>
@@ -100,7 +109,8 @@ const { credentials } = certificationsConfig;
 		lbTitle.textContent = card.querySelector('.cred-card__title')?.textContent ?? '';
 		const provider = card.querySelector('.cred-card__provider')?.textContent ?? '';
 		const issued = card.querySelector('.cred-card__facts dd')?.textContent ?? '';
-		lbMeta.textContent = [provider, issued ? `Issued ${issued}` : ''].filter(Boolean).join(' · ');
+		const issuedLabel = lightbox?.dataset.issuedLabel ?? 'Issued';
+		lbMeta.textContent = [provider, issued ? `${issuedLabel} ${issued}` : ''].filter(Boolean).join(' · ');
 		const verify = card.querySelector<HTMLAnchorElement>('a.link-arrow');
 		if (verify && lbLink) {
 			lbLink.href = verify.href;

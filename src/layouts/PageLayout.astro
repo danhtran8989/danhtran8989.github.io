@@ -1,6 +1,7 @@
 ---
 import Layout from './Layout.astro';
 import PageHero from '../components/PageHero.astro';
+import { getLocaleFromPath, stripLocalePrefix, type Locale } from '../i18n/config';
 
 interface Fact {
 	label: string;
@@ -23,6 +24,7 @@ interface Props {
 	facts?: Fact[];
 	wide?: boolean;
 	variant?: 'default' | 'article';
+	locale?: Locale;
 }
 
 const {
@@ -30,7 +32,7 @@ const {
 	description,
 	bodyClass,
 	hero = true,
-	path = Astro.url.pathname.replace(/\/+$/, '') || '/',
+	path = stripLocalePrefix(Astro.url.pathname).replace(/\/+$/, '') || '/',
 	heroTitle = title,
 	lede = '',
 	eyebrow,
@@ -38,10 +40,13 @@ const {
 	facts = [],
 	wide = false,
 	variant = 'default',
+	locale: localeProp,
 } = Astro.props;
+
+const locale = localeProp ?? getLocaleFromPath(Astro.url.pathname);
 ---
 
-<Layout title={title} description={description} bodyClass={bodyClass}>
+<Layout title={title} description={description} bodyClass={bodyClass} locale={locale}>
 	{
 		hero && (
 			<PageHero
@@ -53,6 +58,7 @@ const {
 				facts={facts}
 				wide={wide}
 				variant={variant}
+				locale={locale}
 			>
 				<slot name="hero-actions" />
 			</PageHero>

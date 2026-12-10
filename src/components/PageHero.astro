@@ -13,11 +13,13 @@ interface Props {
 	facts?: Fact[];
 	wide?: boolean;
 	variant?: 'default' | 'article';
+	locale?: 'en' | 'vi';
 }
 
-const { path, title, lede, eyebrow, note, facts = [], wide = false, variant = 'default' } = Astro.props;
+const { path, title, lede, eyebrow, note, facts = [], wide = false, variant = 'default', locale = 'en' } = Astro.props;
 
-const fallbackEyebrow = `DANH TRAN / ${path.replace(/^\//, '').replace(/\//g, ' / ').toUpperCase() || 'HOME'}`;
+const homeLabel = locale === 'vi' ? 'TRANG CHỦ' : 'HOME';
+const fallbackEyebrow = `DANH TRAN / ${path.replace(/^\//, '').replace(/\//g, ' / ').toUpperCase() || homeLabel}`;
 ---
 
 <section class:list={['page-hero', { 'page-hero--article': variant === 'article' }]}>

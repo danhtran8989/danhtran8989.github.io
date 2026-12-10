@@ -1,0 +1,68 @@
+name: Tran Pham Cong Danh
+alias: DanhTran2Mind
+domain: danhtran2mind.github.io
+email: danhtran2mind@gmail.com
+
+nav:
+  - label: Giới thiệu
+    href: /about
+  - label: Blog
+    href: /blog
+  - label: CV & Hồ sơ
+    children:
+      - label: CV
+        href: /cv
+      - label: Hồ sơ năng lực
+        href: /resume
+  - label: Dự án
+    href: /projects
+  - label: Chứng chỉ
+    children:
+      - label: Chứng chỉ khóa học
+        href: /certificates
+      - label: Chứng nhận
+        href: /certifications
+  - label: Bài viết
+    children:
+      - label: Bài viết
+        href: /writing
+      - label: Cộng đồng
+        href: /community
+      - label: Tài liệu
+        href: /documentations
+  - label: Truyền thông
+    children:
+      - label: Bài nói
+        href: /talks
+      - label: Podcast
+        href: /podcasts
+      - label: Video
+        href: /videos
+  - label: Chatbot của tôi
+    href: /mychatbot
+  - label: Liên hệ
+    href: /contact
+
+
+socials:
+  - label: GitHub
+    href: https://github.com/danhtran2mind
+  - label: Hugging Face
+    href: https://huggingface.co/danhtran2mind
+  - label: GitLab
+    href: https://gitlab.com/danhtran2mind
+  - label: LinkedIn
+    href: https://www.linkedin.com/in/danhtran2mind
+  - label: X
+    href: https://x.com/danhtran2mind
+  - label: Facebook
+    href: https://facebook.com/danhtran2mind
+  - label: Email
+    href: mailto:danhtran2mind@gmail.com
+    text: danhtran2mind@gmail.com
+
+footer:
+  eyebrow: Liên hệ
+  note: Kỹ sư AI xây dựng những hệ thống đáng tin cậy cho tiếng Việt và lĩnh vực y tế.
+  linksLabel: Nơi khác
+  contactLabel: Liên hệ

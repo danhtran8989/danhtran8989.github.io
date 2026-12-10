@@ -2,18 +2,27 @@
 import PageLayout from '../layouts/PageLayout.astro';
 import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
-import { site } from '../data/site';
-import { getCollection, getEntry } from 'astro:content';
+import { getSite } from '../data/site';
+import { blogSlug, getBlogEntries, getPageEntry } from '../i18n/content';
+import { defaultLocale, localePath, type Locale } from '../i18n/config';
+import { t } from '../i18n/ui';
 
-const blogPage = await getEntry('pages', 'blog');
-if (!blogPage) throw new Error('Missing content entry: pages/blog.md');
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? defaultLocale;
+const site = getSite(locale);
+const lp = (path: string) => localePath(locale, path);
+
+const blogPage = await getPageEntry('blog', locale);
 
 const { title, lede, featuredLabel, latestLabel, latestNote, colophon, labels, facts } = blogPage.data as any;
 
-const entries = await getCollection('blog');
-const blogPosts = entries
-	.sort((a, b) => a.data.order - b.data.order)
-	.map((entry) => ({ slug: entry.id, ...entry.data }));
+const blogPosts = (await getBlogEntries(locale)).map((entry) => ({
+	slug: blogSlug(entry.id),
+	...entry.data,
+}));
 
 const [featured, ...latest] = blogPosts;
 
@@ -42,7 +51,8 @@ const lastYear = years[0]?.[0] ?? '';
 	path="/blog"
 	heroTitle={title}
 	lede={lede}
-	eyebrow="WRITING / NOTES"
+	eyebrow={t(locale, 'blogEyebrow')}
+	locale={locale}
 	facts={[
 		{ label: facts.notes, value: `${blogPosts.length}` },
 		{ label: facts.span, value: `${firstYear} — ${lastYear}` },
@@ -64,7 +74,7 @@ const lastYear = years[0]?.[0] ?? '';
 					}
 				</div>
 
-				<a class="featured-card surface-card" href={`/blog/${featured.slug}`} data-category={featured.category}>
+				<a class="featured-card surface-card" href={lp(`/blog/${featured.slug}`)} data-category={featured.category}>
 					<div class="featured-card__bar">
 						<span>{labels.featured} / {featuredLabel}</span>
 						<span class="featured-card__bar-end">
@@ -93,7 +103,7 @@ const lastYear = years[0]?.[0] ?? '';
 					{
 						latest.map((post, index) => (
 							<li data-category={post.category}>
-								<a class="archive__row" href={`/blog/${post.slug}`}>
+								<a class="archive__row" href={lp(`/blog/${post.slug}`)}>
 									<span class="archive__num">{pad(index + 2)}</span>
 									<span class="archive__body">
 										<span class="archive__meta">
@@ -116,7 +126,7 @@ const lastYear = years[0]?.[0] ?? '';
 				<p class="archive__empty" hidden data-empty>{labels.empty}</p>
 			</div>
 
-			<aside class="blog-rail" aria-label="Journal index">
+			<aside class="blog-rail" aria-label={t(locale, 'blogJournalIndex')}>
 				<section class="rail-block surface-card">
 					<p class="rail-label">{labels.index}</p>
 					<dl class="rail-years">

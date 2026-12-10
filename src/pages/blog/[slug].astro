@@ -1,23 +1,22 @@
 ---
-import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 import PageLayout from '../../layouts/PageLayout.astro';
 import PageSection from '../../components/PageSection.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import ArticleRail from '../../components/blog/ArticleRail.astro';
 import ShareBar from '../../components/blog/ShareBar.astro';
-import { site } from '../../data/site';
+import { getSite } from '../../data/site';
+import { blogSlug, getBlogEntries, getPageEntry } from '../../i18n/content';
+import { defaultLocale, localePath, type Locale } from '../../i18n/config';
 
 interface Props {
 	entry: CollectionEntry<'blog'>;
+	locale?: Locale;
 }
 
-const byOrder = (a: CollectionEntry<'blog'>, b: CollectionEntry<'blog'>) => a.data.order - b.data.order;
-
 export async function getStaticPaths() {
-	const entries = (await getCollection('blog')).sort(
-		(a, b) => a.data.order - b.data.order,
-	);
+	const entries = await getBlogEntries('en');
 
 	return entries.map((entry) => ({
 		params: { slug: entry.id },
@@ -25,20 +24,23 @@ export async function getStaticPaths() {
 	}));
 }
 
-const { entry } = Astro.props;
+const { entry, locale: localeProp } = Astro.props;
+const locale = localeProp ?? defaultLocale;
+const site = getSite(locale);
+const lp = (path: string) => localePath(locale, path);
+
 const { Content, headings } = await render(entry);
 
-const blogPage = await getEntry('pages', 'blog');
-if (!blogPage) throw new Error('Missing content entry: pages/blog.md');
+const blogPage = await getPageEntry('blog', locale);
 const { article } = blogPage.data as any;
 
-const post = { slug: entry.id, ...entry.data };
+const post = { slug: blogSlug(entry.id), ...entry.data };
 const isReadingEdition = post.theme === 'command-line';
 
-const entries = (await getCollection('blog')).sort(byOrder);
+const entries = await getBlogEntries(locale);
 const position = entries.findIndex((candidate) => candidate.id === entry.id);
 const nextEntry = entries[(position + 1) % entries.length];
-const next = { slug: nextEntry.id, ...nextEntry.data };
+const next = { slug: blogSlug(nextEntry.id), ...nextEntry.data };
 const pad = (value: number) => String(value).padStart(2, '0');
 
 interface TocItem {
@@ -72,10 +74,10 @@ for (const heading of headings) {
 	}
 }
 
-const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
+const shareUrl = new URL(lp(`/blog/${post.slug}`), Astro.site).href;
 ---
 
-<PageLayout title={`${post.title} — ${site.name}`} description={post.excerpt} hero={false}>
+<PageLayout title={`${post.title} — ${site.name}`} description={post.excerpt} hero={false} locale={locale}>
 	<PageSection sectionClass="article-section article-page" containerClass="container article-layout">
 		<div class="article-main">
 				<PageHero
@@ -84,10 +86,11 @@ const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 					lede={post.excerpt}
 					eyebrow={`${isReadingEdition ? article.kickerDeepDive : article.kickerNote} / ${post.category.toUpperCase()}`}
 					variant="article"
+					locale={locale}
 					facts={[
-						{ label: 'Published', value: post.date },
-						{ label: 'Filed under', value: post.category },
-						{ label: 'Reading', value: post.read },
+						{ label: locale === 'vi' ? 'Xuất bản' : 'Published', value: post.date },
+						{ label: locale === 'vi' ? 'Chuyên mục' : 'Filed under', value: post.category },
+						{ label: locale === 'vi' ? 'Thời lượng đọc' : 'Reading', value: post.read },
 					]}
 				/>
 
@@ -104,7 +107,7 @@ const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 	</PageSection>
 
 	<PageSection sectionClass="next-section">
-		<a class="next-note surface-card" href={`/blog/${next.slug}`}>
+		<a class="next-note surface-card" href={lp(`/blog/${next.slug}`)}>
 			<span class="next-note__label">{article.nextLabel}</span>
 			<span class="next-note__body">
 				<span class="next-note__title">{next.title}</span>
@@ -136,15 +139,12 @@ const shareUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
 	}
 
 	@media (min-width: 1025px) {
-		.article-layout .article-rail-slot {
+		:global(.article-layout) .article-rail-slot {
 			grid-column: 2;
 			grid-row: 1;
-		}
-
-		.article-layout .article-rail-slot {
 			position: sticky;
-			top: calc(var(--header-height) + 22px);
-			max-height: calc(100dvh - var(--header-height) - 44px);
+			top: var(--header-offset);
+			max-height: calc(100dvh - var(--header-offset) - 22px);
 			overflow-y: auto;
 			overscroll-behavior: contain;
 			scrollbar-width: thin;

@@ -1,0 +1,84 @@
+---
+category: Lập trình
+title: Một bản ghi, ba định dạng
+read: 5 phút đọc
+date: Tháng 12, 2026
+excerpt: Cùng một mục trong danh sách đọc được viết dưới dạng JSON, YAML và SQL — và mỗi định dạng thực sự mạnh ở điểm nào.
+order: 1
+---
+
+import Note from '../../../components/blog/Note.astro';
+
+Một định dạng dữ liệu là tập hợp những quyết định về việc ai phải đọc dữ liệu và họ chịu được bao nhiêu dấu câu. Cách nhanh nhất để cảm nhận những quyết định đó là viết một bản ghi nhỏ theo ba cách rồi so sánh hình dạng của chúng.
+
+## Bản ghi
+
+Một dòng trong danh sách đọc: một id, một tiêu đề, một tác giả, vài thẻ, một cờ đã đọc xong, một điểm đánh giá và ngày đọc xong. Dữ liệu không hề thay đổi giữa ba phiên bản dưới đây. Chỉ có cú pháp thay đổi.
+
+## JSON: định dạng truyền tải
+
+JSON là ngôn ngữ mà hầu hết các API nói. Khóa được đặt trong ngoặc kép, giá trị có kiểu, và mỗi cấp đều được bọc trong ngoặc nhọn hoặc ngoặc vuông. Nó rõ ràng và nhàm chán theo nghĩa tốt nhất, đó là lý do nó di chuyển giữa các dịch vụ mà không gây tranh cãi.
+
+```json filename="reading.json" caption="Ngoặc nhọn, dấu phẩy và khóa trong ngoặc kép: dễ cho máy, rối mắt cho người."
+{
+  "id": 8,
+  "title": "The Pragmatic Programmer",
+  "author": "Hunt & Thomas",
+  "tags": ["craft", "career"],
+  "finished": true,
+  "rating": 4.5,
+  "finished_at": "2026-11-18"
+}
+```
+
+## YAML: định dạng cho con người
+
+YAML bỏ ngoặc nhọn và để thụt lề mang cấu trúc. Khóa trong ngoặc kép trở thành khóa trơn, và danh sách biến thành một dấu gạch đầu dòng mỗi dòng. Vẫn những trường đó nhưng vừa trong ít ký tự hơn và đọc như một ghi chú chứ không phải một gói dữ liệu.
+
+```yaml filename="reading.yaml" caption="Vẫn những trường đó nhưng không có dấu câu. Giờ thụt lề chính là cấu trúc."
+id: 7
+title: The Pragmatic Programmer
+author: Hunt & Thomas
+tags:
+  - craft
+  - career
+finished: true
+rating: 4.5
+finished_at: 2026-11-18
+```
+
+Cái giá phải trả là thụt lề vô hình. Một tab đặt sai chỗ là đổi nghĩa, và một dấu hai chấm lạc vào có thể biến một chuỗi thành một đối tượng lồng nhau. YAML dễ chịu khi đọc và không khoan nhượng khi sửa.
+
+## SQL: định dạng truy vấn
+
+SQL hoàn toàn không mô tả một đối tượng. Nó mô tả một bảng chứa nhiều bản ghi, rồi đặt ra một câu hỏi. Bản ghi trở thành một dòng, và phần thú vị chuyển từ hình dạng sang việc chọn lọc.
+
+```sql filename="readings.sql" caption="Một bảng thay cho một đối tượng. Bản ghi là một dòng; truy vấn mới là phần thưởng."
+create table readings (
+  id          integer primary key,
+  title       text not null,
+  author      text not null,
+  finished    boolean default false,
+  rating      numeric(2, 1),
+  finished_at date
+);
+
+insert into readings (id, title, author, finished, rating, finished_at)
+values (7, 'The Pragmatic Programmer', 'Hunt & Thomas', true, 4.5, '2026-11-18');
+
+select title, rating
+from readings
+where finished = true
+order by rating desc;
+```
+
+## Khi nào dùng cái nào
+
+- JSON khi một chương trình ở đầu bên kia cần phân tích nó mà không phải mở một cuộc thảo luận về schema.
+- YAML khi một người sửa tệp bằng tay — cấu hình, CI, nội dung — và công cụ có thể kiểm tra tính hợp lệ.
+- SQL khi dữ liệu sống lâu hơn request và bạn kỳ vọng sẽ đặt câu hỏi trên nhiều dòng.
+- Thường là nhiều hơn một. JSON trên đường truyền, YAML trong repo, SQL trong cơ sở dữ liệu.
+
+<Note label={"Quy tắc chung"} text={"Chọn định dạng ở ranh giới nơi dữ liệu đổi chủ. JSON cho máy, YAML cho người, SQL cho kho lưu. Chuyển đổi giữa chúng thì rẻ; đoán xem đồng nghiệp đang mong đợi cái nào thì không."} />
+
+Bản ghi trên đủ nhỏ để giữ trong đầu. Đó chính là điểm mấu chốt: khi hình dạng đã rõ ràng, định dạng không còn là lựa chọn phong cách mà trở thành câu hỏi về việc ai sẽ đọc nó tiếp theo.

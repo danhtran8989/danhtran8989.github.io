@@ -1,0 +1,86 @@
+---
+category: Mô hình quyết định
+title: Ngưỡng cắt là quyết định sản phẩm, không phải thiết lập mô hình
+read: 8 phút đọc
+date: Tháng 11, 2026
+excerpt: Điểm tin cậy chỉ hữu ích khi có thứ gì đó định tuyến dựa trên chúng. Một biểu đồ tương tác nhỏ, và mười hai dòng mã biến một ngưỡng thành độ phủ, tải duyệt và chi phí.
+order: 4
+theme: command-line
+---
+
+import DataTable from '../../../components/blog/DataTable.astro';
+import Note from '../../../components/blog/Note.astro';
+import RoutingChart from '../../../components/blog/RoutingChart.astro';
+
+Một mô hình đã hiệu chuẩn không đưa ra quyết định. Nó trả về một điểm số, và thứ gì đó ở phía sau phải quyết định điểm số đó đáng bao nhiêu. Trong một hệ thống định tuyến, thứ đó chính là ngưỡng cắt. Dịch nó mười điểm, cùng một mô hình bỗng trở nên thận trọng, tự tin, rẻ hoặc đắt mà không có một trọng số nào thay đổi.
+
+Biểu đồ dưới đây là toàn bộ lập luận gói trong một khung hình. Bốn mươi request, mỗi request có một điểm tin cậy đã hiệu chuẩn. Một đường kẻ bạn có thể kéo. Phía trên đường kẻ, request được xử lý tự động. Ngay dưới nó, một mô hình nhỏ hơn hoặc một con người sẽ duyệt lại công việc. Thấp hơn nữa, hệ thống từ chối và hỏi thêm thông tin.
+
+<RoutingChart />
+
+Đây không phải kết quả benchmark, và các con số là giả lập. Nó là một công cụ để suy nghĩ. Điểm mấu chốt là ngưỡng cắt điều khiển cùng lúc ba đại lượng: bao nhiêu công việc được tự động hóa, bạn tiêu tốn bao nhiêu năng lực duyệt, và hệ thống thừa nhận mình không phân biệt được bao nhiêu lần. Một thanh trượt duy nhất phơi ra đúng cái đánh đổi mà bạn đang thực sự thực hiện.
+
+## Biểu đồ đang đếm cái gì
+
+Mỗi cột là một request. Chiều cao là độ tin cậy của mô hình rằng một hành động cụ thể là đúng, không phải độ tin cậy rằng request đó dễ. Vùng xanh dương là đường tự động. Cam là hàng đợi duyệt: mô hình được phép đề xuất, nhưng phải có một lượt thứ hai chấp nhận đề xuất trước khi nó đến được khách hàng hoặc một hệ thống production. Xám là từ chối, mà trong một sản phẩm định tuyến thường có nghĩa là hỏi lại cho rõ thay vì đoán.
+
+Dải duyệt được cố ý làm hẹp. Nếu điểm số chỉ thấp hơn ngưỡng cắt một chút, người duyệt thường có thể xác nhận hoặc bác bỏ đề xuất trong vài giây. Nếu điểm số thấp hơn nhiều, đề xuất thường không đáng để duyệt chút nào. Đó là lý do dải cam có một sàn chứ không kéo dài xuống tận số không.
+
+<Note label={"Ghi chú sản phẩm"} text={"Độ rộng của dải duyệt là một quyết định về nhân sự. Mở rộng nó, bạn mua độ chính xác bằng thời gian chờ trong hàng đợi. Thu hẹp nó, hàng đợi ngắn lại trong khi nhiều request nhảy thẳng sang từ chối."} tone={"orange"} />
+
+## Cổng chặn, bằng mã
+
+Phần triển khai được cố ý làm nhàm chán. Một lời gọi mô hình, một phép so sánh ngưỡng và một kết cục tường minh. Phần quan trọng là chính sách ở đây là dữ liệu, không phải một nhánh rẽ bị chôn trong prompt.
+
+```typescript filename="decide.ts" caption="Ngưỡng cắt và dải duyệt là cấu hình. Giữ chúng ngoài prompt giúp chính sách có thể kiểm thử."
+type Action = 'auto' | 'review' | 'abstain';
+
+interface Decision {
+  action: Action;
+  score: number;
+  reason: string;
+}
+
+export function route(
+  score: number,
+  cutoff = 0.62,
+  reviewBand = 0.16,
+): Decision {
+  if (score >= cutoff) {
+    return { action: 'auto', score, reason: 'above cutoff' };
+  }
+
+  if (score >= cutoff - reviewBand) {
+    return { action: 'review', score, reason: 'near cutoff' };
+  }
+
+  return { action: 'abstain', score, reason: 'low confidence' };
+}
+```
+
+Có hai chi tiết quan trọng hơn cả đoạn mã. Thứ nhất, điểm số phải được hiệu chuẩn, nếu không ngưỡng cắt chỉ là một con số vô nghĩa. Thứ hai, dải duyệt nên được biểu diễn theo cùng đơn vị với điểm số, chứ không phải bằng một số lượng request cố định. Một số lượng cố định biến một buổi chiều yên ắng thành một hàng đợi quá tải.
+
+## Đọc bảng số
+
+Kéo ngưỡng cắt về phía 0.85 và độ phủ tự động sụp đổ trong khi hàng đợi duyệt phình ra. Kéo về phía 0.40 và gần như mọi thứ đều được tự động hóa, kể cả những request mà mô hình ít chắc chắn nhất. Cột chi phí là cột kém hiển nhiên nhất, nên đáng để nói rõ.
+
+<DataTable head={["Ngưỡng cắt","Tự động","Duyệt","Từ chối","Cảm giác thế nào"]} rows={[["0.85","8%","15%","77%","Một trợ lý thận trọng, liên tục xin phép."],["0.70","28%","20%","52%","Cân bằng, nhưng hàng đợi lúc nào cũng bận."],["0.62","48%","20%","32%","Mặc định ở đây: đường nhanh cho các ca rõ ràng, duyệt ở sát ngưỡng."],["0.50","70%","18%","12%","Một sản phẩm tự tin với tấm lưới an toàn nhỏ."],["0.30","95%","5%","0%","Một bản demo trông rất ổn cho đến sai lầm đắt đỏ đầu tiên."]]} caption={"Các tỷ lệ chỉ mang tính minh họa. Bài tập hữu ích là đặt ngân sách năng lực duyệt trước, rồi tìm ngưỡng cắt vừa vặn bên trong nó."} label={"Bảng 01 / Hành vi ngưỡng cắt trên cùng bốn mươi request"} />
+
+## Ngưỡng cắt là một thỏa thuận mức dịch vụ
+
+Hầu hết các nhóm chỉnh một ngưỡng một lần, ship nó, rồi coi nó như một thuộc tính của mô hình. Như vậy là ngược. Ngưỡng mã hóa việc sản phẩm chấp nhận hấp thụ bao nhiêu bất định, và điều đó thay đổi theo từng ngày, từng khách hàng và theo cái giá của việc sai.
+
+> Mô hình đề xuất. Ngưỡng cắt quyết định. Sản phẩm sở hữu ngưỡng cắt.
+
+Hãy đối xử với nó như một SLA. Xem lại nó khi hàng đợi dài ra, khi một automation tồi đến được tay khách hàng, hoặc khi mô hình thay đổi ngay bên dưới bạn. Ghi lại giá trị hiện tại, lý do của nó và ngày tháng. Một ngưỡng không có ngày tháng chỉ là chuyện truyền miệng.
+
+## Điều gì vỡ trong thực tế
+
+- Điểm số trôi sau một lần nâng cấp mô hình. Hãy hiệu chuẩn lại trước khi tái sử dụng ngưỡng cắt cũ.
+- Dải duyệt được đo bằng điểm số, nhưng năng lực được đo bằng con người. Hãy nối hai thứ đó một cách tường minh.
+- Từ chối bị coi là thất bại. Trong một sản phẩm định tuyến, đó thường là câu trả lời đúng rẻ nhất.
+- Một ngưỡng cắt toàn cục duy nhất che mất khác biệt giữa các phân khúc. Một request về thanh toán và một request đặt lại mật khẩu không xứng đáng chung một mức chuẩn.
+
+Không điều nào trong số này đòi một mô hình lớn hơn. Nó đòi việc coi ngưỡng như một phần của giao diện: hiển thị được, điều chỉnh được, và có người chịu trách nhiệm — người biết chuyện gì xảy ra khi nó dịch chuyển.
+
+> Tỷ lệ tự động hóa không phải một điểm số. Đó là hình dạng của hàng đợi mà bạn đã đồng ý bố trí người cho nó.

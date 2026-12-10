@@ -59,11 +59,13 @@ const donutSlicesArr = pieSlices(donutData, R, 55);
 	<div class="cl-chart__canvas">
 		<div class="cl-chart__pie-grid">
 			<div class="cl-chart__pie-cell">
-				<svg viewBox="0 0 220 220" role="img" aria-label="Pie chart">
-					{pieSlicesArr.map((s) => (
-						<path d={s.path} fill={s.color} stroke="var(--cl-paper)" stroke-width="1.5" class="cl-chart__slice" data-slice data-label={s.label} data-value={s.value} />
-					))}
-				</svg>
+				<div class="cl-chart__plot">
+					<svg viewBox="0 0 220 220" role="img" aria-label="Pie chart">
+						{pieSlicesArr.map((s) => (
+							<path d={s.path} fill={s.color} stroke="var(--cl-paper)" stroke-width="1.5" class="cl-chart__slice" data-slice data-label={s.label} data-value={s.value} />
+						))}
+					</svg>
+				</div>
 				<div class="cl-chart__pie-legend">
 					{pieData.map((d) => (
 						<span><i style={`background:${d.color}`}></i>{d.label} {d.value}%</span>
@@ -72,12 +74,14 @@ const donutSlicesArr = pieSlices(donutData, R, 55);
 				<p class="cl-chart__pie-caption">Pie</p>
 			</div>
 			<div class="cl-chart__pie-cell">
-				<svg viewBox="0 0 220 220" role="img" aria-label="Donut chart">
-					{donutSlicesArr.map((s) => (
-						<path d={s.path} fill={s.color} stroke="var(--cl-paper)" stroke-width="1.5" class="cl-chart__slice" data-slice data-label={s.label} data-value={s.value} />
-					))}
-					<text x={cx} y={cy} text-anchor="middle" dominant-baseline="middle" class="cl-chart__pie-center">100%</text>
-				</svg>
+				<div class="cl-chart__plot">
+					<svg viewBox="0 0 220 220" role="img" aria-label="Donut chart">
+						{donutSlicesArr.map((s) => (
+							<path d={s.path} fill={s.color} stroke="var(--cl-paper)" stroke-width="1.5" class="cl-chart__slice" data-slice data-label={s.label} data-value={s.value} />
+						))}
+						<text x={cx} y={cy} text-anchor="middle" dominant-baseline="middle" class="cl-chart__pie-center">100%</text>
+					</svg>
+				</div>
 				<div class="cl-chart__pie-legend">
 					{donutData.map((d) => (
 						<span><i style={`background:${d.color}`}></i>{d.label} {d.value}%</span>
@@ -116,11 +120,15 @@ const donutSlicesArr = pieSlices(donutData, R, 55);
 		flex-direction: column;
 		align-items: center;
 		gap: 8px;
+		position: relative;
+		overflow: hidden;
 	}
 	.cl-chart--pie .cl-chart__pie-cell svg {
 		width: 100%;
 		max-width: 220px;
 		height: auto;
+		display: block;
+		margin-inline: auto;
 	}
 	.cl-chart--pie .cl-chart__slice { cursor: pointer; transition: opacity 120ms ease; }
 	.cl-chart--pie .cl-chart__slice:hover { opacity: 0.8; }

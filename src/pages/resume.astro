@@ -2,11 +2,21 @@
 import PageLayout from '../layouts/PageLayout.astro';
 import PageSection from '../components/PageSection.astro';
 import Icon from '../components/Icon.astro';
-import { site } from '../data/site';
-import { getEntry, render } from 'astro:content';
+import { getSite } from '../data/site';
+import { getPageEntry } from '../i18n/content';
+import { defaultLocale, localePath, type Locale } from '../i18n/config';
+import { t } from '../i18n/ui';
+import { render } from 'astro:content';
 
-const resumeEntry = await getEntry('pages', 'resume');
-if (!resumeEntry) throw new Error('Missing content entry: pages/resume.md');
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? defaultLocale;
+const site = getSite(locale);
+const lp = (path: string) => localePath(locale, path);
+
+const resumeEntry = await getPageEntry('resume', locale);
 
 const { Content: ResumeBody } = await render(resumeEntry);
 const { toolbar, document: doc } = resumeEntry.data as any;
@@ -14,25 +24,29 @@ const { toolbar, document: doc } = resumeEntry.data as any;
 const sectionHeading = (heading: string) => heading.toUpperCase();
 ---
 
-<PageLayout title={`Resume — ${site.name}`} hero={false}>
+<PageLayout
+	title={`${locale === 'vi' ? 'Hồ sơ năng lực' : 'Resume'} — ${site.name}`}
+	hero={false}
+	locale={locale}
+>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 	<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet" />
 	<PageSection sectionClass="resume-section">
 		<div class="resume-toolbar no-print">
-				<p class="eyebrow eyebrow--muted">A4 · Print-ready</p>
+				<p class="eyebrow eyebrow--muted">{t(locale, 'resumePrintReady')}</p>
 				<div class="resume-toolbar__actions">
 					<a class="btn btn--sm" href="#" data-print>
 						{toolbar.downloadLabel}
 						<Icon name="down" />
 					</a>
-					<a class="link-arrow" href={toolbar.cvHref}>
+					<a class="link-arrow" href={lp(toolbar.cvHref)}>
 						{toolbar.cvLabel}
 						<Icon name="right" />
 					</a>
 				</div>
 			</div>
 
-			<article class="resume-sheet" aria-label="Resume">
+			<article class="resume-sheet" aria-label={t(locale, 'resumeAria')}>
 				<div class="resume-sheet__inner">
 					<div class="resume-sheet__accent" aria-hidden="true"></div>
 
@@ -55,7 +69,7 @@ const sectionHeading = (heading: string) => heading.toUpperCase();
 								</li>
 								<li>
 									<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-7.5-7-12a7 7 0 1 1 14 0c0 4.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
-									<span>HCMC, Vietnam</span>
+									<span>{locale === 'vi' ? 'TP. HCM, Việt Nam' : 'HCMC, Vietnam'}</span>
 								</li>
 								<li>
 									<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
@@ -98,8 +112,8 @@ const sectionHeading = (heading: string) => heading.toUpperCase();
 
 					<div class="resume-content">
 						{doc.sections.map((section: any) => {
-							const timeline = /experience/i.test(section.heading);
-							const education = /education/i.test(section.heading);
+							const timeline = /experience|kinh nghiệm/i.test(section.heading);
+							const education = /education|học vấn/i.test(section.heading);
 
 							return (
 								<section class="resume-block">

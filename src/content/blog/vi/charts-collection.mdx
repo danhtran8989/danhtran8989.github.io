@@ -1,0 +1,72 @@
+---
+category: Trực quan hóa dữ liệu
+title: Bộ sưu tập biểu đồ
+read: 6 phút đọc
+date: Tháng 11, 2026
+excerpt: "Một phòng trưng bày nhỏ các biểu đồ tương tác được dùng xuyên suốt những ghi chú này: biểu đồ cột routing với ngưỡng cắt di chuyển được, một vệt điểm prefix, so sánh cột ngang, và một tập small multiples. Mỗi biểu đồ đều có thể hover, zoom và pan."
+order: 6
+theme: command-line
+---
+
+import HBarChart from '../../../components/blog/HBarChart.astro';
+import HistBox from '../../../components/blog/HistBox.astro';
+import PieDonut from '../../../components/blog/PieDonut.astro';
+import ProbeChart from '../../../components/blog/ProbeChart.astro';
+import RoutingChart from '../../../components/blog/RoutingChart.astro';
+import SankeyGantt from '../../../components/blog/SankeyGantt.astro';
+import ScatterHeatmap from '../../../components/blog/ScatterHeatmap.astro';
+import Sparklines from '../../../components/blog/Sparklines.astro';
+
+Ghi chú này tập hợp các component biểu đồ được dùng trong những field note phía trên. Mỗi biểu đồ là một SVG khép kín với tooltip khi hover, zoom năm mức, và pan trong lúc đang zoom. Chúng được cố ý làm phẳng: trục mảnh như sợi tóc, nhãn mono, và một màu nhấn duy nhất cho mỗi series.
+
+## Độ tin cậy của routing
+
+Bốn mươi request tổng hợp với một ngưỡng cắt kéo được. Di chuyển thanh trượt để xem coverage, tải review và tỷ lệ abstain thay đổi ra sao, và hover lên một cột để thấy điểm chính xác của nó.
+
+<RoutingChart />
+
+## Vệt điểm prefix
+
+Một quỹ đạo minh họa: điểm probe tăng qua phần lập luận, giảm xuống trong một lần gọi tool, rồi đạt đỉnh trở lại ở kết quả của tool. Hover để đọc điểm tại bất kỳ vị trí token nào.
+
+<ProbeChart />
+
+## Độ tin cậy theo danh mục
+
+Mười danh mục được sắp theo điểm, tô màu theo bậc. Hover lên một cột để xem giá trị chính xác.
+
+<HBarChart />
+
+## Small multiples
+
+Sáu danh mục trên mười hai vị trí được ghi lại. Small multiples giúp so sánh hình dạng một cách dễ dàng mà không cần trục chung.
+
+<Sparklines />
+
+## Biểu đồ tròn và biểu đồ vành khuyên
+
+Thành phần so với tổng thể. Biểu đồ vành khuyên chừa chỗ cho một nhãn ở giữa.
+
+<PieDonut />
+
+## Biểu đồ phân tán và bản đồ nhiệt
+
+Biểu đồ phân tán phơi ra tương quan và ngoại lệ; bản đồ nhiệt phơi ra mật độ và cấu trúc.
+
+<ScatterHeatmap />
+
+## Histogram và biểu đồ hộp
+
+Histogram cho thấy hình dạng của phân phối; biểu đồ hộp nén nó lại thành năm con số.
+
+<HistBox />
+
+## Sankey và Gantt
+
+Biểu đồ Sankey cho thấy dòng chảy và sự bảo toàn; biểu đồ Gantt cho thấy lịch trình và sự chồng lấn.
+
+<SankeyGantt />
+
+> Một biểu đồ là một câu hỏi mà bạn có thể di chuyển. Zoom vào, pan đi, và câu trả lời thay đổi hình dạng.
+
+Cả bốn biểu đồ dùng chung một mô hình tương tác: hover để xem tooltip, lăn chuột hoặc bấm nút cho zoom năm mức, kéo để pan khi đang zoom, và reset để trở về khung ban đầu.

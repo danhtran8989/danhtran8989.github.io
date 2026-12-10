@@ -1,0 +1,50 @@
+---
+category: Đa phương tiện
+title: Video và âm thanh phát ngay tại chỗ
+read: 4 phút đọc
+date: Tháng 12, 2026
+excerpt: "Hai thư mục, một trình phát: kệ media đọc tệp lúc build và stream chúng ngay trong bài viết thay vì đẩy bạn sang một tab mới."
+order: 2
+---
+
+import MediaPlayer from '../../../components/media/MediaPlayer.astro';
+import Note from '../../../components/blog/Note.astro';
+
+Phần lớn media trong portfolio chỉ là một đường link, hoặc một thẻ video trần trụi trông như bị bỏ vào từ năm 2012. Trang này giữ các tệp trong repository và phát chúng ngay tại chỗ, với cùng một lớp giao diện cho cả video lẫn âm thanh.
+
+## Kệ video
+
+Các tệp trong public/assets/videos được quét lúc build. Mỗi tệp trở thành một thẻ trên trang Videos, và thành một embed như bên dưới khi một bài viết tham chiếu tới nó.
+
+<MediaPlayer item={{"src":"/assets/videos/Me at the zoo.mp4","title":"Me at the zoo","file":"Me at the zoo.mp4","format":"MP4","kind":"video"}} variant="embed" caption={"Video đầu tiên từng được đăng lên YouTube, được giữ ở đây làm tệp kiểm thử nhỏ nhất còn hữu ích."} />
+
+## Âm thanh, cùng bộ điều khiển
+
+Âm thanh nằm trong public/assets/audio. Trình phát đổi sân khấu thành một dạng sóng vừa đóng vai thanh tua, nhưng phần điều khiển bên dưới vẫn là cùng một instance Plyr: thời gian, tắt tiếng, âm lượng và tốc độ.
+
+<MediaPlayer item={{"src":"/assets/audio/kiss_the_rain.m4a","title":"Kiss the rain","file":"kiss_the_rain.m4a","format":"M4A","kind":"audio"}} variant="embed" caption={"Một bản piano từ thư mục audio, được stream ngay tại chỗ với cùng bộ điều khiển như video phía trên."} />
+
+## Thêm một tệp
+
+Không có bước upload và không có CMS. Chỉ cần chép tệp vào thư mục, build lại, và trang sẽ tự nhận ra nó.
+
+```bash filename="terminal"
+# video
+cp clip.mp4 public/assets/videos/
+
+# audio
+cp track.m4a public/assets/audio/
+
+npm run build
+```
+
+## Trình phát mang lại gì
+
+- Phím Space để phát hoặc tạm dừng khi trình phát đang được focus.
+- Phím mũi tên để tua từng mười giây một.
+- Tốc độ từ 0.75x đến 2x, đặt riêng cho từng trình phát.
+- Toàn màn hình, picture-in-picture và AirPlay trên video.
+
+<Note label={"Vì sao chọn Plyr"} text={"Một thư viện, một lớp giao diện, một bộ phím tắt. Theme là một tệp biến CSS, nên trình phát theo được chế độ sáng và tối mà không cần build lần hai."} />
+
+Điểm mấu chốt không nằm ở bản thân trình phát. Mà là một tệp media chỉ cách đúng một commit để trở nên đọc được, phát được và tìm kiếm được, không có embed của bên thứ ba xen vào giữa.

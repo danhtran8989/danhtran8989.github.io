@@ -1,11 +1,19 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 import PageSection from '../components/PageSection.astro';
-import { site } from '../data/site';
-import { getEntry } from 'astro:content';
+import { getSite } from '../data/site';
+import { getPageEntry } from '../i18n/content';
+import { defaultLocale, type Locale } from '../i18n/config';
+import { t } from '../i18n/ui';
 
-const docsEntry = await getEntry('pages', 'documentations');
-if (!docsEntry) throw new Error('Missing content entry: pages/documentations.md');
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? defaultLocale;
+const site = getSite(locale);
+
+const docsEntry = await getPageEntry('documentations', locale);
 
 const {
 	title,
@@ -34,9 +42,10 @@ const {
 	heroTitle={title}
 	lede={lede}
 	eyebrow={eyebrow}
+	locale={locale}
 >
 	<PageSection sectionClass="docs-section" containerClass="container docs-layout">
-		<aside class="docs-rail" aria-label="On this page">
+		<aside class="docs-rail" aria-label={t(locale, 'documentationsOnThisPage')}>
 				<p class="docs-rail__label">{labels.documentsRail}</p>
 				<ol class="docs-toc">
 					{documents.map((d, i) => (
@@ -123,7 +132,7 @@ const {
 						<article class="docs-card">
 							<h3>{v.title}</h3>
 							<p>{v.body}</p>
-							<a class="docs-card__link" href={v.href}>{v.linkLabel ?? 'Read guide →'}</a>
+							<a class="docs-card__link" href={v.href}>{v.linkLabel ?? t(locale, 'documentationsReadGuide')}</a>
 						</article>
 					))}
 				</div>

@@ -1,0 +1,17 @@
+---
+import BlogPost from '../../blog/[slug].astro';
+import { blogSlug, getBlogEntries } from '../../../i18n/content';
+
+export async function getStaticPaths() {
+	const entries = await getBlogEntries('vi');
+
+	return entries.map((entry) => ({
+		params: { slug: blogSlug(entry.id) },
+		props: { entry, locale: 'vi' },
+	}));
+}
+
+const { entry, locale } = Astro.props;
+---
+
+<BlogPost entry={entry} locale={locale} />

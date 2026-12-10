@@ -1,0 +1,32 @@
+credentials:
+  - eyebrow: Huy hiệu kỹ năng · đã đánh giá
+    title: Python Essentials 2
+    provider: Cisco Networking Academy · ôn thi PCAP
+    issued: Tháng 9, 2024
+    valid: Không hết hạn
+    href: https://www.credly.com/badges/d589eb5b-d2f5-4c77-9c2e-67c9921896e1
+    panel: true
+
+  - eyebrow: Huy hiệu kỹ năng · đã đánh giá
+    title: Python Essentials 1
+    provider: Cisco Networking Academy · ôn thi PCEP
+    issued: Tháng 9, 2024
+    valid: Không hết hạn
+    href: https://www.credly.com/badges/1c9274cf-d6b4-4f57-9647-60eeb5525415
+    panel: false
+
+  - eyebrow: Lộ trình nghề nghiệp · đã đánh giá
+    title: Associate AI Engineer for Developers
+    provider: DataCamp · lộ trình associate
+    issued: Tháng 11, 2024
+    valid: Không hết hạn
+    href: https://www.datacamp.com/statement-of-accomplishment/track/9be5c32bd0d1bc752cf39f631c4f35bd824e1f79?raw=1
+    panel: false
+
+  - eyebrow: Lộ trình nghề nghiệp · đã đánh giá
+    title: Machine Learning Engineer
+    provider: DataCamp · lộ trình chuyên nghiệp
+    issued: Tháng 11, 2024
+    valid: Không hết hạn
+    href: https://www.datacamp.com/statement-of-accomplishment/track/06025a9336a74b77eb8d47725c2df0f2b60dd097?raw=1
+    panel: true

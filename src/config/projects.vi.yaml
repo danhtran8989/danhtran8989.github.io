@@ -1,0 +1,164 @@
+labels:
+  scope: Phạm vi
+  stack: Công nghệ
+
+projects:
+  - eyebrow: Xử lý ngôn ngữ tự nhiên
+    mark: Trả lời kèm nguồn.
+    status: Mã nguồn mở
+    title: Vietnamese Health Chat LoRA
+    description: "Tinh chỉnh LoRA biến các LLM phổ thông thành trợ lý y tế tiếng Việt chính xác, hiểu ngữ cảnh — kèm trích dẫn trỏ ngược về tài liệu gốc."
+    meta: LoRA · Transformers · Gradio
+    href: https://github.com/danhtran2mind/Vietnamese-Health-Chat-LoRA
+
+  - eyebrow: Kỹ thuật dữ liệu
+    mark: Từ tick đến dự báo.
+    status: Mã nguồn mở
+    title: BTCUSDT ML ETL Pipeline
+    description: "Một pipeline ETL cloud-native cho dữ liệu thị trường BTC-USDT: điều phối Airflow, lưu trữ đối tượng MinIO, xử lý Spark, phân tích DuckDB và dự báo giá bằng LSTM."
+    meta: Airflow · Spark · DuckDB · MinIO
+    href: https://github.com/danhtran2mind/BTCUSDT-ML-ETL-Pipeline
+
+  - eyebrow: Thị giác máy tính
+    mark: Chi tiết được phục hồi.
+    status: Mã nguồn mở
+    title: Anime Super Resolution
+    description: "Một Real-ESRGAN được tinh chỉnh trên 27.052 khung hình anime ở 1920×1080, bao gồm xử lý dữ liệu, huấn luyện, suy luận và bản demo Gradio."
+    meta: Real-ESRGAN · PyTorch · Gradio
+    href: https://github.com/danhtran2mind/Anime-Super-Resolution
+
+  - eyebrow: Thị giác máy tính
+    mark: Mô hình nhỏ, mắt tinh.
+    status: Mã nguồn mở
+    title: SlimFace
+    description: "Nhận diện khuôn mặt xây dựng trên học chuyển giao TorchVision, tối ưu cho thiết bị biên với bộ dữ liệu tùy chỉnh và giao diện suy luận tương tác."
+    meta: TorchVision · Transfer learning
+    href: https://github.com/danhtran2mind/SlimFace
+
+  - eyebrow: Thị giác máy tính
+    mark: Màu sắc từ con số không.
+    status: Mã nguồn mở
+    title: Grayscale2Color Landscape
+    description: "Các mô hình AutoEncoder, U-Net và Transformer được viết từ đầu để dự đoán kênh màu Lab* cho ảnh phong cảnh xám."
+    meta: PyTorch · U-Net · Transformer
+    href: https://github.com/danhtran2mind/gray2color-landscape-from-scratch
+
+  - eyebrow: Thị giác máy tính
+    mark: Chữ thành khung cảnh.
+    status: Mã nguồn mở
+    title: Text to Video Ghibli Style
+    description: "Sinh video từ văn bản theo bảng màu Studio Ghibli, xây dựng trên zeroscope_v2_576w được tinh chỉnh và pipeline MotionDirector tối ưu."
+    meta: zeroscope · MotionDirector · Diffusers
+    href: https://github.com/danhtran2mind/Text2Video-Ghibli-style
+
+  - eyebrow: Âm thanh
+    mark: Giọng nói tiếng Việt tự nhiên.
+    status: Mã nguồn mở
+    title: Vietnamese F5-TTS
+    description: "Một mô hình chuyển văn bản thành giọng nói tiếng Việt được tinh chỉnh từ F5-TTS trên bộ dữ liệu vin100h, hướng tới trợ lý giọng nói và sách nói."
+    meta: F5-TTS · PyTorch · Gradio
+    href: https://github.com/danhtran2mind/Vi-F5-TTS
+
+  - eyebrow: Âm thanh
+    mark: Phiên âm thời gian thực.
+    status: Mã nguồn mở
+    title: Vietnamese Whisper Tiny
+    description: "OpenAI Whisper Tiny được tinh chỉnh cho phiên âm tiếng Việt, kèm giao diện Gradio và API Python để triển khai cục bộ hiệu quả."
+    meta: Whisper · Transformers · Gradio
+    href: https://github.com/danhtran2mind/Vi-Whisper-Tiny-finetuning
+
+  - eyebrow: Xử lý ngôn ngữ tự nhiên
+    mark: Hướng dẫn bằng tiếng Việt.
+    status: Mã nguồn mở
+    title: Vietnamese Nutrition GPT-2
+    description: "GPT-2 được tinh chỉnh trên sách giáo khoa dinh dưỡng trong phục hồi chức năng của Trường Cao đẳng Y tế Hà Nội, phục vụ qua ứng dụng Gradio và API Python."
+    meta: GPT-2 · Fine-tuning · Gradio
+    href: https://github.com/danhtran2mind/vi-nutrition-gpt2-finetune
+
+  - eyebrow: Xử lý ngôn ngữ tự nhiên
+    mark: Ngắn hơn, vẫn chính xác.
+    status: Mã nguồn mở
+    title: Viet News Summary mT5
+    description: "Một mô hình tóm tắt mT5-small được tinh chỉnh cho tin tức tiếng Việt, huấn luyện để đạt loss thấp và BLEU cao trên các bài viết dài."
+    meta: mT5 · Seq2seq · Transformers
+    href: https://github.com/danhtran2mind/viet-news-sum-mt5-small-finetune
+
+  - eyebrow: Xử lý ngôn ngữ tự nhiên
+    mark: Chín chủ đề, một lượt.
+    status: Mã nguồn mở
+    title: Vietnamese News Classification
+    description: "Một bộ phân loại neural nhẹ phân loại tin tức tiếng Việt thành chín chủ đề với dung lượng bộ nhớ nhỏ."
+    meta: PyTorch · Text classification
+    href: https://github.com/danhtran2mind/Vietnamese-News-Classification
+
+  - eyebrow: Xử lý ngôn ngữ tự nhiên
+    mark: Hỏi đáp y tế, đã tinh chỉnh.
+    status: Mã nguồn mở
+    title: Vietnamese Medical mT5 Q&A
+    description: "Một mô hình hỏi đáp được tinh chỉnh trên văn bản y tế tiếng Việt, tạo câu trả lời ngắn gọn, có căn cứ theo văn phong lâm sàng."
+    meta: mT5 · Question answering
+    href: https://github.com/danhtran2mind/vi-medical-mt5-finetune-qa
+
+  - eyebrow: Âm thanh
+    mark: Chữ thành nhạc.
+    status: Mã nguồn mở
+    title: Text2Music Composer
+    description: "Một thử nghiệm biến các câu lệnh văn bản ngắn thành phác thảo âm nhạc, với giao diện Gradio để nghe nhanh."
+    meta: Audio generation · Gradio
+    href: https://github.com/danhtran2mind/Text2Music-Composer
+
+  - eyebrow: Âm thanh
+    mark: Hai giọng, một mô hình.
+    status: Mã nguồn mở
+    title: Viet SpeechT5 TTS
+    description: "Một mô hình tổng hợp giọng nói tiếng Việt được tinh chỉnh cho giọng nam và nữ, đóng gói kèm bản demo Gradio."
+    meta: SpeechT5 · Transformers
+    href: https://github.com/danhtran2mind/Viet-SpeechT5-TTS-finetuning
+
+  - eyebrow: Âm thanh
+    mark: Glow-TTS, bản tiếng Việt.
+    status: Mã nguồn mở
+    title: Viet Glow-TTS
+    description: "Tinh chỉnh Glow-TTS cho tiếng Việt, chuyển văn bản viết thành giọng nói tự nhiên."
+    meta: Glow-TTS · Coqui
+    href: https://github.com/danhtran2mind/Viet-Glow-TTS-finetuning
+
+  - eyebrow: Thị giác máy tính
+    mark: Đọc được biển số.
+    status: Mã nguồn mở
+    title: License Plate Detector OCR
+    description: "Phát hiện biển số rồi nhận dạng ký tự, kết hợp thị giác máy tính cổ điển với hậu xử lý OCR."
+    meta: OpenCV · OCR
+    href: https://github.com/danhtran2mind/License-Plate-Detector-OCR
+
+  - eyebrow: Thị giác máy tính
+    mark: Vào tư thế, ra hình ảnh.
+    status: Mã nguồn mở
+    title: ControlNet Image Generator
+    description: "Sinh ảnh theo điều kiện tư thế với ControlNet, biến bộ xương tư thế người thành bản render hoàn chỉnh."
+    meta: ControlNet · Stable Diffusion
+    href: https://github.com/danhtran2mind/ControlNet-Image-Generator
+
+  - eyebrow: Thị giác máy tính
+    mark: Một bảng màu dịu hơn.
+    status: Mã nguồn mở
+    title: Ghibli Stable Diffusion
+    description: "Stable Diffusion được tinh chỉnh trên tranh phong cách Ghibli cho minh họa và phác thảo ý tưởng."
+    meta: Stable Diffusion · LoRA
+    href: https://github.com/danhtran2mind/Ghibli-Stable-Diffusion-Synthesis
+
+  - eyebrow: Xử lý ngôn ngữ tự nhiên
+    mark: Hai ngôn ngữ, một mô hình.
+    status: Mã nguồn mở
+    title: English–Vietnamese Translation
+    description: "Một mô hình dịch Transformer được viết từ đầu bằng TensorFlow, kèm bản demo Gradio tương tác để xem kết quả song song."
+    meta: TensorFlow · Transformer
+    href: https://github.com/danhtran2mind/En-Vi-Translatetion-Transformer-TensorFlow
+
+  - eyebrow: Dữ liệu lớn
+    mark: Xe buýt, trực tiếp.
+    status: Mã nguồn mở
+    title: Bus GPS Real-time Visualization
+    description: "Một pipeline streaming nạp dữ liệu GPS xe buýt Rio de Janeiro qua Kafka và hiển thị vị trí trực tiếp trên bản đồ Flask."
+    meta: Kafka · Flask · Streaming
+    href: https://github.com/danhtran2mind/bus-gps-real-time-visualization

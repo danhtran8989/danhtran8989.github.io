@@ -1,0 +1,26 @@
+---
+category: Học máy
+title: Một bộ phân loại Iris với các thanh trượt
+read: 4 phút đọc
+date: Tháng 10, 2024
+excerpt: "Một giao diện Streamlit đặt lên trên mô hình scikit-learn: bốn số đo đưa vào, một loài đưa ra. Đủ nhỏ để giải thích trong một buổi."
+order: 13
+---
+
+Bộ dữ liệu Iris là bài hello-world của phân loại, nhưng một notebook không cho thấy cảm giác sử dụng mô hình là như thế nào. Bọc nó trong Streamlit chỉ mất một buổi chiều và biến bốn con số thành một giao diện.
+
+## Ứng dụng làm gì
+
+Các thanh trượt đặt chiều dài đài hoa, chiều rộng đài hoa, chiều dài cánh hoa và chiều rộng cánh hoa. Mô hình đã huấn luyện trả về một trong ba loài, và bảng kết quả lặp lại các số đo bên cạnh dự đoán để đầu vào luôn hiển thị.
+
+## Bộ công nghệ
+
+- scikit-learn cho mô hình và việc chia tập huấn luyện/tập kiểm tra.
+- pandas cho việc tải và định hình bộ dữ liệu.
+- Streamlit cho bố cục, các thanh trượt và nút dự đoán.
+
+## Chạy ứng dụng
+
+Kích hoạt một môi trường ảo, cài các gói phụ thuộc, rồi khởi động ứng dụng bằng streamlit run. Mọi thứ diễn ra cục bộ, và đó chính là điểm mấu chốt — cùng một mẫu cách làm vẫn áp dụng được cho một mô hình thật với một biểu mẫu thật đặt phía trước.
+
+Bài học mang sang những dự án lớn hơn: giao diện người dùng khiến những đầu vào tồi trở nên rõ ràng. Một nửa những cải tiến tôi thực hiện đến từ việc quan sát ai đó kéo một thanh trượt đến giá trị mà dữ liệu huấn luyện chưa từng chứa.
